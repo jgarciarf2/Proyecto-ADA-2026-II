@@ -59,15 +59,17 @@ class CasoInvalido(ValueError):
 # ---------------------------------------------------------------------------
 def leer_caso(datos):
     """Valida el diccionario de un caso y lo convierte en un Caso. Costo O(N·d + M)."""
+    if not isinstance(datos, dict):
+        raise CasoInvalido("el caso debe ser un objeto JSON {...}, no una lista ni un valor suelto")
     for campo in ("k", "B", "pesos_tipos", "nodos"):
         if campo not in datos:
             raise CasoInvalido(f"falta el campo '{campo}'")
     k, B = datos["k"], datos["B"]
     pesos = [float(w) for w in datos["pesos_tipos"]]
     nodos = datos["nodos"]
-    if not (isinstance(k, int) and k >= 1):
+    if not (isinstance(k, int) and not isinstance(k, bool) and k >= 1):
         raise CasoInvalido("k debe ser un entero >= 1")
-    if not (isinstance(B, int) and B >= 0):
+    if not (isinstance(B, int) and not isinstance(B, bool) and B >= 0):
         raise CasoInvalido("B debe ser un entero >= 0")
     if not nodos:
         raise CasoInvalido("el caso no tiene nodos")

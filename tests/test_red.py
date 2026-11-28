@@ -86,6 +86,27 @@ def test_caso_de_la_profesora_cumple_todo():
     (lambda d: d["grafo"].append({"u": "N01", "v": "N99", "peso_influencia": 0.5}), "nodo desconocido"),
     (lambda d: d["grafo"].append({"u": "N01", "v": "N02", "peso_influencia": 1.5}), "entre 0 y 1"),
     (lambda d: d["nodos"][0].update(coeficiente_utilidad=-1), "coeficiente_utilidad"),
+    # estructuras mal formadas: antes producían TypeError o AttributeError
+    (lambda d: d.update(grafo=None), r"grafo debe ser una lista"),
+    (lambda d: d.update(nodos=None), r"nodos debe ser una lista"),
+    (lambda d: d.update(parametros=[1, 2]), r"parametros debe ser un objeto"),
+    (lambda d: d.update(parametros=None), r"parametros debe ser un objeto"),
+    (lambda d: d["nodos"].__setitem__(0, "N01"), r"nodos\[0\] debe ser un objeto"),
+    (lambda d: d["grafo"].__setitem__(2, "N01-N02"), r"grafo\[2\] debe ser un objeto"),
+    (lambda d: d["nodos"][0].update(id=[1]), "'id' distinto"),
+    (lambda d: d["nodos"][0].update(id=True), "'id' distinto"),
+    (lambda d: d.update(nombre=["x"]), "nombre debe ser un texto"),
+    (lambda d: d.update(nombre="../fuera"), "nombre debe ser un texto"),
+    # booleanos e infinitos: antes se aceptaban (True vale 1 en Python)
+    (lambda d: d["parametros"].update(cupo_participantes_por_ronda_k=True), "cupo_participantes_por_ronda_k"),
+    (lambda d: d["parametros"].update(presupuesto_ruido_por_ronda_B=False), "presupuesto_ruido_por_ronda_B"),
+    (lambda d: d["nodos"][0].update(coeficiente_utilidad=True), "coeficiente_utilidad"),
+    (lambda d: d["nodos"][0].update(costo_participacion=False), "costo_participacion"),
+    (lambda d: d["nodos"][0].update(presupuesto_total_nodo=True), "presupuesto_total_nodo"),
+    (lambda d: d["grafo"][0].update(peso_influencia=True), "peso_influencia"),
+    (lambda d: d["nodos"][0].update(coeficiente_utilidad=float("inf")), "coeficiente_utilidad"),
+    (lambda d: d["nodos"][0].update(costo_participacion=float("nan")), "costo_participacion"),
+    (lambda d: d["grafo"][0].update(u=True), "nodo desconocido"),
 ])
 def test_rechaza_casos_invalidos(cambio, mensaje):
     with open(CASO_PROFESORA, encoding="utf-8") as fh:
@@ -93,6 +114,13 @@ def test_rechaza_casos_invalidos(cambio, mensaje):
     cambio(datos)
     with pytest.raises(CasoInvalido, match=mensaje):
         leer_caso_red(datos)
+
+
+@pytest.mark.parametrize("datos", [5, "texto", None, [1, 2]])
+def test_rechaza_un_archivo_que_no_es_un_objeto(datos):
+    from experimentos.casos import ejecutar_caso
+    with pytest.raises(CasoInvalido, match="objeto JSON"):
+        ejecutar_caso(datos, con_optimo=False)
 
 
 def test_generador_de_influencia_y_conteo_de_evaluaciones():

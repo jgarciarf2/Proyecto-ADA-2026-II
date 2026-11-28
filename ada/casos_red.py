@@ -11,6 +11,7 @@ SUPUESTOS PROVISIONALES (sin confirmar con la profesora):
   - utilidad conjunta: influencia probabilística sobre el grafo (ada/parte2/influencia.py)
   - el grafo es no dirigido y la selección debe cumplir a la vez |S| <= k y Σ costos <= P
 """
+import math
 from dataclasses import dataclass
 
 from ada.casos import CasoInvalido
@@ -44,50 +45,75 @@ def es_formato_red(datos):
     return isinstance(datos, dict) and "parametros" in datos and "grafo" in datos
 
 
+def _entero(v):
+    """Entero de verdad: en Python True es 1, así que un booleano del JSON no cuenta como entero."""
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _numero(v):
+    """Número finito y no booleano (el lector de JSON de Python acepta NaN e Infinity)."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def _lista_de_objetos(datos, campo, descripcion):
+    valor = datos.get(campo, [])
+    if not isinstance(valor, list):
+        raise CasoInvalido(f"{campo} debe ser una lista (puede estar vacía)")
+    for j, elemento in enumerate(valor):
+        if not isinstance(elemento, dict):
+            raise CasoInvalido(f"{campo}[{j}] debe ser un objeto {descripcion}")
+    return valor
+
+
 def leer_caso_red(datos, nombre="caso"):
     """Valida el diccionario y lo convierte en CasoRed. Costo O(N² + |E|)."""
     p = datos.get("parametros", {})
+    if not isinstance(p, dict):
+        raise CasoInvalido("parametros debe ser un objeto {numero_nodos, numero_rondas, ...}")
+    nombre = datos.get("nombre", nombre)
+    if not isinstance(nombre, str) or "/" in nombre or "\\" in nombre:
+        raise CasoInvalido("nombre debe ser un texto sin '/' ni '\\'")
     valores = {}
     for clave, campo in CAMPOS.items():
         v = p.get(campo)
-        if not (isinstance(v, int) and v >= 0):
+        if not (_entero(v) and v >= 0):
             raise CasoInvalido(f"parametros.{campo} debe ser un entero >= 0")
         valores[clave] = v
     if valores["k"] < 1 or valores["T"] < 1:
         raise CasoInvalido("k y numero_rondas deben ser >= 1")
 
-    nodos = datos.get("nodos", [])
+    nodos = _lista_de_objetos(datos, "nodos", "{id, coeficiente_utilidad, presupuesto_total_nodo, costo_participacion}")
     if len(nodos) != valores["N"]:
         raise CasoInvalido(f"numero_nodos = {valores['N']} pero hay {len(nodos)} nodos")
     ids = [n.get("id") for n in nodos]
-    if None in ids or len(set(ids)) != len(ids):
-        raise CasoInvalido("todos los nodos necesitan un 'id' distinto")
+    if not all(isinstance(i, str) or _entero(i) for i in ids) or len(set(ids)) != len(ids):
+        raise CasoInvalido("todos los nodos necesitan un 'id' distinto (texto o entero)")
     pos = {ident: i for i, ident in enumerate(ids)}
     a, costos, presupuesto_nodo = [], [], []
     for n in nodos:
         coef, costo, tope = n.get("coeficiente_utilidad"), n.get("costo_participacion"), n.get("presupuesto_total_nodo")
-        if not (isinstance(coef, (int, float)) and coef > 0):
-            raise CasoInvalido(f"nodo {n['id']}: coeficiente_utilidad debe ser > 0")
-        if not (isinstance(costo, (int, float)) and costo >= 0):
-            raise CasoInvalido(f"nodo {n['id']}: costo_participacion debe ser >= 0")
-        if not (isinstance(tope, int) and tope >= 0):
+        if not (_numero(coef) and coef > 0):
+            raise CasoInvalido(f"nodo {n['id']}: coeficiente_utilidad debe ser un número > 0")
+        if not (_numero(costo) and costo >= 0):
+            raise CasoInvalido(f"nodo {n['id']}: costo_participacion debe ser un número >= 0")
+        if not (_entero(tope) and tope >= 0):
             raise CasoInvalido(f"nodo {n['id']}: presupuesto_total_nodo debe ser un entero >= 0")
         a.append(float(coef))
         costos.append(costo)
         presupuesto_nodo.append(tope)
 
     aristas = []
-    for e in datos.get("grafo", []):
+    for e in _lista_de_objetos(datos, "grafo", "{u, v, peso_influencia}"):
         u, v, w = e.get("u"), e.get("v"), e.get("peso_influencia")
-        if u not in pos or v not in pos:
+        if not all(isinstance(x, str) or _entero(x) for x in (u, v)) or u not in pos or v not in pos:
             raise CasoInvalido(f"arista {u}-{v}: nodo desconocido")
         if u == v:
             raise CasoInvalido(f"arista {u}-{v}: no puede unir un nodo consigo mismo")
-        if not (isinstance(w, (int, float)) and 0 <= w <= 1):
-            raise CasoInvalido(f"arista {u}-{v}: peso_influencia debe estar entre 0 y 1")
+        if not (_numero(w) and 0 <= w <= 1):
+            raise CasoInvalido(f"arista {u}-{v}: peso_influencia debe ser un número entre 0 y 1")
         aristas.append((pos[u], pos[v], float(w)))
 
-    return CasoRed(datos.get("nombre", nombre), ids, a, matriz_influencia(len(ids), aristas),
+    return CasoRed(nombre, ids, a, matriz_influencia(len(ids), aristas),
                    costos, presupuesto_nodo, T=valores["T"], k=valores["k"], B=valores["B"], P=valores["P"])
 
 

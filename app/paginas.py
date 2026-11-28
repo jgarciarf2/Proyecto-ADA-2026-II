@@ -33,7 +33,8 @@ def _resolver(texto_json, con_optimo, seleccion="ganancia"):
 def _resolver_seguro(texto, nombre, con_optimo, seleccion="ganancia"):
     try:
         datos = json.loads(texto)
-        datos.setdefault("nombre", nombre)
+        if isinstance(datos, dict):
+            datos.setdefault("nombre", nombre)
         return _resolver(json.dumps(datos, sort_keys=True), con_optimo, seleccion)
     except json.JSONDecodeError as e:
         st.error(f"El archivo no es un JSON válido: {e}")
@@ -41,6 +42,8 @@ def _resolver_seguro(texto, nombre, con_optimo, seleccion="ganancia"):
         st.error(f"El caso no es válido: {e}")
     except ValueError as e:                     # por ejemplo, el algoritmo B con un caso demasiado grande
         st.error(f"No se pudo resolver con ese algoritmo: {e}")
+    except Exception as e:                      # cualquier otro fallo se avisa sin mostrar la traza de Python
+        st.error(f"Error inesperado al resolver el caso ({type(e).__name__}): {e}")
     return None, None
 
 
@@ -68,7 +71,11 @@ def cargar_caso():
                                     "(≤ 200 000). Si no, se muestra el techo que da la cota (1−1/e).")
 
     if archivo is not None:
-        texto, nombre = archivo.getvalue().decode("utf-8"), os.path.splitext(archivo.name)[0]
+        try:
+            texto, nombre = archivo.getvalue().decode("utf-8-sig"), os.path.splitext(archivo.name)[0]
+        except UnicodeDecodeError:
+            st.error("El archivo no está codificado en UTF-8; guárdalo de nuevo como UTF-8 e inténtalo otra vez.")
+            return
     elif elegido != "Ninguno":
         nombre = os.path.splitext(os.path.basename(etiquetas[elegido]))[0]
         with open(etiquetas[elegido], encoding="utf-8") as fh:

@@ -371,20 +371,25 @@ El grafo puede tener cualquier cantidad de aristas, desde ninguna hasta todas. C
 
 ### 8.3 Mensajes de error
 
-Si el caso no cumple una regla, leer_caso_red lanza CasoInvalido y el programa muestra uno de estos mensajes. La interfaz los muestra en un recuadro de error.
+Si el caso no cumple una regla, leer_caso_red lanza CasoInvalido y el programa muestra uno de estos mensajes. La interfaz los muestra en un recuadro de error y la terminal escribe "archivo: caso inválido: mensaje" y sigue con el siguiente archivo. Los valores true y false no cuentan como números, aunque Python los trate como 1 y 0, y tampoco se aceptan NaN ni Infinity. Cualquier otro fallo se muestra en la interfaz como "Error inesperado", sin la traza de Python.
 
 | Mensaje | Causa |
 |---|---|
-| parametros.<campo> debe ser un entero >= 0 | Falta un parámetro o no es un entero no negativo |
+| el caso debe ser un objeto JSON {...} | El archivo es una lista, un número o un texto suelto |
+| parametros debe ser un objeto {...} | parametros es una lista, null u otro valor |
+| nombre debe ser un texto sin '/' ni '\\' | El nombre no es texto o trae una ruta |
+| parametros.<campo> debe ser un entero >= 0 | Falta un parámetro, es negativo, decimal o booleano |
 | k y numero_rondas deben ser >= 1 | Cupo o número de rondas en 0 |
+| nodos (o grafo) debe ser una lista | El campo es null, un objeto o un texto |
+| nodos[i] (o grafo[j]) debe ser un objeto {...} | Un nodo o una arista escritos como texto o número |
 | numero_nodos = N pero hay M nodos | La cantidad declarada no coincide con la lista |
-| todos los nodos necesitan un 'id' distinto | Falta un id o hay ids repetidos |
-| nodo X: coeficiente_utilidad debe ser > 0 | Coeficiente negativo, cero o no numérico |
-| nodo X: costo_participacion debe ser >= 0 | Costo negativo o no numérico |
-| nodo X: presupuesto_total_nodo debe ser un entero >= 0 | Presupuesto negativo o con decimales |
+| todos los nodos necesitan un 'id' distinto (texto o entero) | Falta un id, hay ids repetidos o un id no es texto ni entero |
+| nodo X: coeficiente_utilidad debe ser un número > 0 | Coeficiente negativo, cero, booleano o infinito |
+| nodo X: costo_participacion debe ser un número >= 0 | Costo negativo, booleano o infinito |
+| nodo X: presupuesto_total_nodo debe ser un entero >= 0 | Presupuesto negativo, decimal o booleano |
 | arista U-V: nodo desconocido | La arista menciona un id que no está en la lista de nodos |
 | arista U-V: no puede unir un nodo consigo mismo | u y v son el mismo nodo |
-| arista U-V: peso_influencia debe estar entre 0 y 1 | Peso fuera de [0, 1] |
+| arista U-V: peso_influencia debe ser un número entre 0 y 1 | Peso fuera de [0, 1] o booleano |
 
 ### 8.4 Formato provisional
 
@@ -511,7 +516,7 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_parte2.py | 4 | Monotonía y submodularidad de la cobertura (2 000 pruebas), cota (1 − 1/e) en 200 casos, fórmula exacta de evaluaciones y el ejemplo de la reducción |
 | tests/test_ronda.py | 5 | Que las trazas coincidan con los resultados, que la traza no cambie el resultado, que la verificación detecte soluciones inválidas y que la ronda reparta de forma óptima |
 | tests/test_casos.py | 9 | Lectura del formato provisional, rechazo de 6 tipos de caso inválido y ejecución completa de un caso |
-| tests/test_red.py | 13 | Submodularidad de la influencia (1 500 pruebas), cota sin costos, presupuesto con costos, el caso de la profesora, rechazo de 4 tipos de caso inválido, el generador, los 10 casos propios, los casos límite y el reparto sin participantes |
+| tests/test_red.py | 36 | Submodularidad de la influencia (1 500 pruebas), cota sin costos, presupuesto con costos, el caso de la profesora, rechazo de 27 casos inválidos (valores fuera de rango, estructuras mal formadas, booleanos e infinitos), el generador, los 10 casos propios, los casos límite y el reparto sin participantes |
 | tests/test_variantes.py | 15 | V1: contraejemplos, ejemplo de 1/k, las cuatro cotas de A y B contra la fuerza bruta (300 instancias), k_max, costo 0 y el caso de la profesora con A y B |
 | tests/test_rondas.py | 7 | V2: reproducción de fallas, casos p = 0 y p = 1, ronda intermedia con todos caídos, selección solo de nodos disponibles y presupuestos dentro de sus topes |
 
