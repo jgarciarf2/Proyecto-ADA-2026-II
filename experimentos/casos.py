@@ -205,12 +205,17 @@ if __name__ == "__main__":
         base = carpeta_salida("casos")
         filas = []
         for archivo in _archivos(a.rutas):
-            with open(archivo, encoding="utf-8") as fh:
-                datos = json.load(fh)
-            datos.setdefault("nombre", os.path.splitext(os.path.basename(archivo))[0])
-            res = ejecutar_caso(datos, con_optimo=not a.sin_optimo, seleccion=a.seleccion,
-                                variante=a.variante, probabilidad_falla=a.probabilidad_falla,
-                                semilla_fallas=a.semilla_fallas)
+            try:            # CasoInvalido, JSON mal escrito o mala codificación son ValueError: se avisa y se sigue
+                with open(archivo, encoding="utf-8-sig") as fh:
+                    datos = json.load(fh)
+                if isinstance(datos, dict):
+                    datos.setdefault("nombre", os.path.splitext(os.path.basename(archivo))[0])
+                res = ejecutar_caso(datos, con_optimo=not a.sin_optimo, seleccion=a.seleccion,
+                                    variante=a.variante, probabilidad_falla=a.probabilidad_falla,
+                                    semilla_fallas=a.semilla_fallas)
+            except ValueError as e:
+                print(f"  {os.path.basename(archivo)}: caso inválido: {e}")
+                continue
             if a.variante == "base" and a.seleccion != "ganancia" and res.get("formato") == "red":
                 res["caso"] = f"{res['caso']}__{a.seleccion}"
             if a.variante == "V2" and res.get("formato") == "red":
