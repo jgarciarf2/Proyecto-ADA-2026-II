@@ -21,7 +21,7 @@ from ada.parte1.voraz import voraz_heap
 from ada.parte2.fuerza_bruta import fuerza_bruta_general, subconjuntos_a_probar
 from ada.parte2.influencia import f_influencia, voraz_influencia
 from ada.utilidades import UtilidadConTope, UtilidadLog
-from ada.variantes.costos import algoritmo_a, algoritmo_b
+from ada.variantes.costos import algoritmo_a, algoritmo_b, garantia, k_max
 from ada.verificacion import (_registro, todas_cumplen, verificar_reparto, verificar_seleccion,
                               verificar_valor)
 
@@ -109,6 +109,13 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None):
                                             costos=caso.costos, presupuesto=caso.P)
         optimo = {"valor": v_opt, "seleccion": [ids[i] for i in S_opt], "metodo": "fuerza bruta"}
 
+    v1 = None
+    if seleccion != "ganancia":            # V1: régimen de la ronda y cota del algoritmo, con k_max sobre los candidatos
+        kmax = k_max(caso.costos, caso.P, candidatos)
+        regimen, cota, texto = garantia(seleccion, caso.k, kmax)
+        v1 = {"k": caso.k, "k_max": kmax, "regimen": regimen, "cota": cota, "cota_texto": texto}
+        verificaciones.append(_registro_garantia(t, v1, valor_f, optimo))
+
     ultima = {}
     for r in traza_local:
         ultima[S[r["nodo"]]] = r["ganancia_marginal"]
@@ -119,6 +126,7 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None):
         "costo_participacion": costo,
         "utilidad_conjunta": valor_f,
         "optimo": optimo,
+        **({"garantia_v1": v1} if v1 else {}),      # solo con A o B: la evidencia base no cambia
         "reparto": [{"nodo": ids[i], "unidades": xi, "utilidad": u(xi), "ultima_ganancia": ultima.get(i),
                      "restante_antes": restante[i]} for i, xi, u in zip(S, x, utilidades)],
         "utilidad_reparto": valor_U,
@@ -130,10 +138,25 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None):
     }
 
 
+def _registro_garantia(t, v1, valor_f, optimo):
+    """Fila de verificacion.csv con el régimen y la cota; se comprueba solo si hay óptimo. O(1)."""
+    signo = "<" if v1["regimen"] == "mixto" else ">="
+    detalle = (f"regimen {v1['regimen']} (k = {v1['k']} {signo} k_max(P) = {v1['k_max']}); "
+               f"cota {v1['cota_texto']} = {v1['cota']:.4f}; ")
+    nombre = f"ronda {t}: garantia V1 (f(S) >= cota * OPT)"
+    if optimo is None:
+        return _registro(nombre, True, detalle + "sin optimo calculado: la garantiza el teorema, no se comprobo")
+    opt = optimo["valor"]
+    razon = valor_f / opt if opt > 0 else 1.0
+    return _registro(nombre, valor_f >= v1["cota"] * opt - 1e-9, detalle + f"f(S)/OPT = {razon:.4f}")
+
+
 def _traza_en_orden(caso, S):
     """
     Traza de los algoritmos A y B: los nodos en el orden en que entraron al grupo, con la
-    ganancia marginal de cada uno en ese orden. No tienen "candidatos evaluados" por paso,
+    ganancia marginal de cada uno en ese orden. En B entran primero los 3 nodos del grupo
+    inicial (en orden de índice) y después los que agrega el voraz por razón; en A, si gana
+    el mejor nodo solo, hay un único paso. No tienen "candidatos evaluados" por paso,
     porque A compara dos soluciones y B prueba muchos arranques. O(|S| · N · |S|).
     """
     traza, previo, gastado = [], 0.0, 0

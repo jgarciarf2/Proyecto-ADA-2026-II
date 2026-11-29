@@ -14,7 +14,7 @@ from ada.generadores import instancia_costos
 from ada.parte2.fuerza_bruta import fuerza_bruta_general
 from ada.parte2.influencia import f_influencia, matriz_influencia, voraz_influencia
 from ada.solucion_red import resolver_caso_red
-from ada.variantes.costos import algoritmo_a, algoritmo_b, k_max
+from ada.variantes.costos import algoritmo_a, algoritmo_b, garantia, k_max
 
 CASO_PROFESORA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                               "casos", "profesora", "entrada_G2_red_15_nodos.json")
@@ -125,6 +125,33 @@ def test_caso_de_la_profesora_con_los_algoritmos_de_v1(seleccion):
     for r in res["rondas"]:
         assert r["utilidad_conjunta"] >= r["optimo"]["valor"] / math.ceil(caso.k / 3) - 1e-9   # Teorema V1.4
         assert [p["nodo"] for p in r["traza_seleccion"]] == r["seleccion"]
+
+
+@pytest.mark.parametrize("alg, k, kmax, cota", [
+    ("A", 5, 5, COTA_A), ("B", 5, 4, COTA_B),            # el cupo no restringe
+    ("A", 5, 7, 1 / 5), ("B", 5, 7, 1 / 2),              # régimen mixto (caso de la profesora)
+    ("B", 3, 9, 1.0), ("B", 2, 2, 1.0),                  # B con k <= 3 es exacto en los dos regímenes
+])
+def test_garantia_por_regimen(alg, k, kmax, cota):
+    regimen, valor, texto = garantia(alg, k, kmax)
+    assert regimen == ("mixto" if k < kmax else "solo presupuesto")
+    assert valor == pytest.approx(cota) and texto.isascii()
+
+
+@pytest.mark.parametrize("seleccion", ["A", "B"])
+def test_evidencia_v1_muestra_regimen_y_cota(seleccion):
+    """Cada ronda con A o B trae su régimen, su cota y una fila de verificación que la comprueba."""
+    with open(CASO_PROFESORA, encoding="utf-8") as fh:
+        caso = leer_caso_red(json.load(fh))
+    res = resolver_caso_red(caso, seleccion=seleccion)
+    for r in res["rondas"]:
+        g = r["garantia_v1"]
+        assert g["k_max"] == k_max(caso.costos, caso.P, [caso.ids.index(c) for c in r["candidatos"]])
+        assert g["regimen"] == ("mixto" if caso.k < g["k_max"] else "solo presupuesto")
+        fila = [v for v in r["verificaciones"] if "garantia V1" in v["restriccion"]]
+        assert len(fila) == 1 and fila[0]["cumple"] and "f(S)/OPT" in fila[0]["detalle"]
+    assert res["rondas"][0]["garantia_v1"]["k_max"] == 7          # sección V1.2: k = 5 < k_max(24) = 7
+    assert "garantia_v1" not in resolver_caso_red(caso)["rondas"][0]   # la solución base no cambia
 
 
 def test_algoritmo_b_rechaza_casos_grandes():

@@ -75,6 +75,7 @@ Proyecto-ADA-2026-II/
 ├── experimentos/                 ← miden, guardan CSV y grafican contra la teoría
 │   ├── comun.py                  ← medir (mediana), guardar CSV, gráfica medido/teoría/cociente
 │   ├── casos.py                  ← ejecuta casos .json y guarda la evidencia (resultado, tiempo, trazas)
+│   ├── tabla_v1.py               ← V1: tabla por caso con el voraz por ganancia, A y B (régimen, cota, razón, tiempo)
 │   ├── parte1.py
 │   ├── parte2.py
 │   ├── influencia.py             ← voraz de influencia: tiempo contra c·N²·k y cota (1 − 1/e) en 300 instancias
@@ -191,7 +192,7 @@ python -m experimentos.rondas     # V2: tiempos al variar N/T y utilidad al vari
 
 Los CSV y las gráficas quedan en `resultados/parte1/`, `resultados/parte2/`, `resultados/influencia/` y `resultados/variantes/`.
 
-Para resolver los casos con los algoritmos de la variante V1: `python -m experimentos.casos casos/profesora/ --seleccion A` (o `B`). Esa evidencia va a `resultados/casos/<nombre>__A/` y no pisa la de la solución base.
+Para resolver los casos con los algoritmos de la variante V1: `python -m experimentos.casos casos/profesora/ --seleccion A` (o `B`). Esa evidencia va a `resultados/casos/<nombre>__A/` y no pisa la de la solución base. Su `verificacion.csv` trae una fila más por ronda con el régimen (k frente a kₘₐₓ(P)) y la cota que aplica. `python -m experimentos.tabla_v1` junta las tres versiones de cada caso en `resultados/variantes/v1_casos.csv` (`docs/03_variantes.md`, sección V1.11).
 
 Para resolver casos con V2 y guardar fallas/disponibilidad: `python -m experimentos.casos casos/profesora/ --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7`. La evidencia queda en `resultados/casos/<nombre>__V2_p0p2_s7/` e incluye `disponibilidad.csv`; el nombre conserva p y la semilla para no sobrescribir otros escenarios.
 

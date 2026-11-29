@@ -1,0 +1,32 @@
+restriccion,cumple,detalle
+ronda 1: |S| <= k,True,"|S| = 5, k = 5"
+ronda 1: sin nodos repetidos,True,0 repetidos
+ronda 1: nodos validos (0..N-1),True,N = 15
+ronda 1: costo de participacion <= P,True,"costo = 19, P = 24"
+ronda 1: sum x_i <= B,True,"sum x_i = 30, B = 30"
+ronda 1: x_i entero >= 0,True,todos validos
+ronda 1: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 1: f(S) coincide al recalcular,True,"reportado = 154.006974, recalculado = 154.006974"
+ronda 1: U(x) coincide al recalcular,True,"reportado = 90.978405, recalculado = 90.978405"
+ronda 1: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 5 < k_max(P) = 7); cota 1/ceil(k/3) = 0.5000; f(S)/OPT = 0.9992
+ronda 2: |S| <= k,True,"|S| = 5, k = 5"
+ronda 2: sin nodos repetidos,True,0 repetidos
+ronda 2: nodos validos (0..N-1),True,N = 15
+ronda 2: costo de participacion <= P,True,"costo = 19, P = 24"
+ronda 2: sum x_i <= B,True,"sum x_i = 30, B = 30"
+ronda 2: x_i entero >= 0,True,todos validos
+ronda 2: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 2: f(S) coincide al recalcular,True,"reportado = 154.006974, recalculado = 154.006974"
+ronda 2: U(x) coincide al recalcular,True,"reportado = 90.978405, recalculado = 90.978405"
+ronda 2: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 5 < k_max(P) = 7); cota 1/ceil(k/3) = 0.5000; f(S)/OPT = 0.9992
+ronda 3: |S| <= k,True,"|S| = 5, k = 5"
+ronda 3: sin nodos repetidos,True,0 repetidos
+ronda 3: nodos validos (0..N-1),True,N = 15
+ronda 3: costo de participacion <= P,True,"costo = 21, P = 24"
+ronda 3: sum x_i <= B,True,"sum x_i = 30, B = 30"
+ronda 3: x_i entero >= 0,True,todos validos
+ronda 3: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 3: f(S) coincide al recalcular,True,"reportado = 153.552056, recalculado = 153.552056"
+ronda 3: U(x) coincide al recalcular,True,"reportado = 87.961294, recalculado = 87.961294"
+ronda 3: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 5 < k_max(P) = 6); cota 1/ceil(k/3) = 0.5000; f(S)/OPT = 0.9962
+presupuesto total por nodo,True,"máximo usado = 18, tope = 18"

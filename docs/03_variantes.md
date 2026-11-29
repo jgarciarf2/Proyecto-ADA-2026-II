@@ -320,6 +320,64 @@ Tres conclusiones:
 
 **Recomendación de uso.** Calcular kₘₐₓ(P) antes de elegir. Si k ≥ kₘₐₓ(P), usar B cuando N es pequeño (N ≤ 50 en la implementación) y A cuando N es grande. Si k < kₘₐₓ(P), usar B si N lo permite; si no, conviene comparar A con el voraz por ganancia y quedarse con el mejor de los dos, porque ninguno domina al otro. En el caso de 15 nodos de la profesora, que está en este segundo régimen, el voraz por ganancia obtiene el óptimo (436,74 en las tres rondas), y A y B quedan a menos del 0,3 % (435,32 y 435,75).
 
+### V1.11 Evidencia por caso
+
+El caso de la profesora y los casos propios se resolvieron con los tres algoritmos de selección. La evidencia de cada uno está en `resultados/casos/<caso>/` (voraz por ganancia), `<caso>__A/` y `<caso>__B/`, con los mismos archivos que la solución base. Se regenera así:
+
+```
+python -m experimentos.casos casos/profesora casos/propios --seleccion A
+python -m experimentos.casos casos/profesora casos/propios --seleccion B
+python -m experimentos.tabla_v1
+```
+
+El último comando junta las tres versiones de cada caso en `resultados/variantes/v1_casos.csv`.
+
+**Qué agrega la evidencia de A y B.** En cada ronda, `resultado.json` guarda el bloque `garantia_v1`, con k, kₘₐₓ(P) (calculado sobre los candidatos de esa ronda, es decir, los nodos con saldo), el régimen y la cota de la tabla V1.9. `verificacion.csv` agrega una fila por ronda, `garantia V1 (f(S) >= cota * OPT)`:
+
+- Si el caso es pequeño y hay óptimo, la fila comprueba la cota y muestra la razón f(S)/OPT.
+- Si no hay óptimo, la fila indica que la cota la asegura el teorema pero no se pudo comprobar.
+
+La traza de selección lista los nodos en el orden en que entraron al grupo, con su ganancia marginal, la utilidad acumulada y el costo acumulado. En B entran primero los tres nodos del mejor grupo inicial y después los que agrega el voraz por razón. En A, si gana el mejor nodo solo, la traza tiene un único paso. La columna `candidatos_evaluados` queda vacía, porque A compara dos soluciones completas y B prueba muchos arranques, así que no hay un único conjunto de candidatos por paso.
+
+En la tabla, cada razón es f(S) sumada sobre las rondas, dividida por la suma de los óptimos de cada ronda. La peor ronda es la que se compara con la cota entre paréntesis:
+
+| Caso | N | k | Régimen | Razón: ganancia | Razón: A | Razón: B | Peor ronda de A (cota) | Peor ronda de B (cota) | Selección de B |
+|---|---|---|---|---|---|---|---|---|---|
+| Profesora (15 nodos) | 15 | 5 | mixto | 1,000 | 0,997 | 0,998 | 0,997 (0,200) | 0,998 (0,500) | 75 ms |
+| propio_01_basico | 10 | 3 | mixto | 0,947 | 0,911 | 1,000 | 0,911 (0,333) | 1,000 (exacto) | 1,8 ms |
+| propio_02_como_profesora | 15 | 5 | mixto | 0,998 | 0,994 | 0,998 | 0,990 (0,200) | 0,996 (0,500) | 94 ms |
+| propio_05_costos_restrictivos | 12 | 5 | solo presupuesto | 0,836 | 0,921 | 1,000 | 0,841 (0,316) | 1,000 (0,632) | 0,1 ms |
+| propio_06_tope_agotado | 8 | 3 | mixto (rondas 1-2) y solo presupuesto (3-4) | 1,000 | 0,986 | 1,000 | 0,958 (0,333) | 1,000 (exacto) | 0,4 ms |
+| propio_07_sin_aristas | 10 | 4 | mixto | 1,000 | 0,948 | 1,000 | 0,948 (0,250) | 1,000 (0,500) | 3,6 ms |
+| propio_08_presupuesto_cero | 8 | 3 | solo presupuesto | 0,889 | 0,929 | 1,000 | 0,929 (0,316) | 1,000 (exacto) | 0,4 ms |
+| propio_10_presupuestos_distintos | 10 | 4 | mixto (con A, una ronda es solo presupuesto) | 0,991 | 0,970 | 1,000 | 0,940 (0,250) | 1,000 (0,500) | 2,4 ms |
+
+Tres casos no tienen razón en la tabla:
+
+- **propio_03_mediano (N = 40, k = 6) y propio_04_grande (N = 150, k = 10)** son demasiado grandes para la fuerza bruta.
+  - En el primero, f(S) suma 963,87 con el voraz por ganancia, 924,60 con A y 963,87 con B, y la selección de B tarda 4,1 s.
+  - En el segundo, el voraz obtiene 5 322,01 y A 5 042,21. B no se ejecuta, porque C(150, 3) = 551 300 grupos pasa el límite de 20 000.
+- **propio_09_nadie_cabe:** ningún nodo cabe en P, y los tres algoritmos devuelven el grupo vacío, que es el óptimo.
+
+Lo que muestra la evidencia:
+
+1. **Ninguna ronda viola su cota**, y la fila de verificación lo comprueba en cada ronda con óptimo. Las razones quedan muy por encima de la cota: la peor de A es 0,841, frente a una cota de 0,316.
+2. **Es lo mismo que en los experimentos de la sección V1.10.**
+   - Donde manda el presupuesto (propio_05 y propio_08), el voraz por ganancia es el peor (0,836 y 0,889), A lo mejora (0,921 y 0,929) y B obtiene el óptimo.
+   - En el régimen mixto, A queda por debajo del voraz por ganancia en todos los casos con óptimo.
+   - B tiene la mejor razón (sola o empatada) en todos los casos menos en el de la profesora, donde queda 0,2 % por debajo del voraz por ganancia.
+3. **El precio de B es el tiempo.** En el caso de la profesora, la selección de B tarda 75 ms en las tres rondas, contra 0,4 ms de A. Con N = 40 tarda 4 s, y con N = 150 no se ejecuta.
+
+**Cuidado al comparar totales.** El óptimo de cada ronda se calcula con los candidatos que dejó ese mismo algoritmo, y esos candidatos dependen de cuánto presupuesto gastó en las rondas anteriores. Por eso la suma de óptimos (columna `optimo_rondas` del CSV) es distinta para cada algoritmo, y no mide el óptimo conjunto de las T rondas.
+
+En propio_06, B es óptimo en todas las rondas y suma 174,63, mientras que A suma 182,09. La diferencia está en la primera ronda:
+
+- A elige {N01, N06, N07}, que vale 61,66, por debajo del óptimo de esa ronda (64,35).
+- Al hacerlo, conserva con saldo a N02, N03 y N04 para la ronda 2 (64,35) y a N05 y N08 para la ronda 3 (56,08).
+- B, en cambio, gasta esos nodos al principio y en la ronda 3 solo le quedan N01 y N07 (47,04).
+
+Es la política miope de la solución base y de la V2: cada ronda se optimiza por separado, y ser óptimo en cada ronda no garantiza el mejor total.
+
 ### Referencias de la variante V1
 
 - Feige, U. (1998). A threshold of ln n for approximating set cover. *Journal of the ACM*, 45(4), 634–652.
