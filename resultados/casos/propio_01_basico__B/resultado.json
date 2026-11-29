@@ -1,0 +1,748 @@
+{
+ "entrada": {
+  "nombre": "propio_01_basico",
+  "parametros": {
+   "numero_nodos": 10,
+   "numero_rondas": 2,
+   "cupo_participantes_por_ronda_k": 3,
+   "presupuesto_ruido_por_ronda_B": 12,
+   "presupuesto_costos_participacion_por_ronda": 10
+  },
+  "grafo": [
+   {
+    "u": "N01",
+    "v": "N03",
+    "peso_influencia": 0.05
+   },
+   {
+    "u": "N01",
+    "v": "N05",
+    "peso_influencia": 0.65
+   },
+   {
+    "u": "N01",
+    "v": "N09",
+    "peso_influencia": 0.75
+   },
+   {
+    "u": "N02",
+    "v": "N03",
+    "peso_influencia": 0.6
+   },
+   {
+    "u": "N02",
+    "v": "N04",
+    "peso_influencia": 0.4
+   },
+   {
+    "u": "N02",
+    "v": "N08",
+    "peso_influencia": 0.2
+   },
+   {
+    "u": "N02",
+    "v": "N09",
+    "peso_influencia": 0.5
+   },
+   {
+    "u": "N02",
+    "v": "N10",
+    "peso_influencia": 0.55
+   },
+   {
+    "u": "N03",
+    "v": "N06",
+    "peso_influencia": 0.7
+   },
+   {
+    "u": "N03",
+    "v": "N07",
+    "peso_influencia": 0.35
+   },
+   {
+    "u": "N03",
+    "v": "N08",
+    "peso_influencia": 0.8
+   },
+   {
+    "u": "N03",
+    "v": "N10",
+    "peso_influencia": 0.1
+   },
+   {
+    "u": "N04",
+    "v": "N05",
+    "peso_influencia": 0.65
+   },
+   {
+    "u": "N04",
+    "v": "N06",
+    "peso_influencia": 0.3
+   },
+   {
+    "u": "N04",
+    "v": "N07",
+    "peso_influencia": 0.6
+   },
+   {
+    "u": "N04",
+    "v": "N08",
+    "peso_influencia": 0.85
+   },
+   {
+    "u": "N04",
+    "v": "N09",
+    "peso_influencia": 0.3
+   },
+   {
+    "u": "N04",
+    "v": "N10",
+    "peso_influencia": 0.65
+   },
+   {
+    "u": "N05",
+    "v": "N06",
+    "peso_influencia": 0.05
+   },
+   {
+    "u": "N05",
+    "v": "N07",
+    "peso_influencia": 0.5
+   },
+   {
+    "u": "N05",
+    "v": "N10",
+    "peso_influencia": 0.65
+   },
+   {
+    "u": "N06",
+    "v": "N08",
+    "peso_influencia": 0.4
+   },
+   {
+    "u": "N07",
+    "v": "N08",
+    "peso_influencia": 0.4
+   },
+   {
+    "u": "N07",
+    "v": "N09",
+    "peso_influencia": 0.6
+   },
+   {
+    "u": "N08",
+    "v": "N09",
+    "peso_influencia": 0.75
+   }
+  ],
+  "nodos": [
+   {
+    "id": "N01",
+    "coeficiente_utilidad": 6.1,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 2
+   },
+   {
+    "id": "N02",
+    "coeficiente_utilidad": 7.0,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 5
+   },
+   {
+    "id": "N03",
+    "coeficiente_utilidad": 11.1,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 5
+   },
+   {
+    "id": "N04",
+    "coeficiente_utilidad": 10.2,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 3
+   },
+   {
+    "id": "N05",
+    "coeficiente_utilidad": 5.8,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 2
+   },
+   {
+    "id": "N06",
+    "coeficiente_utilidad": 12.1,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 5
+   },
+   {
+    "id": "N07",
+    "coeficiente_utilidad": 8.5,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 2
+   },
+   {
+    "id": "N08",
+    "coeficiente_utilidad": 10.6,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 4
+   },
+   {
+    "id": "N09",
+    "coeficiente_utilidad": 10.8,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 3
+   },
+   {
+    "id": "N10",
+    "coeficiente_utilidad": 9.7,
+    "presupuesto_total_nodo": 10,
+    "costo_participacion": 2
+   }
+  ]
+ },
+ "resultado": {
+  "formato": "red",
+  "caso": "propio_01_basico__B",
+  "seleccion": "algoritmo B (enumeración parcial de 3 nodos)",
+  "N": 10,
+  "T": 2,
+  "k": 3,
+  "B": 12,
+  "P": 10,
+  "rondas": [
+   {
+    "ronda": 1,
+    "candidatos": [
+     "N01",
+     "N02",
+     "N03",
+     "N04",
+     "N05",
+     "N06",
+     "N07",
+     "N08",
+     "N09",
+     "N10"
+    ],
+    "seleccion": [
+     "N01",
+     "N03",
+     "N04"
+    ],
+    "costo_participacion": 10,
+    "utilidad_conjunta": 79.49499999999999,
+    "optimo": {
+     "valor": 79.49499999999999,
+     "seleccion": [
+      "N01",
+      "N03",
+      "N04"
+     ],
+     "metodo": "fuerza bruta"
+    },
+    "garantia_v1": {
+     "k": 3,
+     "k_max": 4,
+     "regimen": "mixto",
+     "cota": 1.0,
+     "cota_texto": "exacto (k <= 3)"
+    },
+    "reparto": [
+     {
+      "nodo": "N01",
+      "unidades": 2,
+      "utilidad": 6.7015349608754695,
+      "ultima_ganancia": 2.4733371594598035,
+      "restante_antes": 10
+     },
+     {
+      "nodo": "N03",
+      "unidades": 5,
+      "utilidad": 19.88853010843141,
+      "ultima_ganancia": 2.0237692804128997,
+      "restante_antes": 10
+     },
+     {
+      "nodo": "N04",
+      "unidades": 5,
+      "utilidad": 18.27594658612616,
+      "ultima_ganancia": 1.8596798792983371,
+      "restante_antes": 10
+     }
+    ],
+    "utilidad_reparto": 44.86601165543303,
+    "verificaciones": [
+     {
+      "restriccion": "ronda 1: |S| <= k",
+      "cumple": true,
+      "detalle": "|S| = 3, k = 3"
+     },
+     {
+      "restriccion": "ronda 1: sin nodos repetidos",
+      "cumple": true,
+      "detalle": "0 repetidos"
+     },
+     {
+      "restriccion": "ronda 1: nodos validos (0..N-1)",
+      "cumple": true,
+      "detalle": "N = 10"
+     },
+     {
+      "restriccion": "ronda 1: costo de participacion <= P",
+      "cumple": true,
+      "detalle": "costo = 10, P = 10"
+     },
+     {
+      "restriccion": "ronda 1: sum x_i <= B",
+      "cumple": true,
+      "detalle": "sum x_i = 12, B = 12"
+     },
+     {
+      "restriccion": "ronda 1: x_i entero >= 0",
+      "cumple": true,
+      "detalle": "todos validos"
+     },
+     {
+      "restriccion": "ronda 1: x_i <= presupuesto restante",
+      "cumple": true,
+      "detalle": "ningún nodo pasa su presupuesto restante"
+     },
+     {
+      "restriccion": "ronda 1: f(S) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 79.495000, recalculado = 79.495000"
+     },
+     {
+      "restriccion": "ronda 1: U(x) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 44.866012, recalculado = 44.866012"
+     },
+     {
+      "restriccion": "ronda 1: garantia V1 (f(S) >= cota * OPT)",
+      "cumple": true,
+      "detalle": "regimen mixto (k = 3 < k_max(P) = 4); cota exacto (k <= 3) = 1.0000; f(S)/OPT = 1.0000"
+     }
+    ],
+    "cumple_todo": true,
+    "tiempo_s": {
+     "seleccion": 0.0008859999943524599,
+     "reparto": 3.4400029107928276e-05,
+     "total": 0.0009204000234603882
+    },
+    "traza_seleccion": [
+     {
+      "paso": 1,
+      "nodo": "N01",
+      "ganancia_marginal": 18.525000000000002,
+      "utilidad_acumulada": 18.525000000000002,
+      "candidatos_evaluados": null,
+      "costo_acumulado": 2
+     },
+     {
+      "paso": 2,
+      "nodo": "N03",
+      "ganancia_marginal": 35.64,
+      "utilidad_acumulada": 54.165,
+      "candidatos_evaluados": null,
+      "costo_acumulado": 7
+     },
+     {
+      "paso": 3,
+      "nodo": "N04",
+      "ganancia_marginal": 25.32999999999999,
+      "utilidad_acumulada": 79.49499999999999,
+      "candidatos_evaluados": null,
+      "costo_acumulado": 10
+     }
+    ],
+    "traza_reparto": [
+     {
+      "unidad": 1,
+      "nodo": "N03",
+      "ganancia_marginal": 7.693933704215392,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 7.693933704215392
+     },
+     {
+      "unidad": 2,
+      "nodo": "N04",
+      "ganancia_marginal": 7.070101241711441,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 14.764034945926834
+     },
+     {
+      "unidad": 3,
+      "nodo": "N03",
+      "ganancia_marginal": 4.500662700000626,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 19.26469764592746
+     },
+     {
+      "unidad": 4,
+      "nodo": "N01",
+      "ganancia_marginal": 4.228197801415666,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 23.492895447343123
+     },
+     {
+      "unidad": 5,
+      "nodo": "N04",
+      "ganancia_marginal": 4.135744102703278,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 27.6286395500464
+     },
+     {
+      "unidad": 6,
+      "nodo": "N03",
+      "ganancia_marginal": 3.1932710042147665,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 30.821910554261166
+     },
+     {
+      "unidad": 7,
+      "nodo": "N04",
+      "ganancia_marginal": 2.9343571390081635,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 33.75626769326933
+     },
+     {
+      "unidad": 8,
+      "nodo": "N03",
+      "ganancia_marginal": 2.476893419587727,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 36.233161112857054
+     },
+     {
+      "unidad": 9,
+      "nodo": "N01",
+      "ganancia_marginal": 2.4733371594598035,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 38.70649827231686
+     },
+     {
+      "unidad": 10,
+      "nodo": "N04",
+      "ganancia_marginal": 2.2760642234049406,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 40.982562495721794
+     },
+     {
+      "unidad": 11,
+      "nodo": "N03",
+      "ganancia_marginal": 2.0237692804128997,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 43.006331776134694
+     },
+     {
+      "unidad": 12,
+      "nodo": "N04",
+      "ganancia_marginal": 1.8596798792983371,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 44.86601165543303
+     }
+    ]
+   },
+   {
+    "ronda": 2,
+    "candidatos": [
+     "N01",
+     "N02",
+     "N03",
+     "N04",
+     "N05",
+     "N06",
+     "N07",
+     "N08",
+     "N09",
+     "N10"
+    ],
+    "seleccion": [
+     "N01",
+     "N03",
+     "N04"
+    ],
+    "costo_participacion": 10,
+    "utilidad_conjunta": 79.49499999999999,
+    "optimo": {
+     "valor": 79.49499999999999,
+     "seleccion": [
+      "N01",
+      "N03",
+      "N04"
+     ],
+     "metodo": "fuerza bruta"
+    },
+    "garantia_v1": {
+     "k": 3,
+     "k_max": 4,
+     "regimen": "mixto",
+     "cota": 1.0,
+     "cota_texto": "exacto (k <= 3)"
+    },
+    "reparto": [
+     {
+      "nodo": "N01",
+      "unidades": 2,
+      "utilidad": 6.7015349608754695,
+      "ultima_ganancia": 2.4733371594598035,
+      "restante_antes": 8
+     },
+     {
+      "nodo": "N03",
+      "unidades": 5,
+      "utilidad": 19.88853010843141,
+      "ultima_ganancia": 2.0237692804128997,
+      "restante_antes": 5
+     },
+     {
+      "nodo": "N04",
+      "unidades": 5,
+      "utilidad": 18.27594658612616,
+      "ultima_ganancia": 1.8596798792983371,
+      "restante_antes": 5
+     }
+    ],
+    "utilidad_reparto": 44.86601165543303,
+    "verificaciones": [
+     {
+      "restriccion": "ronda 2: |S| <= k",
+      "cumple": true,
+      "detalle": "|S| = 3, k = 3"
+     },
+     {
+      "restriccion": "ronda 2: sin nodos repetidos",
+      "cumple": true,
+      "detalle": "0 repetidos"
+     },
+     {
+      "restriccion": "ronda 2: nodos validos (0..N-1)",
+      "cumple": true,
+      "detalle": "N = 10"
+     },
+     {
+      "restriccion": "ronda 2: costo de participacion <= P",
+      "cumple": true,
+      "detalle": "costo = 10, P = 10"
+     },
+     {
+      "restriccion": "ronda 2: sum x_i <= B",
+      "cumple": true,
+      "detalle": "sum x_i = 12, B = 12"
+     },
+     {
+      "restriccion": "ronda 2: x_i entero >= 0",
+      "cumple": true,
+      "detalle": "todos validos"
+     },
+     {
+      "restriccion": "ronda 2: x_i <= presupuesto restante",
+      "cumple": true,
+      "detalle": "ningún nodo pasa su presupuesto restante"
+     },
+     {
+      "restriccion": "ronda 2: f(S) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 79.495000, recalculado = 79.495000"
+     },
+     {
+      "restriccion": "ronda 2: U(x) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 44.866012, recalculado = 44.866012"
+     },
+     {
+      "restriccion": "ronda 2: garantia V1 (f(S) >= cota * OPT)",
+      "cumple": true,
+      "detalle": "regimen mixto (k = 3 < k_max(P) = 4); cota exacto (k <= 3) = 1.0000; f(S)/OPT = 1.0000"
+     }
+    ],
+    "cumple_todo": true,
+    "tiempo_s": {
+     "seleccion": 0.0009099000599235296,
+     "reparto": 4.7900015488266945e-05,
+     "total": 0.0009578000754117966
+    },
+    "traza_seleccion": [
+     {
+      "paso": 1,
+      "nodo": "N01",
+      "ganancia_marginal": 18.525000000000002,
+      "utilidad_acumulada": 18.525000000000002,
+      "candidatos_evaluados": null,
+      "costo_acumulado": 2
+     },
+     {
+      "paso": 2,
+      "nodo": "N03",
+      "ganancia_marginal": 35.64,
+      "utilidad_acumulada": 54.165,
+      "candidatos_evaluados": null,
+      "costo_acumulado": 7
+     },
+     {
+      "paso": 3,
+      "nodo": "N04",
+      "ganancia_marginal": 25.32999999999999,
+      "utilidad_acumulada": 79.49499999999999,
+      "candidatos_evaluados": null,
+      "costo_acumulado": 10
+     }
+    ],
+    "traza_reparto": [
+     {
+      "unidad": 1,
+      "nodo": "N03",
+      "ganancia_marginal": 7.693933704215392,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 7.693933704215392
+     },
+     {
+      "unidad": 2,
+      "nodo": "N04",
+      "ganancia_marginal": 7.070101241711441,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 14.764034945926834
+     },
+     {
+      "unidad": 3,
+      "nodo": "N03",
+      "ganancia_marginal": 4.500662700000626,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 19.26469764592746
+     },
+     {
+      "unidad": 4,
+      "nodo": "N01",
+      "ganancia_marginal": 4.228197801415666,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 23.492895447343123
+     },
+     {
+      "unidad": 5,
+      "nodo": "N04",
+      "ganancia_marginal": 4.135744102703278,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 27.6286395500464
+     },
+     {
+      "unidad": 6,
+      "nodo": "N03",
+      "ganancia_marginal": 3.1932710042147665,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 30.821910554261166
+     },
+     {
+      "unidad": 7,
+      "nodo": "N04",
+      "ganancia_marginal": 2.9343571390081635,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 33.75626769326933
+     },
+     {
+      "unidad": 8,
+      "nodo": "N03",
+      "ganancia_marginal": 2.476893419587727,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 36.233161112857054
+     },
+     {
+      "unidad": 9,
+      "nodo": "N01",
+      "ganancia_marginal": 2.4733371594598035,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 38.70649827231686
+     },
+     {
+      "unidad": 10,
+      "nodo": "N04",
+      "ganancia_marginal": 2.2760642234049406,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 40.982562495721794
+     },
+     {
+      "unidad": 11,
+      "nodo": "N03",
+      "ganancia_marginal": 2.0237692804128997,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 43.006331776134694
+     },
+     {
+      "unidad": 12,
+      "nodo": "N04",
+      "ganancia_marginal": 1.8596798792983371,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 44.86601165543303
+     }
+    ]
+   }
+  ],
+  "utilidad_conjunta_total": 158.98999999999998,
+  "utilidad_reparto_total": 89.73202331086605,
+  "presupuesto_usado": [
+   {
+    "nodo": "N01",
+    "usado": 4,
+    "tope": 10
+   },
+   {
+    "nodo": "N02",
+    "usado": 0,
+    "tope": 10
+   },
+   {
+    "nodo": "N03",
+    "usado": 10,
+    "tope": 10
+   },
+   {
+    "nodo": "N04",
+    "usado": 10,
+    "tope": 10
+   },
+   {
+    "nodo": "N05",
+    "usado": 0,
+    "tope": 10
+   },
+   {
+    "nodo": "N06",
+    "usado": 0,
+    "tope": 10
+   },
+   {
+    "nodo": "N07",
+    "usado": 0,
+    "tope": 10
+   },
+   {
+    "nodo": "N08",
+    "usado": 0,
+    "tope": 10
+   },
+   {
+    "nodo": "N09",
+    "usado": 0,
+    "tope": 10
+   },
+   {
+    "nodo": "N10",
+    "usado": 0,
+    "tope": 10
+   }
+  ],
+  "verificacion_global": [
+   {
+    "restriccion": "presupuesto total por nodo",
+    "cumple": true,
+    "detalle": "máximo usado = 10, tope = 10"
+   }
+  ],
+  "cumple_todo": true,
+  "tiempo_s": {
+   "total": 0.0018782000988721848
+  },
+  "supuestos": [
+   "uᵢ(x) = aᵢ·ln(1 + x) en cada ronda",
+   "f(S) = Σᵥ aᵥ·(1 − Πᵤ∈S (1 − wᵤᵥ)), con wᵥᵥ = 1",
+   "grafo no dirigido; se exige |S| ≤ k y Σ cᵢ ≤ P a la vez",
+   "solo participan nodos con presupuesto restante > 0"
+  ]
+ }
+}

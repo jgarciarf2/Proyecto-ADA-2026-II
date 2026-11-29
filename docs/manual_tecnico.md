@@ -84,6 +84,7 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 | ada/casos.py, ada/ronda.py | Formato provisional de casos sintéticos y su solución de una ronda |
 | ada/modelo.py, ada/generadores.py | Clases de datos e instancias sintéticas con semilla fija |
 | experimentos/casos.py | Ejecuta casos y guarda la evidencia |
+| experimentos/tabla_v1.py | Junta la evidencia de un caso con el voraz por ganancia, A y B en una tabla |
 | experimentos/parte1.py, parte2.py, influencia.py, variantes.py | Miden tiempos contra la teoría y verifican las cotas |
 | experimentos/figuras_informe.py, figuras_manual.py, figuras_variantes.py | Figuras de los documentos |
 | experimentos/comun.py | Medición con mediana, escritura de CSV y gráfica medido contra teórico |
@@ -245,7 +246,7 @@ if p > mejor_p or (p == mejor_p and i < mejor):
     mejor, mejor_g, mejor_p = i, g, p
 ```
 
-Para arrancar desde un grupo G de tres nodos, B le pasa a voraz_influencia un EstadoInfluencia con G ya agregado, un cupo k − 3 y el presupuesto que queda, y suma f(G) a lo que el voraz agrega. En la solución por rondas, la traza de A y B lista los nodos en su orden de entrada con su ganancia marginal (sin candidatos evaluados), y B solo se acepta con C(N, 3) ≤ 20 000, es decir, N ≤ 50; si no, se lanza ValueError.
+Para arrancar desde un grupo G de tres nodos, B le pasa a voraz_influencia un EstadoInfluencia con G ya agregado, un cupo k − 3 y el presupuesto que queda, y suma f(G) a lo que el voraz agrega. En la solución por rondas, la traza de A y B lista los nodos en su orden de entrada con su ganancia marginal, sin candidatos evaluados (en B entran primero los tres del grupo inicial y después los del voraz por razón). Cada ronda resuelta con A o B guarda también el bloque garantia_v1: k, kₘₐₓ(P) sobre los candidatos, el régimen y la cota, que calcula garantia() de costos.py. Además agrega una fila a verificacion.csv que comprueba f(S) ≥ cota·OPT cuando hay óptimo. B solo se acepta con C(N, 3) ≤ 20 000, es decir, N ≤ 50; si no, se lanza ValueError.
 
 En el caso de 15 nodos de la profesora el cupo restringe (k_max(24) = 7 > k = 5). Ahí el voraz por ganancia obtiene el óptimo, 436,74, y los algoritmos A y B quedan apenas por debajo, con 435,32 y 435,75. Con el cupo restrictivo A y B no tienen ventaja garantizada; su ventaja aparece cuando manda el presupuesto.
 
@@ -371,7 +372,7 @@ El grafo puede tener cualquier cantidad de aristas, desde ninguna hasta todas. C
 
 ### 8.3 Mensajes de error
 
-Si el caso no cumple una regla, leer_caso_red lanza CasoInvalido y el programa muestra uno de estos mensajes. La interfaz los muestra en un recuadro de error y la terminal escribe "archivo: caso inválido: mensaje" y sigue con el siguiente archivo. Los valores true y false no cuentan como números, aunque Python los trate como 1 y 0, y tampoco se aceptan NaN ni Infinity. Cualquier otro fallo se muestra en la interfaz como "Error inesperado", sin la traza de Python.
+Si el caso no cumple una regla, leer_caso_red lanza CasoInvalido y el programa muestra uno de estos mensajes. La interfaz los muestra en un recuadro de error y la terminal escribe "archivo: no se pudo resolver: mensaje" y sigue con el siguiente archivo. Los valores true y false no cuentan como números, aunque Python los trate como 1 y 0, y tampoco se aceptan NaN ni Infinity. Cualquier otro fallo se muestra en la interfaz como "Error inesperado", sin la traza de Python.
 
 | Mensaje | Causa |
 |---|---|
@@ -431,11 +432,12 @@ Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `
 | Clave de cada ronda | Contenido |
 |---|---|
 | ronda, candidatos | Número de ronda y nodos que tenían saldo |
-| disponibles, caidos | Listas | Nodos operativos y nodos temporalmente fallidos (solo V2) |
+| disponibles, caidos | Nodos operativos y nodos temporalmente fallidos (solo V2) |
 | seleccion, costo_participacion | Participantes elegidos y su costo total |
 | utilidad_conjunta, optimo | f(Sₜ) y, si se calculó, {valor, seleccion, metodo} del óptimo |
 | reparto, utilidad_reparto | Por participante {nodo, unidades, utilidad, ultima_ganancia, restante_antes} y U(xₜ) |
-| verificaciones, cumple_todo | Las 9 restricciones de la ronda y si todas se cumplen |
+| garantia_v1 | Solo con A o B: {k, k_max, regimen, cota, cota_texto} de la ronda |
+| verificaciones, cumple_todo | Las 9 restricciones de la ronda (10 con A o B, por la garantía de V1) y si todas se cumplen |
 | tiempo_s | {seleccion, reparto, fallas, total} en segundos (V2 incluye fallas) |
 | traza_seleccion, traza_reparto | Los pasos de los dos voraces |
 
@@ -468,6 +470,7 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 | python -m experimentos.parte2 | Tiempos de la selección con utilidad de cobertura | 20 s |
 | python -m experimentos.influencia | Tiempos del voraz de influencia y verificación de la cota | 1 min |
 | python -m experimentos.variantes | V1: tiempos y calidad de A y B | 15 s |
+| python -m experimentos.tabla_v1 | V1: tabla por caso con el voraz por ganancia, A y B (lee la evidencia ya guardada) | 1 s |
 | python -m experimentos.rondas | V2: tiempos al variar N/T y calidad al variar p | — |
 | python -m experimentos.casos casos/profesora --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7 | Evidencia V2 en `nombre__V2_p0p2_s7/`, sin sobrescribir otros escenarios | 1 s |
 | python -m experimentos.figuras_informe (o figuras_variantes) | Figuras del documento de formulación (o de las variantes) | 10 s |
@@ -517,7 +520,7 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_ronda.py | 5 | Que las trazas coincidan con los resultados, que la traza no cambie el resultado, que la verificación detecte soluciones inválidas y que la ronda reparta de forma óptima |
 | tests/test_casos.py | 9 | Lectura del formato provisional, rechazo de 6 tipos de caso inválido y ejecución completa de un caso |
 | tests/test_red.py | 36 | Submodularidad de la influencia (1 500 pruebas), cota sin costos, presupuesto con costos, el caso de la profesora, rechazo de 27 casos inválidos (valores fuera de rango, estructuras mal formadas, booleanos e infinitos), el generador, los 10 casos propios, los casos límite y el reparto sin participantes |
-| tests/test_variantes.py | 15 | V1: contraejemplos, ejemplo de 1/k, las cuatro cotas de A y B contra la fuerza bruta (300 instancias), k_max, costo 0 y el caso de la profesora con A y B |
+| tests/test_variantes.py | 23 | V1: contraejemplos, ejemplo de 1/k, las cuatro cotas de A y B contra la fuerza bruta (300 instancias), k_max, costo 0, el caso de la profesora con A y B, la cota que aplica en cada régimen y la fila de garantía de cada ronda |
 | tests/test_rondas.py | 7 | V2: reproducción de fallas, casos p = 0 y p = 1, ronda intermedia con todos caídos, selección solo de nodos disponibles y presupuestos dentro de sus topes |
 
 ### 12.2 Casos propios

@@ -1,0 +1,42 @@
+restriccion,cumple,detalle
+ronda 1: |S| <= k,True,"|S| = 3, k = 3"
+ronda 1: sin nodos repetidos,True,0 repetidos
+ronda 1: nodos validos (0..N-1),True,N = 10
+ronda 1: costo de participacion <= P,True,"costo = 7, P = 15"
+ronda 1: sum x_i <= B,True,"sum x_i = 8, B = 8"
+ronda 1: x_i entero >= 0,True,todos validos
+ronda 1: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 1: f(S) coincide al recalcular,True,"reportado = 84.478400, recalculado = 84.478400"
+ronda 1: U(x) coincide al recalcular,True,"reportado = 43.192555, recalculado = 43.192555"
+ronda 1: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 3 < k_max(P) = 5); cota 1/k = 0.3333; f(S)/OPT = 1.0000
+ronda 2: |S| <= k,True,"|S| = 3, k = 3"
+ronda 2: sin nodos repetidos,True,0 repetidos
+ronda 2: nodos validos (0..N-1),True,N = 10
+ronda 2: costo de participacion <= P,True,"costo = 7, P = 15"
+ronda 2: sum x_i <= B,True,"sum x_i = 8, B = 8"
+ronda 2: x_i entero >= 0,True,todos validos
+ronda 2: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 2: f(S) coincide al recalcular,True,"reportado = 84.478400, recalculado = 84.478400"
+ronda 2: U(x) coincide al recalcular,True,"reportado = 43.192555, recalculado = 43.192555"
+ronda 2: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 3 < k_max(P) = 5); cota 1/k = 0.3333; f(S)/OPT = 1.0000
+ronda 3: |S| <= k,True,"|S| = 3, k = 3"
+ronda 3: sin nodos repetidos,True,0 repetidos
+ronda 3: nodos validos (0..N-1),True,N = 10
+ronda 3: costo de participacion <= P,True,"costo = 7, P = 15"
+ronda 3: sum x_i <= B,True,"sum x_i = 8, B = 8"
+ronda 3: x_i entero >= 0,True,todos validos
+ronda 3: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 3: f(S) coincide al recalcular,True,"reportado = 84.478400, recalculado = 84.478400"
+ronda 3: U(x) coincide al recalcular,True,"reportado = 43.192555, recalculado = 43.192555"
+ronda 3: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 3 < k_max(P) = 5); cota 1/k = 0.3333; f(S)/OPT = 1.0000
+ronda 4: |S| <= k,True,"|S| = 3, k = 3"
+ronda 4: sin nodos repetidos,True,0 repetidos
+ronda 4: nodos validos (0..N-1),True,N = 10
+ronda 4: costo de participacion <= P,True,"costo = 7, P = 15"
+ronda 4: sum x_i <= B,True,"sum x_i = 8, B = 8"
+ronda 4: x_i entero >= 0,True,todos validos
+ronda 4: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 4: f(S) coincide al recalcular,True,"reportado = 84.478400, recalculado = 84.478400"
+ronda 4: U(x) coincide al recalcular,True,"reportado = 43.192555, recalculado = 43.192555"
+ronda 4: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 3 < k_max(P) = 5); cota 1/k = 0.3333; f(S)/OPT = 1.0000
+presupuesto total por nodo,True,"máximo usado = 12, tope = 20"

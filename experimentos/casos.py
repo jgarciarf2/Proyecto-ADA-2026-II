@@ -213,8 +213,8 @@ if __name__ == "__main__":
                 res = ejecutar_caso(datos, con_optimo=not a.sin_optimo, seleccion=a.seleccion,
                                     variante=a.variante, probabilidad_falla=a.probabilidad_falla,
                                     semilla_fallas=a.semilla_fallas)
-            except ValueError as e:
-                print(f"  {os.path.basename(archivo)}: caso inválido: {e}")
+            except ValueError as e:     # caso inválido o, por ejemplo, el algoritmo B con N > 50
+                print(f"  {os.path.basename(archivo)}: no se pudo resolver: {e}")
                 continue
             if a.variante == "base" and a.seleccion != "ganancia" and res.get("formato") == "red":
                 res["caso"] = f"{res['caso']}__{a.seleccion}"
