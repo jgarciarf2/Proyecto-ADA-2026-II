@@ -466,8 +466,8 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 | python -m experimentos.casos ruta/al/caso.json [--sin-optimo] | Resuelve un caso puntual (sin el óptimo de referencia, si se pide) | 1 s |
 | python -m experimentos.casos --generar-ejemplos | Vuelve a crear casos/ejemplos y casos/propios | 1 s |
 | python -m experimentos.casos casos/profesora --seleccion A | Igual, con el algoritmo A (o B) de la V1 | 1 s |
-| python -m experimentos.parte1 | Tiempos del reparto contra la teoría y conteo de comparaciones | 2 min |
-| python -m experimentos.parte2 | Tiempos de la selección con utilidad de cobertura | 20 s |
+| python -m experimentos.parte1 | Tiempos del reparto contra la teoría, conteo de comparaciones y costo por comparación según la memoria (cache.png) | 3 min |
+| python -m experimentos.parte2 | Tiempos de la selección con utilidad de cobertura y fuerza bruta contra C(N,k)·k·d | 35 s |
 | python -m experimentos.influencia | Tiempos del voraz de influencia y verificación de la cota | 1 min |
 | python -m experimentos.variantes | V1: tiempos y calidad de A y B | 15 s |
 | python -m experimentos.tabla_v1 | V1: tabla por caso con el voraz por ganancia, A y B (lee la evidencia ya guardada) | 1 s |

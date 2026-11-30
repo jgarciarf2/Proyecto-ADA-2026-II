@@ -8,7 +8,8 @@ en tests/test_parte2.py).
    T(N,k) = N·k·d. Además se cuentan las evaluaciones de ganancia marginal,
    que deben ser exactamente kN - k(k-1)/2.
 3) Voraz vs. fuerza bruta: tiempo al crecer k (escala logarítmica),
-   para mostrar el crecimiento exponencial C(N,k) del exacto.
+   para mostrar el crecimiento exponencial C(N,k) del exacto, y tiempo de la
+   fuerza bruta contra T_FB = C(N,k)·k·d (voraz_vs_fb_teoria.png).
 
 Uso:  python -m experimentos.parte2
 """
@@ -16,7 +17,6 @@ import math
 import os
 import random
 import statistics
-import time
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -84,18 +84,53 @@ def graficar_voraz(filas, eje, titulo, archivo):
 
 # 3) -------------------------------------------------------------------------
 def voraz_vs_fuerza_bruta(M=60, d=6):
-    """Crecen N y k = N/2 a la vez: C(N, N/2) ~ 2^N / sqrt(N), crecimiento exponencial."""
+    """
+    Crecen N y k = N/2 a la vez: C(N, N/2) ~ 2^N / sqrt(N), crecimiento exponencial.
+    Además se compara el tiempo de la fuerza bruta contra T_FB = C(N,k)·(c0 + c1·k·d),
+    que es O(C(N,k)·k·d) (ver ajustar_fuerza_bruta).
+    """
     filas = []
     for N in range(8, 23, 2):
         k = N // 2
         inst = instancia_cobertura(N, M, d, semilla=N)
-        t0 = time.perf_counter(); _, vv = voraz_submodular(inst.conjuntos, inst.pesos, k); tv = time.perf_counter() - t0
-        t0 = time.perf_counter(); _, vo = fuerza_bruta(inst.conjuntos, inst.pesos, k); tb = time.perf_counter() - t0
+        # los tiempos de menos de unos ms son ruidosos: ahí se repite más (cuesta poco)
+        tv = medir_mediana(lambda: voraz_submodular(inst.conjuntos, inst.pesos, k), reps=21)
+        tb = medir_mediana(lambda: fuerza_bruta(inst.conjuntos, inst.pesos, k),
+                           reps=3 if math.comb(N, k) > 20_000 else 21)
+        _, vv = voraz_submodular(inst.conjuntos, inst.pesos, k)
+        _, vo = fuerza_bruta(inst.conjuntos, inst.pesos, k)
+        teoria = math.comb(N, k) * k * d
         filas.append({"N": N, "k": k, "C(N,k)": math.comb(N, k), "t_voraz_s": tv,
-                      "t_fuerza_bruta_s": tb, "razon": vv / vo})
+                      "t_fuerza_bruta_s": tb, "razon": vv / vo, "C(N,k)*k*d": teoria,
+                      "t_fb/(C(N,k)*k*d)": tb / teoria})
         print(f"  N={N:>2} k={k:>2}  C(N,k)={math.comb(N,k):>7}  voraz={tv*1e3:7.3f} ms  "
-              f"fuerza bruta={tb*1e3:9.1f} ms  voraz/óptimo={vv/vo:.3f}")
+              f"fuerza bruta={tb*1e3:9.1f} ms  t_fb/(C·k·d)={tb/teoria:.2e}  voraz/óptimo={vv/vo:.3f}")
     guardar_csv(os.path.join(SALIDA, "voraz_vs_fb.csv"), filas)
+    c0, c1, r2 = ajustar_fuerza_bruta(filas, d)
+    print(f"  Ajuste t / C(N,k) = c0 + c1·k·d:  c0 = {c0*1e6:.2f} µs por subconjunto, "
+          f"c1 = {c1*1e9:.1f} ns por elemento unido, R² = {r2:.4f}")
+    grafica_medido_vs_teoria(
+        xs=[r["N"] for r in filas], medido_ms=[r["t_fuerza_bruta_s"] * 1e3 for r in filas],
+        teoria_ms=[r["C(N,k)"] * (c0 + c1 * r["k"] * d) * 1e3 for r in filas], eje="N  (con k = N/2)",
+        titulo="Fuerza bruta: medido vs. C(N,k)·(c₀ + c₁·k·d)",
+        etiqueta_teoria=r"$\binom{N}{k}(c_0 + c_1 k d)$ (ajuste)",
+        ruta=os.path.join(SALIDA, "voraz_vs_fb_teoria.png"), log_y=True)
+
+
+def ajustar_fuerza_bruta(filas, d):
+    """
+    O(C(N,k)·k·d) esconde dos constantes: cada subconjunto cuesta c0 fijo (generar la
+    tupla, llamar a f, crear el conjunto) más c1 por cada uno de los k·d elementos que
+    se unen. Se ajusta t / C(N,k) = c0 + c1·k·d por mínimos cuadrados. Con k·d entre 24
+    y 66 el término fijo pesa mucho, y por eso t / (C(N,k)·k·d) baja al crecer N.
+    """
+    kd = np.array([r["k"] * d for r in filas], dtype=float)
+    por_subconjunto = np.array([r["t_fuerza_bruta_s"] / r["C(N,k)"] for r in filas])
+    A = np.column_stack([np.ones_like(kd), kd])
+    (c0, c1), *_ = np.linalg.lstsq(A, por_subconjunto, rcond=None)
+    pred = A @ np.array([c0, c1])
+    r2 = 1 - ((por_subconjunto - pred) ** 2).sum() / ((por_subconjunto - por_subconjunto.mean()) ** 2).sum()
+    return c0, c1, r2
     fig, ax = plt.subplots(figsize=(7, 4))
     Ns = [r["N"] for r in filas]
     ax.semilogy(Ns, [r["t_fuerza_bruta_s"] * 1e3 for r in filas], "s-", label="fuerza bruta  O(C(N,k)·k·d)")

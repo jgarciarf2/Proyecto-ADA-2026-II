@@ -40,10 +40,12 @@ def guardar_csv(ruta, filas, columnas=None):
         w.writerows(filas)
 
 
-def grafica_medido_vs_teoria(xs, medido_ms, teoria_ms, eje, titulo, etiqueta_teoria, ruta, log2_x=False):
+def grafica_medido_vs_teoria(xs, medido_ms, teoria_ms, eje, titulo, etiqueta_teoria, ruta,
+                             log2_x=False, log_y=False):
     """
     Dos paneles: a la izquierda el tiempo medido y la curva teórica ajustada;
     a la derecha el cociente medido/predicho, que debe quedar cerca de 1.
+    log_y pone el tiempo en escala logarítmica (para crecimientos exponenciales).
     """
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4))
     a1.plot(xs, medido_ms, "o-", label="medido")
@@ -51,6 +53,8 @@ def grafica_medido_vs_teoria(xs, medido_ms, teoria_ms, eje, titulo, etiqueta_teo
     a1.set_xlabel(eje); a1.set_ylabel("tiempo (ms)"); a1.set_title(titulo)
     if log2_x:
         a1.set_xscale("log", base=2); a2.set_xscale("log", base=2)
+    if log_y:
+        a1.set_yscale("log"); a1.set_ylabel("tiempo (ms, escala log)")
     a1.legend(); a1.grid(alpha=.3)
     a2.plot(xs, [m / p for m, p in zip(medido_ms, teoria_ms)], "o-")
     a2.axhline(1, color="gray", lw=.8)

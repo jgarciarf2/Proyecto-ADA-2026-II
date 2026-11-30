@@ -574,39 +574,59 @@ La verificación de la línea 6 revisa nueve condiciones por ronda: │Sₜ│ �
 
 La teoría predice cuánto debe crecer el tiempo de cada algoritmo. Aquí lo medimos para valores crecientes del tamaño de la entrada y comparamos el crecimiento medido contra la función T(n) deducida. Cada tiempo es la mediana de varias ejecuciones, para filtrar el ruido del sistema operativo. Además del tiempo contamos operaciones (comparaciones del montículo y evaluaciones de la ganancia), porque ese conteo no depende de la máquina y valida la deducción de forma limpia.
 
+Cada barrido tiene al menos 5 tamaños y cubre un rango amplio de la variable, para que el crecimiento asintótico se distinga de las constantes:
+
+| Barrido | Tamaños | Rango | Qué se compara |
+|---|---|---|---|
+| Parte 1, variando N (B = 200 000) | 6 | N de 1 000 a 1 024 000 (×1 024) | tiempo contra c₁·N + c₂·B·log₂ N |
+| Parte 1, variando B (N = 10 000) | 6 | B de 50 000 a 1 600 000 (×32) | tiempo contra c₁·N + c₂·B·log₂ N |
+| Parte 1, conteo (B = 20N) | 7 | N de 64 a 262 144 (×4 096) | comparaciones contra 2N y 2·B·log₂ N |
+| Parte 2, variando N (k = 10) | 7 | N de 50 a 800 (×16) | tiempo contra c·N²·k y evaluaciones exactas |
+| Parte 2, variando k (N = 400) | 5 | k de 5 a 80 (×16) | tiempo contra c·N²·k y evaluaciones exactas |
+
+Las mediciones se hicieron en un portátil con procesador Intel Core i5-12450H (caché L2 de 1,25 MB por núcleo y L3 de 12 MB compartida), con CPython 3.14. Los tiempos absolutos cambian de una máquina a otra; lo que se valida es la forma del crecimiento.
+
 ### 10.1 Parte 1: voraz con montículo
 
-Se hicieron dos barridos de 6 tamaños cada uno: N de 1 000 a 1 024 000 con B = 200 000 fijo, y B de 50 000 a 1 600 000 con N = 10 000 fijo. Como T(N, B) = c₁·N + c₂·B·log₂ N tiene dos constantes, las estimamos por mínimos cuadrados con todas las mediciones: c₁ ≈ 1,36·10⁻⁶ s por nodo y c₂ ≈ 8,09·10⁻⁸ s por paso del montículo, con R² = 0,969.
+Se hicieron dos barridos de 6 tamaños cada uno: N de 1 000 a 1 024 000 con B = 200 000 fijo, y B de 50 000 a 1 600 000 con N = 10 000 fijo. Como T(N, B) = c₁·N + c₂·B·log₂ N tiene dos constantes, las estimamos por mínimos cuadrados con todas las mediciones: c₁ ≈ 1,38·10⁻⁶ s por nodo y c₂ ≈ 8,71·10⁻⁸ s por paso del montículo, con R² = 0,962.
 
 ![Figura 7](../resultados/parte1/variaB.png)
 
 *Figura 7. Parte 1, tiempo al variar B con N = 10 000: medido contra c₁·N + c₂·B·log₂ N (izquierda) y cociente medido/predicho (derecha).*
 
-Al variar B el crecimiento es lineal y el cociente medido/predicho se mantiene cerca de 1, como predice la teoría (Figura 7). Al variar N (Figura 8) el tiempo sigue la forma de N + B log N, pero el cociente sube en los tamaños grandes. La causa es la jerarquía de memoria: cuando el montículo deja de caber en la caché del procesador cada acceso cuesta más ciclos, y la notación O no modela ese efecto.
+Al variar B el crecimiento es lineal: el cociente t/(N + B·log₂ N) queda entre 8,0·10⁻⁸ y 9,0·10⁻⁸ en los seis puntos, y el cociente medido/predicho se mantiene cerca de 1 (Figura 7). Al variar N (Figura 8) el tiempo crece, pero más rápido de lo que predice N + B log N: el cociente t/(N + B·log₂ N) pasa de 7,4·10⁻⁸ en N = 1 000 a 3,3·10⁻⁷ en N = 1 024 000, 4,5 veces más.
 
 ![Figura 8](../resultados/parte1/variaN.png)
 
 *Figura 8. Parte 1, tiempo al variar N con B = 200 000.*
 
-Por eso el conteo de comparaciones es la validación más limpia (Figura 9). Con B = 20N y N de 64 a 262 144, el heapify hace entre 1,53·N y 1,65·N comparaciones, por debajo de la cota 2N de la sección 4.9, y los B reemplazos de la raíz hacen entre 1,06 y 1,19 veces B·log₂ N, por debajo de la cota 2·B·log₂ N. Los dos cocientes se estabilizan al crecer N, que es lo que se espera si la deducción es correcta.
+Esa desviación puede tener dos causas: que el algoritmo haga más operaciones de las que dice la deducción, o que cada operación cueste más. Para separarlas contamos, en cada punto del barrido, las comparaciones que hace el montículo, en una ejecución aparte de la que se cronometra. El número de comparaciones dividido por N + B·log₂ N queda entre 1,06 y 1,16 en los seis tamaños: el algoritmo hace las operaciones que predice la deducción. Lo que cambia es el tiempo de cada comparación, que pasa de 64 ns a 287 ns (Figura 9).
 
-![Figura 9](../resultados/parte1/conteo.png)
+![Figura 9](../resultados/parte1/cache.png)
 
-*Figura 9. Parte 1, comparaciones del montículo divididas por N (heapify) y por B·log₂ N (reemplazos), contra la cota teórica 2.*
+*Figura 9. Parte 1, tiempo medido dividido por las comparaciones contadas, contra la memoria que ocupa la instancia. Las líneas punteadas marcan el tamaño de las cachés L2 y L3 del procesador.*
+
+La explicación es la jerarquía de memoria. Durante el voraz cada nodo ocupa unos 220 bytes (su utilidad, su par en el montículo y su casilla de x, medidos con tracemalloc). Con N = 1 000 y N = 4 000 la instancia ocupa menos de 1 MB, cabe en la caché L2 y la comparación cuesta unos 65 ns. Con N = 16 000 ocupa 3,4 MB y ya solo cabe en la L3: 92 ns. Desde N = 64 000 ocupa más de 12 MB, no cabe en ninguna caché y cada acceso tiene que ir a la memoria principal: de 168 a 287 ns. Los saltos del costo coinciden con los tamaños de las cachés. El modelo de costo con el que se deduce T(n) supone que todo acceso a memoria cuesta lo mismo, así que la notación O no captura este efecto. Al variar B, en cambio, N = 10 000 queda fijo (2,1 MB) y el costo por comparación no cambia, entre 73 y 84 ns. Por eso ese barrido sigue la teoría y el de N no.
+
+Por eso el conteo de comparaciones es la validación más limpia (Figura 10). Con B = 20N y N de 64 a 262 144, el heapify hace entre 1,53·N y 1,65·N comparaciones, por debajo de la cota 2N de la sección 4.9, y los B reemplazos de la raíz hacen entre 1,06 y 1,19 veces B·log₂ N, por debajo de la cota 2·B·log₂ N. Los dos cocientes se estabilizan al crecer N, que es lo que se espera si la deducción es correcta.
+
+![Figura 10](../resultados/parte1/conteo.png)
+
+*Figura 10. Parte 1, comparaciones del montículo divididas por N (heapify) y por B·log₂ N (reemplazos), contra la cota teórica 2.*
 
 ### 10.2 Parte 2: voraz de influencia
 
 Se hicieron dos barridos sobre grafos completos generados con semilla fija, como el del caso de prueba: N de 50 a 800 con k = 10 (7 tamaños), y k de 5 a 80 con N = 400 (5 tamaños). En los 12 puntos el número de evaluaciones de la ganancia fue **exactamente** kN − k(k − 1)/2, el valor deducido en la sección 8.2.
 
-![Figura 10](../resultados/influencia/variaN.png)
+![Figura 11](../resultados/influencia/variaN.png)
 
-*Figura 10. Parte 2, tiempo del voraz de influencia al variar N con k = 10, contra c·N²·k.*
+*Figura 11. Parte 2, tiempo del voraz de influencia al variar N con k = 10, contra c·N²·k.*
 
-Si T(N, k) = c·N²·k, el cociente t/(N²·k) debe ser constante. Al variar k quedó entre 5,35·10⁻⁸ y 5,87·10⁻⁸ s: el crecimiento es lineal en k (Figura 11). Al variar N quedó entre 4,88·10⁻⁸ y 6,59·10⁻⁸ s: el tiempo crece como N² (Figura 10), con el mismo efecto de memoria de la Parte 1 en los tamaños grandes, donde la matriz W ocupa cientos de miles de números.
+Si T(N, k) = c·N²·k, el cociente t/(N²·k) debe ser constante. Al variar k quedó entre 6,00·10⁻⁸ y 7,18·10⁻⁸ s: el crecimiento es lineal en k (Figura 12). Al variar N quedó entre 5,50·10⁻⁸ y 5,66·10⁻⁸ s hasta N = 300, y luego subió hasta 7,48·10⁻⁸ s en N = 800: el tiempo crece como N² (Figura 11), con el mismo efecto de memoria de la Parte 1. La matriz W tiene N² entradas, unos 21 bytes por entrada medidos con tracemalloc: con N = 300 ocupa 1,9 MB y con N = 800 ocupa 12,4 MB, el tamaño de la caché L3.
 
-![Figura 11](../resultados/influencia/variak.png)
+![Figura 12](../resultados/influencia/variak.png)
 
-*Figura 11. Parte 2, tiempo del voraz de influencia al variar k con N = 400.*
+*Figura 12. Parte 2, tiempo del voraz de influencia al variar k con N = 400.*
 
 ### 10.3 La cota (1 − 1/e) en nuestros datos
 
@@ -617,11 +637,11 @@ El enunciado pide verificar en datos propios que la utilidad del voraz respeta l
 | Solo cupo k (el Teorema 3 aplica) | 0,878 | 0,990 | 162 de 300 | 0 |
 | Cupo k y costos ≤ P (sin garantía) | 0,404 | 0,938 | 141 de 300 | 5 |
 
-![Figura 12](../resultados/influencia/cota.png)
+![Figura 13](../resultados/influencia/cota.png)
 
-*Figura 12. Razón entre la utilidad del voraz y la óptima en 300 instancias propias; en rojo, las que quedan por debajo de 1 − 1/e.*
+*Figura 13. Razón entre la utilidad del voraz y la óptima en 300 instancias propias; en rojo, las que quedan por debajo de 1 − 1/e.*
 
-Sin costos ninguna instancia baja de 0,632, como garantiza el Teorema 3, y en la mayoría el voraz queda muy por encima. Con costos aparecen cinco instancias por debajo de la cota, la peor con 0,404 (Figura 12). Es la confirmación experimental de la sección 8.4: el voraz simple pierde su garantía cuando hay un límite de costos, y ese escenario necesita los algoritmos de cobertura con presupuesto de la variante de costos.
+Sin costos ninguna instancia baja de 0,632, como garantiza el Teorema 3, y en la mayoría el voraz queda muy por encima. Con costos aparecen cinco instancias por debajo de la cota, la peor con 0,404 (Figura 13). Es la confirmación experimental de la sección 8.4: el voraz simple pierde su garantía cuando hay un límite de costos, y ese escenario necesita los algoritmos de cobertura con presupuesto de la variante de costos.
 
 ## 11. Resultados del caso de 15 nodos
 
@@ -641,11 +661,11 @@ En las tres rondas el voraz eligió los mismos cinco nodos, y ese grupo coincide
 
 ### 11.3 Por qué se eligen esos nodos
 
-La Figura 13 muestra, para cada participante, el peso de influencia sobre cada nodo, y en la última fila la probabilidad de que cada nodo quede influido por el grupo. Con estos cinco participantes todos los nodos quedan influidos con probabilidad de al menos 0,93, así que casi todo el valor posible de la red queda cubierto.
+La Figura 14 muestra, para cada participante, el peso de influencia sobre cada nodo, y en la última fila la probabilidad de que cada nodo quede influido por el grupo. Con estos cinco participantes todos los nodos quedan influidos con probabilidad de al menos 0,93, así que casi todo el valor posible de la red queda cubierto.
 
-![Figura 13](figuras/fig09_caso15_influencia.png)
+![Figura 14](figuras/fig09_caso15_influencia.png)
 
-*Figura 13. Influencia de los participantes de la ronda 1 sobre cada nodo; la última fila es la probabilidad de quedar influido.*
+*Figura 14. Influencia de los participantes de la ronda 1 sobre cada nodo; la última fila es la probabilidad de quedar influido.*
 
 ### 11.4 Traza de la selección
 
@@ -657,11 +677,11 @@ La Figura 13 muestra, para cada participante, el peso de influencia sobre cada n
 | 4 | N15 | 5,53 | 143,23 | 12 | 16 |
 | 5 | N13 | 2,35 | 145,58 | 11 | 23 |
 
-Las ganancias bajan en cada paso, que es lo que predice el Lema 4. N11 entra primero porque todas las aristas que llegan a él pesan 0,8: su ganancia inicial es su propio a = 7,6 más la influencia sobre los otros catorce nodos. Los siguientes aportan cada vez menos porque la mayor parte de la red ya quedó influida. La Figura 14 muestra la misma traza.
+Las ganancias bajan en cada paso, que es lo que predice el Lema 4. N11 entra primero porque todas las aristas que llegan a él pesan 0,8: su ganancia inicial es su propio a = 7,6 más la influencia sobre los otros catorce nodos. Los siguientes aportan cada vez menos porque la mayor parte de la red ya quedó influida. La Figura 15 muestra la misma traza.
 
-![Figura 14](figuras/fig07_caso15_seleccion.png)
+![Figura 15](figuras/fig07_caso15_seleccion.png)
 
-*Figura 14. Traza del voraz de selección en cada ronda: ganancia de cada paso, utilidad acumulada y óptimo.*
+*Figura 15. Traza del voraz de selección en cada ronda: ganancia de cada paso, utilidad acumulada y óptimo.*
 
 ### 11.5 Reparto del presupuesto
 
@@ -673,11 +693,11 @@ Las ganancias bajan en cada paso, que es lo que predice el Lema 4. N11 entra pri
 | N15 | 6 | 6 | 6 | 18 |
 | N13 | 5 | 5 | 8 | 18 |
 
-En las dos primeras rondas el reparto es igual. En la tercera actúa el tope: a N14 y N09 solo les quedaban 4 unidades cada uno, así que el voraz les dio esas 4 (sus ganancias siguientes pasaron a valer 0, Lema 2) y entregó el resto a N11 y N13, que tenían las siguientes mejores ganancias. Por eso U(x) baja de 88,56 a 85,61 en la última ronda. Al final los cinco participantes gastaron exactamente su presupuesto total, como muestra la Figura 15.
+En las dos primeras rondas el reparto es igual. En la tercera actúa el tope: a N14 y N09 solo les quedaban 4 unidades cada uno, así que el voraz les dio esas 4 (sus ganancias siguientes pasaron a valer 0, Lema 2) y entregó el resto a N11 y N13, que tenían las siguientes mejores ganancias. Por eso U(x) baja de 88,56 a 85,61 en la última ronda. Al final los cinco participantes gastaron exactamente su presupuesto total, como muestra la Figura 16.
 
-![Figura 15](figuras/fig08_caso15_presupuesto.png)
+![Figura 16](figuras/fig08_caso15_presupuesto.png)
 
-*Figura 15. Presupuesto de ruido usado por cada nodo en las tres rondas, con el tope Rᵢ = 18.*
+*Figura 16. Presupuesto de ruido usado por cada nodo en las tres rondas, con el tope Rᵢ = 18.*
 
 ## 12. Verificación de la implementación
 
