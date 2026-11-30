@@ -89,6 +89,8 @@ T(N, B) = c₁·N + B·(c₂ + c₃·log₂ N) = O(N + B log N)
 
 1. **Correctitud:** en 300 instancias pequeñas (N ≤ 7, B ≤ 25), el voraz coincide con un verificador exacto por programación dinámica de costo `O(N·B²)` en **300/300** casos.
 2. **Conteo de operaciones** (independiente de la máquina): heapify usa unas `1.65·N` comparaciones (cota `2N`) y los pasos unas `1.1·B·log₂ N` (cota `2·B·log₂ N`). Los dos cocientes se mantienen estables desde N = 64 hasta N = 262 144.
-3. **Tiempo real:** ajustando `t ≈ c₁·N + c₂·B·log₂ N` por mínimos cuadrados se obtiene R² ≈ 0.97.
-   - Al variar `B` el crecimiento es lineal, como predice la teoría.
-   - Al variar `N` hay una desviación a tamaños intermedios. Se explica por la **jerarquía de memoria**: cuando el heap deja de caber en la caché, cada paso cuesta más ciclos. La notación `O(·)` no modela ese efecto, y por eso el conteo de comparaciones (punto 2) es la validación limpia.
+3. **Tiempo real:** ajustando `t ≈ c₁·N + c₂·B·log₂ N` por mínimos cuadrados se obtiene R² ≈ 0.96.
+   - Al variar `B` (N = 10 000 fijo) el crecimiento es lineal: `t / (N + B·log₂ N)` queda entre 8,0·10⁻⁸ y 9,0·10⁻⁸.
+   - Al variar `N` (B = 200 000 fijo) ese cociente sube 4,5 veces, de 7,4·10⁻⁸ a 3,3·10⁻⁷. No es que el algoritmo haga más operaciones: en cada punto se contaron las comparaciones y, divididas por `N + B·log₂ N`, quedan entre 1,06 y 1,16. Lo que sube es el **costo de cada comparación**, de 64 ns a 287 ns (`resultados/parte1/cache.png`).
+   - La causa es la **jerarquía de memoria**. Cada nodo ocupa unos 220 bytes durante el voraz. Hasta N = 4 000 la instancia cabe en la caché L2 (1,25 MB) y la comparación cuesta ~65 ns; con N = 16 000 (3,4 MB) solo cabe en la L3 (12 MB) y cuesta 92 ns; desde N = 64 000 (13 MB) va a la memoria principal y cuesta de 168 a 287 ns. Al variar `B` la instancia queda fija en 2,1 MB, y por eso ese barrido no muestra la desviación.
+   - El modelo con el que se deduce `T(n)` supone que todo acceso a memoria cuesta lo mismo, así que `O(·)` no modela ese efecto. Por eso el conteo de comparaciones (punto 2) es la validación limpia: no depende de la caché.

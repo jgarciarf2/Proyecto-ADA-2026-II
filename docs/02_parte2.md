@@ -142,8 +142,12 @@ Con la instancia del ejemplo de §3 (`k = 2`), el voraz toma primero `S_3 = {1,2
 | Monotonía y submodularidad (2 000 pruebas aleatorias) | 0 violaciones |
 | Cota `(1 − 1/e)` en 500 instancias pequeñas con mucho traslape (fuerza bruta como referencia) | **todas cumplen**. Razón mínima observada ≈ 0.82, y el voraz fue exactamente óptimo en ~80 % de los casos |
 | Conteo de evaluaciones de ganancia marginal | coincide **exactamente** con `kN − k(k−1)/2` en todos los tamaños |
-| Tiempo del voraz al variar `N` (k = 20) y `k` (N = 2 000) | crecimiento lineal en cada variable. El cociente `t / (N·k·d)` se mantiene casi constante |
-| Voraz contra fuerza bruta con `k = N/2`, para N de 8 a 22 | la fuerza bruta crece exponencialmente (de 0.2 ms a casi 3 s, una recta en escala logarítmica); el voraz se mantiene por debajo de 1 ms |
+| Tiempo del voraz al variar `N` (k = 20, N de 500 a 16 000, 6 tamaños) | crecimiento lineal en `N`: `t / (N·k·d)` entre 1,04·10⁻⁷ y 1,15·10⁻⁷ |
+| Tiempo del voraz al variar `k` (N = 2 000, k de 10 a 320, 6 tamaños) | crecimiento lineal en `k`: `t / (N·k·d)` entre 0,86·10⁻⁷ y 1,12·10⁻⁷. Baja un poco con `k` grande porque `N·k` es una cota: las evaluaciones reales son `kN − k(k−1)/2`, un 8 % menos con k = 320 |
+| Voraz contra fuerza bruta con `k = N/2`, para N de 8 a 22 (8 tamaños) | la fuerza bruta crece exponencialmente (de 0,1 ms a 2,7 s, una recta en escala logarítmica); el voraz se mantiene por debajo de 0,2 ms |
+| Tiempo de la fuerza bruta contra `T_FB = C(N,k)·k·d` | ver la explicación de abajo: con dos constantes, medido/predicho entre 0,94 y 1,10 |
+
+**Fuerza bruta contra su T(n)** (`resultados/parte2/voraz_vs_fb_teoria.png`). Si se divide el tiempo por `C(N,k)·k·d`, el cociente no queda constante: baja de 7,4·10⁻⁸ en N = 8 a 5,8·10⁻⁸ en N = 22. No contradice la deducción. `O(C(N,k)·k·d)` esconde dos constantes, como en la Parte 1: cada subconjunto cuesta un tiempo fijo `c₀` (generar la tupla, llamar a `f`, crear el conjunto) más `c₁` por cada uno de los `k·d` elementos que se unen. Es decir, `t = C(N,k)·(c₀ + c₁·k·d)`, que sigue siendo `O(C(N,k)·k·d)` porque `k·d ≥ 1`. En este barrido `k·d` solo va de 24 a 66, así que el término fijo pesa y el cociente contra `C(N,k)·k·d` va bajando hacia `c₁`. Ajustando `t / C(N,k) = c₀ + c₁·k·d` por mínimos cuadrados se obtiene `c₀ ≈ 0,75 µs` por subconjunto y `c₁ ≈ 48 ns` por elemento, con R² = 0,977, y el cociente medido/predicho queda entre 0,94 y 1,10 en los 8 tamaños. Para que los tiempos de menos de un milisegundo no metan ruido en el ajuste, en los tamaños pequeños se toma la mediana de 21 ejecuciones.
 
 La cota `(1 − 1/e)` es una garantía para el **peor caso**. En instancias aleatorias el voraz suele quedar muy por encima. La desigualdad del teorema es ajustada solo en instancias construidas a propósito.
 

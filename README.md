@@ -183,8 +183,8 @@ python -m venv .venv
 pip install -r requirements.txt
 
 python -m pytest                  # ejecutar las pruebas de correctitud
-python -m experimentos.parte1     # ~2 min: tiempos, ajuste c1·N + c2·B·log N, conteo de comparaciones
-python -m experimentos.parte2     # ~20 s: cota (1−1/e), tiempos del voraz, voraz vs. fuerza bruta
+python -m experimentos.parte1     # ~3 min: tiempos, ajuste c1·N + c2·B·log N, conteo de comparaciones, efecto de la caché
+python -m experimentos.parte2     # ~35 s: cota (1−1/e), tiempos del voraz, voraz vs. fuerza bruta y su T(n)
 python -m experimentos.influencia # ~1 min: voraz de influencia contra c·N²·k y cota con y sin costos
 python -m experimentos.variantes  # ~15 s: V1, tiempos de A y B y calidad contra el óptimo
 python -m experimentos.rondas     # V2: tiempos al variar N/T y utilidad al variar p
