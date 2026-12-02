@@ -1,4 +1,4 @@
-ronda,paso,nodo,ganancia_marginal,utilidad_acumulada,candidatos_evaluados
+﻿ronda,paso,nodo,ganancia_marginal,utilidad_acumulada,candidatos_evaluados
 1,1,n197,90.4194,90.4194,200
 1,2,n134,87.5785,177.99790000000002,199
 1,3,n92,85.0015,262.99940000000004,198

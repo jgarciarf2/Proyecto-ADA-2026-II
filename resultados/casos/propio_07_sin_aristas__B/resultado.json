@@ -119,7 +119,7 @@
      "k_max": 6,
      "regimen": "mixto",
      "cota": 0.5,
-     "cota_texto": "1/ceil(k/3)"
+     "cota_texto": "1/⌈k/3⌉"
     },
     "reparto": [
      {
@@ -199,16 +199,16 @@
       "detalle": "reportado = 40.786449, recalculado = 40.786449"
      },
      {
-      "restriccion": "ronda 1: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 1: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen mixto (k = 4 < k_max(P) = 6); cota 1/ceil(k/3) = 0.5000; f(S)/OPT = 1.0000"
+      "detalle": "régimen mixto (k = 4 < kₘₐₓ(P) = 6); cota 1/⌈k/3⌉ = 0.5000; f(S)/OPT = 1.0000"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 0.0016548000276088715,
-     "reparto": 1.7900019884109497e-05,
-     "total": 0.001672700047492981
+     "seleccion": 0.002279500011354685,
+     "reparto": 9.210011921823025e-05,
+     "total": 0.002371600130572915
     },
     "traza_seleccion": [
      {
@@ -354,7 +354,7 @@
      "k_max": 6,
      "regimen": "mixto",
      "cota": 0.5,
-     "cota_texto": "1/ceil(k/3)"
+     "cota_texto": "1/⌈k/3⌉"
     },
     "reparto": [
      {
@@ -434,16 +434,16 @@
       "detalle": "reportado = 40.786449, recalculado = 40.786449"
      },
      {
-      "restriccion": "ronda 2: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 2: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen mixto (k = 4 < k_max(P) = 6); cota 1/ceil(k/3) = 0.5000; f(S)/OPT = 1.0000"
+      "detalle": "régimen mixto (k = 4 < kₘₐₓ(P) = 6); cota 1/⌈k/3⌉ = 0.5000; f(S)/OPT = 1.0000"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 0.001965499948710203,
-     "reparto": 2.3999949917197227e-05,
-     "total": 0.0019894998986274004
+     "seleccion": 0.0019634999334812164,
+     "reparto": 2.619996666908264e-05,
+     "total": 0.001989699900150299
     },
     "traza_seleccion": [
      {
@@ -616,7 +616,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.0036621999461203814
+   "total": 0.004361300030723214
   },
   "supuestos": [
    "uᵢ(x) = aᵢ·ln(1 + x) en cada ronda",

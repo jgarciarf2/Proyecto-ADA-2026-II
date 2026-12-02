@@ -332,7 +332,7 @@ python -m experimentos.tabla_v1
 
 El último comando junta las tres versiones de cada caso en `resultados/variantes/v1_casos.csv`.
 
-**Qué agrega la evidencia de A y B.** En cada ronda, `resultado.json` guarda el bloque `garantia_v1`, con k, kₘₐₓ(P) (calculado sobre los candidatos de esa ronda, es decir, los nodos con saldo), el régimen y la cota de la tabla V1.9. `verificacion.csv` agrega una fila por ronda, `garantia V1 (f(S) >= cota * OPT)`:
+**Qué agrega la evidencia de A y B.** En cada ronda, `resultado.json` guarda el bloque `garantia_v1`, con k, kₘₐₓ(P) (calculado sobre los candidatos de esa ronda, es decir, los nodos con saldo), el régimen y la cota de la tabla V1.9. `verificacion.csv` agrega una fila por ronda, `garantía V1 (f(S) ≥ cota · OPT)`:
 
 - Si el caso es pequeño y hay óptimo, la fila comprueba la cota y muestra la razón f(S)/OPT.
 - Si no hay óptimo, la fila indica que la cota la asegura el teorema pero no se pudo comprobar.

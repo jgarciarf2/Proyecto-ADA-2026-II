@@ -1,4 +1,4 @@
-ronda,paso,nodo,ganancia_marginal,utilidad_acumulada,candidatos_evaluados,costo_acumulado
+﻿ronda,paso,nodo,ganancia_marginal,utilidad_acumulada,candidatos_evaluados,costo_acumulado
 1,1,N07,8.5,8.5,10,2
 1,2,N09,8.4,16.9,9,8
 1,3,N02,8.2,25.099999999999998,8,10

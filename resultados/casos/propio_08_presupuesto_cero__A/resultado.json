@@ -169,7 +169,7 @@
      "k_max": 3,
      "regimen": "solo presupuesto",
      "cota": 0.31606027941427883,
-     "cota_texto": "(1 - 1/e)/2"
+     "cota_texto": "(1 − 1/e)/2"
     },
     "reparto": [
      {
@@ -242,16 +242,16 @@
       "detalle": "reportado = 0.000000, recalculado = 0.000000"
      },
      {
-      "restriccion": "ronda 1: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 1: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen solo presupuesto (k = 3 >= k_max(P) = 3); cota (1 - 1/e)/2 = 0.3161; f(S)/OPT = 0.9292"
+      "detalle": "régimen solo presupuesto (k = 3 ≥ kₘₐₓ(P) = 3); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 0.9292"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.489983595907688e-05,
-     "reparto": 8.799834176898003e-06,
-     "total": 6.369967013597488e-05
+     "seleccion": 7.71000050008297e-05,
+     "reparto": 1.3299984857439995e-05,
+     "total": 9.039998985826969e-05
     },
     "traza_seleccion": [
      {
@@ -314,7 +314,7 @@
      "k_max": 3,
      "regimen": "solo presupuesto",
      "cota": 0.31606027941427883,
-     "cota_texto": "(1 - 1/e)/2"
+     "cota_texto": "(1 − 1/e)/2"
     },
     "reparto": [
      {
@@ -387,16 +387,16 @@
       "detalle": "reportado = 0.000000, recalculado = 0.000000"
      },
      {
-      "restriccion": "ronda 2: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 2: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen solo presupuesto (k = 3 >= k_max(P) = 3); cota (1 - 1/e)/2 = 0.3161; f(S)/OPT = 0.9292"
+      "detalle": "régimen solo presupuesto (k = 3 ≥ kₘₐₓ(P) = 3); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 0.9292"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 4.1700201109051704e-05,
-     "reparto": 4.00003045797348e-06,
-     "total": 4.5700231567025185e-05
+     "seleccion": 5.159992724657059e-05,
+     "reparto": 6.200047209858894e-06,
+     "total": 5.779997445642948e-05
     },
     "traza_seleccion": [
      {
@@ -480,7 +480,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.00010939990170300007
+   "total": 0.00014819996431469917
   },
   "supuestos": [
    "uᵢ(x) = aᵢ·ln(1 + x) en cada ronda",

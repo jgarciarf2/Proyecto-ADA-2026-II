@@ -135,7 +135,7 @@ def test_caso_de_la_profesora_con_los_algoritmos_de_v1(seleccion):
 def test_garantia_por_regimen(alg, k, kmax, cota):
     regimen, valor, texto = garantia(alg, k, kmax)
     assert regimen == ("mixto" if k < kmax else "solo presupuesto")
-    assert valor == pytest.approx(cota) and texto.isascii()
+    assert valor == pytest.approx(cota) and texto
 
 
 @pytest.mark.parametrize("seleccion", ["A", "B"])
@@ -148,7 +148,7 @@ def test_evidencia_v1_muestra_regimen_y_cota(seleccion):
         g = r["garantia_v1"]
         assert g["k_max"] == k_max(caso.costos, caso.P, [caso.ids.index(c) for c in r["candidatos"]])
         assert g["regimen"] == ("mixto" if caso.k < g["k_max"] else "solo presupuesto")
-        fila = [v for v in r["verificaciones"] if "garantia V1" in v["restriccion"]]
+        fila = [v for v in r["verificaciones"] if "garantía V1" in v["restriccion"]]
         assert len(fila) == 1 and fila[0]["cumple"] and "f(S)/OPT" in fila[0]["detalle"]
     assert res["rondas"][0]["garantia_v1"]["k_max"] == 7          # sección V1.2: k = 5 < k_max(24) = 7
     assert "garantia_v1" not in resolver_caso_red(caso)["rondas"][0]   # la solución base no cambia

@@ -87,6 +87,7 @@
  "resultado": {
   "formato": "red",
   "caso": "propio_09_nadie_cabe",
+  "seleccion": "voraz por ganancia",
   "N": 6,
   "T": 2,
   "k": 3,
@@ -162,9 +163,9 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.600042641162872e-06,
-     "reparto": 2.200016751885414e-06,
-     "total": 7.800059393048286e-06
+     "seleccion": 7.4999406933784485e-06,
+     "reparto": 2.600019797682762e-06,
+     "total": 1.009996049106121e-05
     },
     "traza_seleccion": [],
     "traza_reparto": []
@@ -238,9 +239,9 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 3.8000289350748062e-06,
-     "reparto": 9.997747838497162e-07,
-     "total": 4.799803718924522e-06
+     "seleccion": 2.8999056667089462e-06,
+     "reparto": 1.200009137392044e-06,
+     "total": 4.09991480410099e-06
     },
     "traza_seleccion": [],
     "traza_reparto": []
@@ -289,7 +290,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 1.2599863111972809e-05
+   "total": 1.4199875295162201e-05
   },
   "supuestos": [
    "uᵢ(x) = aᵢ·ln(1 + x) en cada ronda",
