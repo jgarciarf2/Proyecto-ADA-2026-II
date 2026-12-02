@@ -1,22 +1,22 @@
-restriccion,cumple,detalle
+﻿restriccion,cumple,detalle
 ronda 1: |S| <= k,True,"|S| = 3, k = 3"
 ronda 1: sin nodos repetidos,True,0 repetidos
 ronda 1: nodos validos (0..N-1),True,N = 10
 ronda 1: costo de participacion <= P,True,"costo = 8, P = 10"
 ronda 1: sum x_i <= B,True,"sum x_i = 12, B = 12"
 ronda 1: x_i entero >= 0,True,todos validos
-ronda 1: x_i <= presupuesto restante,True,ning�n nodo pasa su presupuesto restante
+ronda 1: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
 ronda 1: f(S) coincide al recalcular,True,"reportado = 72.412100, recalculado = 72.412100"
 ronda 1: U(x) coincide al recalcular,True,"reportado = 46.387700, recalculado = 46.387700"
-ronda 1: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 3 < k_max(P) = 4); cota 1/k = 0.3333; f(S)/OPT = 0.9109
+ronda 1: garantía V1 (f(S) ≥ cota · OPT),True,régimen mixto (k = 3 < kₘₐₓ(P) = 4); cota 1/k = 0.3333; f(S)/OPT = 0.9109
 ronda 2: |S| <= k,True,"|S| = 3, k = 3"
 ronda 2: sin nodos repetidos,True,0 repetidos
 ronda 2: nodos validos (0..N-1),True,N = 10
 ronda 2: costo de participacion <= P,True,"costo = 8, P = 10"
 ronda 2: sum x_i <= B,True,"sum x_i = 12, B = 12"
 ronda 2: x_i entero >= 0,True,todos validos
-ronda 2: x_i <= presupuesto restante,True,ning�n nodo pasa su presupuesto restante
+ronda 2: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
 ronda 2: f(S) coincide al recalcular,True,"reportado = 72.412100, recalculado = 72.412100"
 ronda 2: U(x) coincide al recalcular,True,"reportado = 46.387700, recalculado = 46.387700"
-ronda 2: garantia V1 (f(S) >= cota * OPT),True,regimen mixto (k = 3 < k_max(P) = 4); cota 1/k = 0.3333; f(S)/OPT = 0.9109
-presupuesto total por nodo,True,"m�ximo usado = 10, tope = 10"
+ronda 2: garantía V1 (f(S) ≥ cota · OPT),True,régimen mixto (k = 3 < kₘₐₓ(P) = 4); cota 1/k = 0.3333; f(S)/OPT = 0.9109
+presupuesto total por nodo,True,"máximo usado = 10, tope = 10"

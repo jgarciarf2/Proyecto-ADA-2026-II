@@ -277,16 +277,16 @@
       "detalle": "reportado = 51.566619, recalculado = 51.566619"
      },
      {
-      "restriccion": "ronda 1: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 1: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen mixto (k = 3 < k_max(P) = 7); cota 1/k = 0.3333; f(S)/OPT = 0.9583"
+      "detalle": "régimen mixto (k = 3 < kₘₐₓ(P) = 7); cota 1/k = 0.3333; f(S)/OPT = 0.9583"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.070003680884838e-05,
-     "reparto": 2.529984340071678e-05,
-     "total": 7.599988020956516e-05
+     "seleccion": 5.819997750222683e-05,
+     "reparto": 2.769986167550087e-05,
+     "total": 8.58998391777277e-05
     },
     "traza_seleccion": [
      {
@@ -546,16 +546,16 @@
       "detalle": "reportado = 47.674799, recalculado = 47.674799"
      },
      {
-      "restriccion": "ronda 2: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 2: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen mixto (k = 3 < k_max(P) = 5); cota 1/k = 0.3333; f(S)/OPT = 1.0000"
+      "detalle": "régimen mixto (k = 3 < kₘₐₓ(P) = 5); cota 1/k = 0.3333; f(S)/OPT = 1.0000"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 3.100000321865082e-05,
-     "reparto": 2.0300038158893585e-05,
-     "total": 5.13000413775444e-05
+     "seleccion": 3.20998951792717e-05,
+     "reparto": 2.12998129427433e-05,
+     "total": 5.3399708122015e-05
     },
     "traza_seleccion": [
      {
@@ -737,7 +737,7 @@
      "k_max": 2,
      "regimen": "solo presupuesto",
      "cota": 0.31606027941427883,
-     "cota_texto": "(1 - 1/e)/2"
+     "cota_texto": "(1 − 1/e)/2"
     },
     "reparto": [
      {
@@ -803,16 +803,16 @@
       "detalle": "reportado = 45.728889, recalculado = 45.728889"
      },
      {
-      "restriccion": "ronda 3: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 3: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen solo presupuesto (k = 3 >= k_max(P) = 2); cota (1 - 1/e)/2 = 0.3161; f(S)/OPT = 1.0000"
+      "detalle": "régimen solo presupuesto (k = 3 ≥ kₘₐₓ(P) = 2); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 1.0000"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 1.4999881386756897e-05,
-     "reparto": 1.3600103557109833e-05,
-     "total": 2.859998494386673e-05
+     "seleccion": 1.6200123354792595e-05,
+     "reparto": 1.4499993994832039e-05,
+     "total": 3.0700117349624634e-05
     },
     "traza_seleccion": [
      {
@@ -935,7 +935,7 @@
      "k_max": 0,
      "regimen": "solo presupuesto",
      "cota": 0.31606027941427883,
-     "cota_texto": "(1 - 1/e)/2"
+     "cota_texto": "(1 − 1/e)/2"
     },
     "reparto": [],
     "utilidad_reparto": 0.0,
@@ -986,16 +986,16 @@
       "detalle": "reportado = 0.000000, recalculado = 0.000000"
      },
      {
-      "restriccion": "ronda 4: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 4: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen solo presupuesto (k = 3 >= k_max(P) = 0); cota (1 - 1/e)/2 = 0.3161; f(S)/OPT = 1.0000"
+      "detalle": "régimen solo presupuesto (k = 3 ≥ kₘₐₓ(P) = 0); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 1.0000"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 2.800021320581436e-06,
+     "seleccion": 3.500143066048622e-06,
      "reparto": 1.200009137392044e-06,
-     "total": 4.00003045797348e-06
+     "total": 4.700152203440666e-06
     },
     "traza_seleccion": [],
     "traza_reparto": []
@@ -1054,7 +1054,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.00015989993698894978
+   "total": 0.000174699816852808
   },
   "supuestos": [
    "uᵢ(x) = aᵢ·ln(1 + x) en cada ronda",

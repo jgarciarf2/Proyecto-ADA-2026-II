@@ -1,22 +1,22 @@
-restriccion,cumple,detalle
+﻿restriccion,cumple,detalle
 ronda 1: |S| <= k,True,"|S| = 1, k = 5"
 ronda 1: sin nodos repetidos,True,0 repetidos
 ronda 1: nodos validos (0..N-1),True,N = 12
 ronda 1: costo de participacion <= P,True,"costo = 4, P = 6"
 ronda 1: sum x_i <= B,True,"sum x_i = 15, B = 15"
 ronda 1: x_i entero >= 0,True,todos validos
-ronda 1: x_i <= presupuesto restante,True,ning�n nodo pasa su presupuesto restante
+ronda 1: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
 ronda 1: f(S) coincide al recalcular,True,"reportado = 49.595000, recalculado = 49.595000"
 ronda 1: U(x) coincide al recalcular,True,"reportado = 18.576344, recalculado = 18.576344"
-ronda 1: garantia V1 (f(S) >= cota * OPT),True,regimen solo presupuesto (k = 5 >= k_max(P) = 2); cota (1 - 1/e)/2 = 0.3161; f(S)/OPT = 0.8412
+ronda 1: garantía V1 (f(S) ≥ cota · OPT),True,régimen solo presupuesto (k = 5 ≥ kₘₐₓ(P) = 2); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 0.8412
 ronda 2: |S| <= k,True,"|S| = 2, k = 5"
 ronda 2: sin nodos repetidos,True,0 repetidos
 ronda 2: nodos validos (0..N-1),True,N = 12
 ronda 2: costo de participacion <= P,True,"costo = 6, P = 6"
 ronda 2: sum x_i <= B,True,"sum x_i = 15, B = 15"
 ronda 2: x_i entero >= 0,True,todos validos
-ronda 2: x_i <= presupuesto restante,True,ning�n nodo pasa su presupuesto restante
+ronda 2: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
 ronda 2: f(S) coincide al recalcular,True,"reportado = 58.954750, recalculado = 58.954750"
 ronda 2: U(x) coincide al recalcular,True,"reportado = 45.819219, recalculado = 45.819219"
-ronda 2: garantia V1 (f(S) >= cota * OPT),True,regimen solo presupuesto (k = 5 >= k_max(P) = 2); cota (1 - 1/e)/2 = 0.3161; f(S)/OPT = 1.0000
-presupuesto total por nodo,True,"m�ximo usado = 15, tope = 15"
+ronda 2: garantía V1 (f(S) ≥ cota · OPT),True,régimen solo presupuesto (k = 5 ≥ kₘₐₓ(P) = 2); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 1.0000
+presupuesto total por nodo,True,"máximo usado = 15, tope = 15"

@@ -164,10 +164,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 1.624997821636498e-06,
-     "reparto": 7.499984349124134e-07,
-     "total": 8.915994840208441e-06,
-     "fallas": 6.54099858365953e-06
+     "seleccion": 6.09993003308773e-06,
+     "reparto": 2.499902620911598e-06,
+     "total": 2.3799948394298553e-05,
+     "fallas": 1.5200115740299225e-05
     },
     "traza_seleccion": [],
     "traza_reparto": [],
@@ -248,10 +248,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 1.0840012691915035e-06,
-     "reparto": 4.169996827840805e-07,
-     "total": 2.291999408043921e-06,
-     "fallas": 7.90998456068337e-07
+     "seleccion": 2.499902620911598e-06,
+     "reparto": 1.00000761449337e-06,
+     "total": 5.19980676472187e-06,
+     "fallas": 1.6998965293169022e-06
     },
     "traza_seleccion": [],
     "traza_reparto": [],
@@ -310,7 +310,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 1.1207994248252362e-05
+   "total": 2.8999755159020424e-05
   },
   "supuestos": [
    "fallas Bernoulli independientes entre nodos y rondas, con probabilidad común p",

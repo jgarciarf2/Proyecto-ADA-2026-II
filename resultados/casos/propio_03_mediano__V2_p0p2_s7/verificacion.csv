@@ -1,4 +1,4 @@
-restriccion,cumple,detalle
+﻿restriccion,cumple,detalle
 ronda 1: |S| <= k,True,"|S| = 5, k = 6"
 ronda 1: sin nodos repetidos,True,0 repetidos
 ronda 1: nodos validos (0..N-1),True,N = 40

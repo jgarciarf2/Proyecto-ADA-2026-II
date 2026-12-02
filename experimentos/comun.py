@@ -32,9 +32,13 @@ def medir_mediana(funcion, reps=5):
 
 
 def guardar_csv(ruta, filas, columnas=None):
-    """Si no hay filas (por ejemplo, una ronda sin participantes) escribe solo el encabezado."""
+    """
+    Si no hay filas (por ejemplo, una ronda sin participantes) escribe solo el encabezado.
+    Se escribe en UTF-8 con BOM: GitHub y VS Code leen bien las tildes y los símbolos,
+    y el BOM hace que Excel en Windows también. Para leerlos: encoding="utf-8-sig".
+    """
     columnas = list(filas[0].keys()) if filas else (columnas or [])
-    with open(ruta, "w", newline="") as fh:
+    with open(ruta, "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=columnas, lineterminator="\n")
         w.writeheader()
         w.writerows(filas)

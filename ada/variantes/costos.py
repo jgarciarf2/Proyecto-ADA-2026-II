@@ -15,14 +15,14 @@ from ada.parte2.influencia import EstadoInfluencia, f_influencia, voraz_influenc
 def garantia(algoritmo, k, kmax):
     """
     Régimen de la ronda y cota que aplica al algoritmo "A" o "B" (tabla de la sección V1.9).
-    Devuelve (regimen, cota, texto): f(S) >= cota · f(O). El texto es ASCII porque va a los CSV. O(1).
+    Devuelve (regimen, cota, texto): f(S) ≥ cota · f(O). O(1).
     """
     regimen = "solo presupuesto" if k >= kmax else "mixto"
     if algoritmo == "B" and k <= 3:
-        return regimen, 1.0, "exacto (k <= 3)"
+        return regimen, 1.0, "exacto (k ≤ 3)"
     if regimen == "solo presupuesto":
-        return (regimen, (1 - 1 / math.e) / 2, "(1 - 1/e)/2") if algoritmo == "A" else (regimen, 1 - 1 / math.e, "1 - 1/e")
-    return (regimen, 1 / k, "1/k") if algoritmo == "A" else (regimen, 1 / math.ceil(k / 3), "1/ceil(k/3)")
+        return (regimen, (1 - 1 / math.e) / 2, "(1 − 1/e)/2") if algoritmo == "A" else (regimen, 1 - 1 / math.e, "1 − 1/e")
+    return (regimen, 1 / k, "1/k") if algoritmo == "A" else (regimen, 1 / math.ceil(k / 3), "1/⌈k/3⌉")
 
 
 def k_max(costos, P, candidatos=None):

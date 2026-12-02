@@ -1,4 +1,4 @@
-ronda,nodo,disponible,fallo,candidato_con_saldo,elegido
+﻿ronda,nodo,disponible,fallo,candidato_con_saldo,elegido
 1,N001,True,False,True,False
 1,N002,False,True,False,False
 1,N003,True,False,True,False

@@ -201,6 +201,7 @@
  "resultado": {
   "formato": "red",
   "caso": "propio_01_basico",
+  "seleccion": "voraz por ganancia",
   "N": 10,
   "T": 2,
   "k": 3,
@@ -310,9 +311,9 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.289982073009014e-05,
-     "reparto": 3.0299881473183632e-05,
-     "total": 8.319970220327377e-05
+     "seleccion": 0.00011080014519393444,
+     "reparto": 2.259993925690651e-05,
+     "total": 0.00013340008445084095
     },
     "traza_seleccion": [
      {
@@ -344,62 +345,86 @@
      {
       "unidad": 1,
       "nodo": "N08",
-      "ganancia_marginal": 7.347360113935419
+      "ganancia_marginal": 7.347360113935419,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 7.347360113935419
      },
      {
       "unidad": 2,
       "nodo": "N04",
-      "ganancia_marginal": 7.070101241711441
+      "ganancia_marginal": 7.070101241711441,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 14.41746135564686
      },
      {
       "unidad": 3,
       "nodo": "N08",
-      "ganancia_marginal": 4.297930145946545
+      "ganancia_marginal": 4.297930145946545,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 18.715391501593405
      },
      {
       "unidad": 4,
       "nodo": "N04",
-      "ganancia_marginal": 4.135744102703278
+      "ganancia_marginal": 4.135744102703278,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 22.851135604296683
      },
      {
       "unidad": 5,
       "nodo": "N05",
-      "ganancia_marginal": 4.020253647247682
+      "ganancia_marginal": 4.020253647247682,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 26.871389251544365
      },
      {
       "unidad": 6,
       "nodo": "N08",
-      "ganancia_marginal": 3.049429967988875
+      "ganancia_marginal": 3.049429967988875,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 29.92081921953324
      },
      {
       "unidad": 7,
       "nodo": "N04",
-      "ganancia_marginal": 2.9343571390081635
+      "ganancia_marginal": 2.9343571390081635,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 32.8551763585414
      },
      {
       "unidad": 8,
       "nodo": "N08",
-      "ganancia_marginal": 2.365321643930624
+      "ganancia_marginal": 2.365321643930624,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 35.22049800247203
      },
      {
       "unidad": 9,
       "nodo": "N05",
-      "ganancia_marginal": 2.351697627027354
+      "ganancia_marginal": 2.351697627027354,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 37.57219562949938
      },
      {
       "unidad": 10,
       "nodo": "N04",
-      "ganancia_marginal": 2.2760642234049406
+      "ganancia_marginal": 2.2760642234049406,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 39.84825985290432
      },
      {
       "unidad": 11,
       "nodo": "N08",
-      "ganancia_marginal": 1.9326085020159205
+      "ganancia_marginal": 1.9326085020159205,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 41.780868354920244
      },
      {
       "unidad": 12,
       "nodo": "N04",
-      "ganancia_marginal": 1.8596798792983371
+      "ganancia_marginal": 1.8596798792983371,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 43.640548234218585
      }
     ]
    },
@@ -506,9 +531,9 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 3.660004585981369e-05,
-     "reparto": 1.4499993994832039e-05,
-     "total": 5.110003985464573e-05
+     "seleccion": 3.9800070226192474e-05,
+     "reparto": 1.5099998563528061e-05,
+     "total": 5.4900068789720535e-05
     },
     "traza_seleccion": [
      {
@@ -540,62 +565,86 @@
      {
       "unidad": 1,
       "nodo": "N08",
-      "ganancia_marginal": 7.347360113935419
+      "ganancia_marginal": 7.347360113935419,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 7.347360113935419
      },
      {
       "unidad": 2,
       "nodo": "N04",
-      "ganancia_marginal": 7.070101241711441
+      "ganancia_marginal": 7.070101241711441,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 14.41746135564686
      },
      {
       "unidad": 3,
       "nodo": "N08",
-      "ganancia_marginal": 4.297930145946545
+      "ganancia_marginal": 4.297930145946545,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 18.715391501593405
      },
      {
       "unidad": 4,
       "nodo": "N04",
-      "ganancia_marginal": 4.135744102703278
+      "ganancia_marginal": 4.135744102703278,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 22.851135604296683
      },
      {
       "unidad": 5,
       "nodo": "N05",
-      "ganancia_marginal": 4.020253647247682
+      "ganancia_marginal": 4.020253647247682,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 26.871389251544365
      },
      {
       "unidad": 6,
       "nodo": "N08",
-      "ganancia_marginal": 3.049429967988875
+      "ganancia_marginal": 3.049429967988875,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 29.92081921953324
      },
      {
       "unidad": 7,
       "nodo": "N04",
-      "ganancia_marginal": 2.9343571390081635
+      "ganancia_marginal": 2.9343571390081635,
+      "unidades_acumuladas": 3,
+      "utilidad_acumulada": 32.8551763585414
      },
      {
       "unidad": 8,
       "nodo": "N08",
-      "ganancia_marginal": 2.365321643930624
+      "ganancia_marginal": 2.365321643930624,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 35.22049800247203
      },
      {
       "unidad": 9,
       "nodo": "N05",
-      "ganancia_marginal": 2.351697627027354
+      "ganancia_marginal": 2.351697627027354,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 37.57219562949938
      },
      {
       "unidad": 10,
       "nodo": "N04",
-      "ganancia_marginal": 2.2760642234049406
+      "ganancia_marginal": 2.2760642234049406,
+      "unidades_acumuladas": 4,
+      "utilidad_acumulada": 39.84825985290432
      },
      {
       "unidad": 11,
       "nodo": "N08",
-      "ganancia_marginal": 1.9326085020159205
+      "ganancia_marginal": 1.9326085020159205,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 41.780868354920244
      },
      {
       "unidad": 12,
       "nodo": "N04",
-      "ganancia_marginal": 1.8596798792983371
+      "ganancia_marginal": 1.8596798792983371,
+      "unidades_acumuladas": 5,
+      "utilidad_acumulada": 43.640548234218585
      }
     ]
    }
@@ -663,7 +712,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.0001342997420579195
+   "total": 0.00018830015324056149
   },
   "supuestos": [
    "uᵢ(x) = aᵢ·ln(1 + x) en cada ronda",

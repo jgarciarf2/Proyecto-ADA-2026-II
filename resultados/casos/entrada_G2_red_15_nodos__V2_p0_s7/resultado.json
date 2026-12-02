@@ -771,10 +771,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.8582998462952673e-05,
-     "reparto": 2.1708001440856606e-05,
-     "total": 9.166599920718e-05,
-     "fallas": 1.1374999303370714e-05
+     "seleccion": 0.00011639995500445366,
+     "reparto": 5.13000413775444e-05,
+     "total": 0.00018669990822672844,
+     "fallas": 1.8999911844730377e-05
     },
     "traza_seleccion": [
      {
@@ -1180,10 +1180,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.51249977434054e-05,
-     "reparto": 1.591700129210949e-05,
-     "total": 7.262500002980232e-05,
-     "fallas": 1.5830009942874312e-06
+     "seleccion": 0.00010870001278817654,
+     "reparto": 3.9400067180395126e-05,
+     "total": 0.00015410012565553188,
+     "fallas": 6.00004568696022e-06
     },
     "traza_seleccion": [
      {
@@ -1589,10 +1589,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.245800275588408e-05,
-     "reparto": 1.5666002582293004e-05,
-     "total": 7.008200918789953e-05,
-     "fallas": 1.958003849722445e-06
+     "seleccion": 0.0001597998198121786,
+     "reparto": 8.260016329586506e-05,
+     "total": 0.00024749990552663803,
+     "fallas": 5.09992241859436e-06
     },
     "traza_seleccion": [
      {
@@ -1956,7 +1956,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.00023437300842488185
+   "total": 0.0005882999394088984
   },
   "supuestos": [
    "fallas Bernoulli independientes entre nodos y rondas, con probabilidad común p",

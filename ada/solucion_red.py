@@ -140,12 +140,12 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None):
 
 def _registro_garantia(t, v1, valor_f, optimo):
     """Fila de verificacion.csv con el régimen y la cota; se comprueba solo si hay óptimo. O(1)."""
-    signo = "<" if v1["regimen"] == "mixto" else ">="
-    detalle = (f"regimen {v1['regimen']} (k = {v1['k']} {signo} k_max(P) = {v1['k_max']}); "
+    signo = "<" if v1["regimen"] == "mixto" else "≥"
+    detalle = (f"régimen {v1['regimen']} (k = {v1['k']} {signo} kₘₐₓ(P) = {v1['k_max']}); "
                f"cota {v1['cota_texto']} = {v1['cota']:.4f}; ")
-    nombre = f"ronda {t}: garantia V1 (f(S) >= cota * OPT)"
+    nombre = f"ronda {t}: garantía V1 (f(S) ≥ cota · OPT)"
     if optimo is None:
-        return _registro(nombre, True, detalle + "sin optimo calculado: la garantiza el teorema, no se comprobo")
+        return _registro(nombre, True, detalle + "sin óptimo calculado: la garantiza el teorema, no se comprobó")
     opt = optimo["valor"]
     razon = valor_f / opt if opt > 0 else 1.0
     return _registro(nombre, valor_f >= v1["cota"] * opt - 1e-9, detalle + f"f(S)/OPT = {razon:.4f}")

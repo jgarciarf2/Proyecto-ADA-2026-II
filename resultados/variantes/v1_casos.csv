@@ -1,35 +1,36 @@
-caso,algoritmo,rondas,N,k,P,regimen,cota,f(S),optimo_rondas,razon,peor_razon_ronda,t_seleccion_ms,t_total_ms,cumple
-entrada_G2_red_15_nodos,voraz por ganancia,3,15,5,24,mixto,1/k,436.7386,436.7386,1.0,1.0,0.307,0.418,True
-entrada_G2_red_15_nodos,algoritmo A,3,15,5,24,mixto,1/k,435.3167,436.7386,0.9967,0.9967,0.435,0.555,True
-entrada_G2_red_15_nodos,algoritmo B,3,15,5,24,mixto,1/ceil(k/3),435.747,436.7386,0.9977,0.9977,75.209,75.379,True
-propio_01_basico,voraz por ganancia,2,10,3,10,mixto,1/k,150.5177,158.99,0.9467,0.9467,0.089,0.134,True
-propio_01_basico,algoritmo A,2,10,3,10,mixto,1/k,144.8242,158.99,0.9109,0.9109,0.123,0.156,True
-propio_01_basico,algoritmo B,2,10,3,10,mixto,exacto (k <= 3),158.99,158.99,1.0,1.0,1.796,1.878,True
-propio_02_como_profesora,voraz por ganancia,3,15,5,24,mixto,1/k,461.453,462.4117,0.9979,0.9979,0.296,0.401,True
-propio_02_como_profesora,algoritmo A,3,15,5,24,mixto,1/k,459.7713,462.4117,0.9943,0.9899,0.417,0.524,True
-propio_02_como_profesora,algoritmo B,3,15,5,24,mixto,1/ceil(k/3),461.566,462.4117,0.9982,0.9962,93.87,94.007,True
-propio_03_mediano,voraz por ganancia,3,40,6,20,mixto,1/k,963.8719,,,,1.306,1.419,True
-propio_03_mediano,algoritmo A,3,40,6,20,mixto,1/k,924.5967,,,,2.343,2.475,True
-propio_03_mediano,algoritmo B,3,40,6,20,mixto,1/ceil(k/3),963.8719,,,,4053.405,4053.556,True
-propio_04_grande,voraz por ganancia,5,150,10,40,mixto,1/k,5322.0099,,,,58.103,58.607,True
-propio_04_grande,algoritmo A,5,150,10,40,mixto,1/k,5042.2116,,,,70.743,71.338,True
-propio_05_costos_restrictivos,voraz por ganancia,2,12,5,6,solo presupuesto,ninguna constante,98.535,117.9095,0.8357,0.8301,0.043,0.08,True
-propio_05_costos_restrictivos,algoritmo A,2,12,5,6,solo presupuesto,(1 - 1/e)/2,108.5498,117.9095,0.9206,0.8412,0.103,0.146,True
-propio_05_costos_restrictivos,algoritmo B,2,12,5,6,solo presupuesto,1 - 1/e,117.9095,117.9095,1.0,1.0,0.139,0.21,True
-propio_06_tope_agotado,voraz por ganancia,4,8,3,30,mixto / solo presupuesto,1/k / ninguna constante,174.6292,174.6292,1.0,1.0,0.068,0.128,True
-propio_06_tope_agotado,algoritmo A,4,8,3,30,mixto / solo presupuesto,1/k / (1 - 1/e)/2,182.0924,184.7785,0.9855,0.9583,0.099,0.16,True
-propio_06_tope_agotado,algoritmo B,4,8,3,30,mixto / solo presupuesto,exacto (k <= 3),174.6292,174.6292,1.0,1.0,0.412,0.47,True
-propio_07_sin_aristas,voraz por ganancia,2,10,4,20,mixto,1/k,65.4,65.4,1.0,1.0,0.101,0.137,True
-propio_07_sin_aristas,algoritmo A,2,10,4,20,mixto,1/k,62.0,65.4,0.948,0.948,0.143,0.176,True
-propio_07_sin_aristas,algoritmo B,2,10,4,20,mixto,1/ceil(k/3),65.4,65.4,1.0,1.0,3.62,3.662,True
-propio_08_presupuesto_cero,voraz por ganancia,2,8,3,15,solo presupuesto,ninguna constante,82.41,92.734,0.8887,0.8887,0.052,0.064,True
-propio_08_presupuesto_cero,algoritmo A,2,8,3,15,solo presupuesto,(1 - 1/e)/2,86.1665,92.734,0.9292,0.9292,0.097,0.109,True
-propio_08_presupuesto_cero,algoritmo B,2,8,3,15,solo presupuesto,exacto (k <= 3),92.734,92.734,1.0,1.0,0.367,0.379,True
-propio_09_nadie_cabe,voraz por ganancia,2,6,3,1,solo presupuesto,ninguna constante,0.0,0.0,1.0,,0.009,0.013,True
-propio_09_nadie_cabe,algoritmo A,2,6,3,1,solo presupuesto,(1 - 1/e)/2,0.0,0.0,1.0,,0.011,0.015,True
-propio_09_nadie_cabe,algoritmo B,2,6,3,1,solo presupuesto,exacto (k <= 3),0.0,0.0,1.0,,0.005,0.009,True
-propio_10_presupuestos_distintos,voraz por ganancia,3,10,4,20,mixto,1/k,265.0874,267.4689,0.9911,0.9867,0.129,0.203,True
-propio_10_presupuestos_distintos,algoritmo A,3,10,4,20,mixto / solo presupuesto,1/k / (1 - 1/e)/2,247.8698,255.4868,0.9702,0.94,0.162,0.234,True
-propio_10_presupuestos_distintos,algoritmo B,3,10,4,20,mixto,1/ceil(k/3),265.7438,265.7438,1.0,1.0,2.439,2.512,True
-propio_v2_ronda_todos_caidos,algoritmo A,4,10,3,15,mixto,1/k,337.9136,337.9136,1.0,1.0,0.299,0.413,True
-propio_v2_ronda_todos_caidos,algoritmo B,4,10,3,15,mixto,exacto (k <= 3),337.9136,337.9136,1.0,1.0,2.785,2.84,True
+﻿caso,algoritmo,rondas,N,k,P,regimen,cota,f(S),optimo_rondas,razon,peor_razon_ronda,t_seleccion_ms,t_total_ms,cumple
+entrada_G2_red_15_nodos,voraz por ganancia,3,15,5,24,mixto,1/k,436.7386,436.7386,1.0,1.0,0.351,0.494,True
+entrada_G2_red_15_nodos,algoritmo A,3,15,5,24,mixto,1/k,435.3167,436.7386,0.9967,0.9967,0.452,0.59,True
+entrada_G2_red_15_nodos,algoritmo B,3,15,5,24,mixto,1/⌈k/3⌉,435.747,436.7386,0.9977,0.9977,56.574,56.736,True
+propio_01_basico,voraz por ganancia,2,10,3,10,mixto,1/k,150.5177,158.99,0.9467,0.9467,0.151,0.188,True
+propio_01_basico,algoritmo A,2,10,3,10,mixto,1/k,144.8242,158.99,0.9109,0.9109,0.125,0.16,True
+propio_01_basico,algoritmo B,2,10,3,10,mixto,exacto (k ≤ 3),158.99,158.99,1.0,1.0,1.172,1.214,True
+propio_02_como_profesora,voraz por ganancia,3,15,5,24,mixto,1/k,461.453,462.4117,0.9979,0.9979,0.341,0.454,True
+propio_02_como_profesora,algoritmo A,3,15,5,24,mixto,1/k,459.7713,462.4117,0.9943,0.9899,0.406,0.513,True
+propio_02_como_profesora,algoritmo B,3,15,5,24,mixto,1/⌈k/3⌉,461.566,462.4117,0.9982,0.9962,50.174,50.298,True
+propio_03_mediano,voraz por ganancia,3,40,6,20,mixto,1/k,963.8719,,,,1.537,1.676,True
+propio_03_mediano,algoritmo A,3,40,6,20,mixto,1/k,924.5967,,,,2.261,2.387,True
+propio_03_mediano,algoritmo B,3,40,6,20,mixto,1/⌈k/3⌉,963.8719,,,,4238.986,4239.138,True
+propio_04_grande,voraz por ganancia,5,150,10,40,mixto,1/k,5322.0099,,,,68.289,69.51,True
+propio_04_grande,algoritmo A,5,150,10,40,mixto,1/k,5042.2116,,,,91.664,92.322,True
+propio_05_costos_restrictivos,voraz por ganancia,2,12,5,6,solo presupuesto,ninguna constante,98.535,117.9095,0.8357,0.8301,0.04,0.077,True
+propio_05_costos_restrictivos,algoritmo A,2,12,5,6,solo presupuesto,(1 − 1/e)/2,108.5498,117.9095,0.9206,0.8412,0.075,0.113,True
+propio_05_costos_restrictivos,algoritmo B,2,12,5,6,solo presupuesto,1 − 1/e,117.9095,117.9095,1.0,1.0,0.127,0.193,True
+propio_06_tope_agotado,voraz por ganancia,4,8,3,30,mixto / solo presupuesto,1/k / ninguna constante,174.6292,174.6292,1.0,1.0,0.087,0.163,True
+propio_06_tope_agotado,algoritmo A,4,8,3,30,mixto / solo presupuesto,1/k / (1 − 1/e)/2,182.0924,184.7785,0.9855,0.9583,0.11,0.175,True
+propio_06_tope_agotado,algoritmo B,4,8,3,30,mixto / solo presupuesto,exacto (k ≤ 3),174.6292,174.6292,1.0,1.0,0.879,0.988,True
+propio_07_sin_aristas,voraz por ganancia,2,10,4,20,mixto,1/k,65.4,65.4,1.0,1.0,0.128,0.173,True
+propio_07_sin_aristas,algoritmo A,2,10,4,20,mixto,1/k,62.0,65.4,0.948,0.948,0.143,0.178,True
+propio_07_sin_aristas,algoritmo B,2,10,4,20,mixto,1/⌈k/3⌉,65.4,65.4,1.0,1.0,4.243,4.361,True
+propio_08_presupuesto_cero,voraz por ganancia,2,8,3,15,solo presupuesto,ninguna constante,82.41,92.734,0.8887,0.8887,0.057,0.069,True
+propio_08_presupuesto_cero,algoritmo A,2,8,3,15,solo presupuesto,(1 − 1/e)/2,86.1665,92.734,0.9292,0.9292,0.129,0.148,True
+propio_08_presupuesto_cero,algoritmo B,2,8,3,15,solo presupuesto,exacto (k ≤ 3),92.734,92.734,1.0,1.0,0.705,0.735,True
+propio_09_nadie_cabe,voraz por ganancia,2,6,3,1,solo presupuesto,ninguna constante,0.0,0.0,1.0,,0.01,0.014,True
+propio_09_nadie_cabe,algoritmo A,2,6,3,1,solo presupuesto,(1 − 1/e)/2,0.0,0.0,1.0,,0.012,0.016,True
+propio_09_nadie_cabe,algoritmo B,2,6,3,1,solo presupuesto,exacto (k ≤ 3),0.0,0.0,1.0,,0.008,0.012,True
+propio_10_presupuestos_distintos,voraz por ganancia,3,10,4,20,mixto,1/k,265.0874,267.4689,0.9911,0.9867,0.131,0.207,True
+propio_10_presupuestos_distintos,algoritmo A,3,10,4,20,mixto / solo presupuesto,1/k / (1 − 1/e)/2,247.8698,255.4868,0.9702,0.94,0.166,0.242,True
+propio_10_presupuestos_distintos,algoritmo B,3,10,4,20,mixto,1/⌈k/3⌉,265.7438,265.7438,1.0,1.0,3.215,3.303,True
+propio_v2_ronda_todos_caidos,voraz por ganancia,4,10,3,15,mixto,1/k,337.9136,337.9136,1.0,1.0,0.158,0.207,True
+propio_v2_ronda_todos_caidos,algoritmo A,4,10,3,15,mixto,1/k,337.9136,337.9136,1.0,1.0,0.224,0.294,True
+propio_v2_ronda_todos_caidos,algoritmo B,4,10,3,15,mixto,exacto (k ≤ 3),337.9136,337.9136,1.0,1.0,3.52,3.598,True

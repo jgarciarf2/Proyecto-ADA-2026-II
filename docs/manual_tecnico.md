@@ -452,7 +452,7 @@ Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `
 | disponibilidad.csv (solo V2) | ronda, nodo, disponible, fallo, candidato_con_saldo, elegido |
 | resumen.csv | caso, variante, probabilidad_falla, rondas, N, k, B, f(S), optimo_f, U(x), tiempos y cumplimiento |
 
-Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el formato de la profesora; los casos del formato provisional (casos/ejemplos/) no tienen costos ni presupuesto por nodo, y en ellos la columna ronda siempre vale 1. Si una ronda no tiene participantes (por ejemplo, porque ningún costo cabe en P), sus archivos quedan con el encabezado y sin filas para esa ronda. En resumen.csv, optimo_f queda vacío cuando el caso es demasiado grande para la fuerza bruta. En V2, tiempo_s excluye el óptimo exacto opcional, las verificaciones y la escritura de archivos; el resumen expresa ese tiempo en milisegundos.
+Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el formato de la profesora; los casos del formato provisional (casos/ejemplos/) no tienen costos ni presupuesto por nodo, y en ellos la columna ronda siempre vale 1. Si una ronda no tiene participantes (por ejemplo, porque ningún costo cabe en P), sus archivos quedan con el encabezado y sin filas para esa ronda. En resumen.csv, optimo_f queda vacío cuando el caso es demasiado grande para la fuerza bruta. En V2, tiempo_s excluye el óptimo exacto opcional, las verificaciones y la escritura de archivos; el resumen expresa ese tiempo en milisegundos. Todos los CSV se escriben en UTF-8 con BOM (guardar_csv de experimentos/comun.py): GitHub, VS Code y Excel muestran bien las tildes y los símbolos (≥, ⌈k/3⌉, kₘₐₓ). Para leerlos desde Python hay que abrirlos con encoding="utf-8-sig"; si no, el BOM queda pegado al nombre de la primera columna.
 
 ## 10. Ejecución paso a paso
 
@@ -522,6 +522,7 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_red.py | 36 | Submodularidad de la influencia (1 500 pruebas), cota sin costos, presupuesto con costos, el caso de la profesora, rechazo de 27 casos inválidos (valores fuera de rango, estructuras mal formadas, booleanos e infinitos), el generador, los 10 casos propios, los casos límite y el reparto sin participantes |
 | tests/test_variantes.py | 23 | V1: contraejemplos, ejemplo de 1/k, las cuatro cotas de A y B contra la fuerza bruta (300 instancias), k_max, costo 0, el caso de la profesora con A y B, la cota que aplica en cada régimen y la fila de garantía de cada ronda |
 | tests/test_rondas.py | 7 | V2: reproducción de fallas, casos p = 0 y p = 1, ronda intermedia con todos caídos, selección solo de nodos disponibles y presupuestos dentro de sus topes |
+| tests/test_csv.py | 2 | Que los CSV se escriban en UTF-8 con BOM, con tildes y símbolos, y con encabezado aunque no haya filas |
 
 ### 12.2 Casos propios
 
@@ -571,7 +572,7 @@ Los casos límite cumplieron su objetivo: encontraron tres errores que el caso d
 - **Los resultados de los casos son deterministas.** El mismo caso da siempre la misma selección, el mismo reparto y las mismas trazas, porque los empates se rompen por el índice del nodo.
 - **Los datos sintéticos usan semilla fija.** generadores.py y caso_red_sintetico crean siempre los mismos datos para la misma semilla. Cambiar el orden en que se consumen los números aleatorios cambiaría todos los resultados, así que no se debe hacer sin regenerar la evidencia.
 - **Lo único que cambia entre ejecuciones son los tiempos**, porque dependen de la máquina y de su carga. Por eso los experimentos usan la mediana de varias repeticiones y validan además con conteos de operaciones, que no dependen de la máquina.
-- **Para comprobar que un cambio no rompió nada**, además de las pruebas, se comparan columnas deterministas de los CSV antes y después: resultados/parte1/conteo.csv, resultados/parte2/cota.csv y las columnas de evaluaciones de los barridos.
+- **Para comprobar que un cambio no rompió nada**, además de las pruebas, se comparan columnas deterministas de los CSV antes y después: resultados/parte1/conteo.csv, resultados/parte2/cota.csv y las columnas de evaluaciones de los barridos. Los CSV se leen con encoding="utf-8-sig" (sección 9.3).
 
 ## 14. Cómo extender el código
 

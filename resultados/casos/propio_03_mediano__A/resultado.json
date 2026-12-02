@@ -2062,16 +2062,16 @@
       "detalle": "reportado = 113.713644, recalculado = 113.713644"
      },
      {
-      "restriccion": "ronda 1: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 1: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen mixto (k = 6 < k_max(P) = 9); cota 1/k = 0.1667; sin optimo calculado: la garantiza el teorema, no se comprobo"
+      "detalle": "régimen mixto (k = 6 < kₘₐₓ(P) = 9); cota 1/k = 0.1667; sin óptimo calculado: la garantiza el teorema, no se comprobó"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 0.0007140999659895897,
-     "reparto": 4.820013418793678e-05,
-     "total": 0.0007623001001775265
+     "seleccion": 0.000759099842980504,
+     "reparto": 4.560011439025402e-05,
+     "total": 0.0008046999573707581
     },
     "traza_seleccion": [
      {
@@ -2560,16 +2560,16 @@
       "detalle": "reportado = 113.713644, recalculado = 113.713644"
      },
      {
-      "restriccion": "ronda 2: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 2: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen mixto (k = 6 < k_max(P) = 9); cota 1/k = 0.1667; sin optimo calculado: la garantiza el teorema, no se comprobo"
+      "detalle": "régimen mixto (k = 6 < kₘₐₓ(P) = 9); cota 1/k = 0.1667; sin óptimo calculado: la garantiza el teorema, no se comprobó"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 0.000907400157302618,
-     "reparto": 4.620011895895004e-05,
-     "total": 0.0009536002762615681
+     "seleccion": 0.0007545000407844782,
+     "reparto": 4.039984196424484e-05,
+     "total": 0.000794899882748723
     },
     "traza_seleccion": [
      {
@@ -3058,16 +3058,16 @@
       "detalle": "reportado = 112.834997, recalculado = 112.834997"
      },
      {
-      "restriccion": "ronda 3: garantia V1 (f(S) >= cota * OPT)",
+      "restriccion": "ronda 3: garantía V1 (f(S) ≥ cota · OPT)",
       "cumple": true,
-      "detalle": "regimen mixto (k = 6 < k_max(P) = 9); cota 1/k = 0.1667; sin optimo calculado: la garantiza el teorema, no se comprobo"
+      "detalle": "régimen mixto (k = 6 < kₘₐₓ(P) = 9); cota 1/k = 0.1667; sin óptimo calculado: la garantiza el teorema, no se comprobó"
      }
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 0.0007215999066829681,
-     "reparto": 3.7499936297535896e-05,
-     "total": 0.000759099842980504
+     "seleccion": 0.0007474999874830246,
+     "reparto": 3.9999838918447495e-05,
+     "total": 0.0007874998264014721
     },
     "traza_seleccion": [
      {
@@ -3616,7 +3616,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.0024750002194195986
+   "total": 0.002387099666520953
   },
   "supuestos": [
    "uᵢ(x) = aᵢ·ln(1 + x) en cada ronda",

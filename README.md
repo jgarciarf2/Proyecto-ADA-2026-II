@@ -106,7 +106,8 @@ Proyecto-ADA-2026-II/
 │   ├── test_casos.py             ← formato de casos (válidos e inválidos) y ejecución de un caso
 │   ├── test_red.py               ← influencia submodular, voraz con costos, caso de la profesora
 │   ├── test_variantes.py         ← V1: contraejemplos y cotas de A/B
-│   └── test_rondas.py            ← V2: fallas reproducibles, nodos no disponibles y saldos de ruido
+│   ├── test_rondas.py            ← V2: fallas reproducibles, nodos no disponibles y saldos de ruido
+│   └── test_csv.py               ← los CSV se escriben en UTF-8 con BOM
 │
 ├── resultados/{parte1,parte2,influencia,variantes,casos}/   ← CSV, gráficas y evidencia de cada caso
 ├── docs/                         ← documentación técnica en Markdown
