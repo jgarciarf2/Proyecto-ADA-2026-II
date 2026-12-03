@@ -6,11 +6,11 @@ Las figuras se generan con `python -m experimentos.figuras_informe` y `python -m
 
 ## 1. Propósito y alcance
 
-Este manual explica cómo está construida la solución base del Proyecto Red y cómo se usa. Está pensado para que alguien que no escribió el código pueda instalarlo, ejecutarlo con cualquier caso de prueba, entender qué hace cada parte, interpretar los resultados y modificarlo sin romperlo.
+Este manual explica cómo está construida la solución del Proyecto Red (parte base y variantes V1 y V2; V3 está pendiente) y cómo se usa. Está pensado para que alguien que no escribió el código pueda instalarlo, ejecutarlo con cualquier caso de prueba, entender qué hace cada parte, interpretar los resultados y modificarlo sin romperlo.
 
 Cubre la instalación, la arquitectura, el modelo de clases, el flujo de ejecución, la implementación de cada algoritmo (con su correspondencia con el documento de formulación), la referencia de las funciones públicas, los formatos de entrada y salida, la ejecución paso a paso, la interfaz visual, las pruebas y los casos propios, la reproducibilidad, cómo extender el código, sus limitaciones y la solución de problemas frecuentes.
 
-La justificación matemática (demostraciones, reducciones y funciones de eficiencia) está en el documento de formulación del problema. Aquí se cita cuando hace falta, pero no se repite. El código está en el repositorio github.com/jgarciarf2/Proyecto-ADA-2026-II, y la versión que corresponde a esta entrega es la que tiene la etiqueta entrega-1.
+La justificación matemática (demostraciones, reducciones y funciones de eficiencia) está en el documento de formulación del problema. Aquí se cita cuando hace falta, pero no se repite. El código está en el repositorio github.com/jgarciarf2/Proyecto-ADA-2026-II, y la versión que corresponde a esta entrega es la que tiene la etiqueta entrega-final.
 
 ## 2. Requisitos e instalación
 
@@ -24,7 +24,7 @@ La justificación matemática (demostraciones, reducciones y funciones de eficie
 | pytest | cualquiera reciente | Pruebas automáticas |
 | streamlit, plotly, pandas | solo para la interfaz visual | Interfaz en el navegador (archivo requirements-app.txt) |
 
-Los algoritmos solo usan la biblioteca estándar de Python (heapq, itertools, math, random, dataclasses). numpy y matplotlib se usan únicamente para medir y graficar, así que la solución funciona aunque no estén instaladas.
+Los algoritmos solo usan la biblioteca estándar de Python (heapq, itertools, math, random, dataclasses). numpy y matplotlib se usan para medir y graficar. Los módulos de ada/ funcionan sin ellas, pero python -m experimentos.casos y la interfaz necesitan matplotlib.
 
 ### 2.2 Instalación
 
@@ -84,7 +84,9 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 | ada/utilidades.py | Funciones de utilidad cóncavas |
 | ada/casos.py, ada/ronda.py | Formato provisional de casos sintéticos y su solución de una ronda |
 | ada/modelo.py, ada/generadores.py | Clases de datos e instancias sintéticas con semilla fija |
-| experimentos/casos.py | Ejecuta casos y guarda la evidencia |
+| experimentos/casos.py | Ejecuta casos desde la consola |
+| experimentos/evidencia.py | Escribe resultado.json, los CSV y el resumen |
+| experimentos/ejemplos.py | Genera los casos de ejemplo y propios |
 | experimentos/tabla_v1.py | Junta la evidencia de un caso con el voraz por ganancia, A y B en una tabla |
 | experimentos/parte1.py, parte2.py, influencia.py, variantes.py | Miden tiempos contra la teoría y verifican las cotas |
 | experimentos/figuras_informe.py, figuras_manual.py, figuras_variantes.py | Figuras de los documentos |
@@ -229,7 +231,7 @@ resolver_caso_red agrega dos más por ronda (Σ cᵢ ≤ P y xᵢ ≤ saldo del 
 
 ### 6.7 Solución por rondas
 
-Archivo ada/solucion_red.py, función resolver_caso_red(caso, con_optimo=True, seleccion="ganancia"). El parámetro seleccion elige el algoritmo de la Parte 2: "ganancia" es el voraz de la solución base, y "A" y "B" son los algoritmos de la variante V1 (sección 6.8). Para cada ronda calcula los saldos rᵢ = Rᵢ − usadoᵢ, toma como candidatos los nodos con rᵢ > 0, construye para cada participante la utilidad UtilidadConTope(UtilidadLog(aᵢ), rᵢ) y mide por separado el tiempo de la selección y el del reparto con time.perf_counter. Devuelve un diccionario con una entrada por ronda, los totales, el presupuesto usado por nodo, las verificaciones, los tiempos y la lista de supuestos. Costo: O(T·(N²·k + B log k)).
+Archivo ada/solucion_red.py, función resolver_caso_red(caso, con_optimo=True, seleccion="ganancia"). El parámetro seleccion elige el algoritmo de la Parte 2: "ganancia" es el voraz de la solución base, y "A" y "B" son los algoritmos de la variante V1 (sección 6.8). Para cada ronda calcula los saldos rᵢ = Rᵢ − usadoᵢ, toma como candidatos los nodos con rᵢ > 0, construye para cada participante la utilidad UtilidadConTope(UtilidadLog(aᵢ), rᵢ) (la utilidad y las restricciones salen de ada/config.py) y mide por separado el tiempo de la selección y el del reparto con time.perf_counter. Devuelve un diccionario con una entrada por ronda, los totales, el presupuesto usado por nodo, las verificaciones, los tiempos y la lista de supuestos. Costo: O(T·(N²·k + B log k)).
 
 ### 6.8 Variante V1: algoritmos A y B
 
@@ -253,7 +255,7 @@ En el caso de 15 nodos de la profesora el cupo restringe (k_max(24) = 7 > k = 5)
 
 ### 6.9 Variante V2: rondas con fallas
 
-Archivo `ada/variantes/rondas.py`. `generar_fallas(N, T, probabilidad, semilla)` produce un flujo reproducible de estados de disponibilidad. `resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True)` procesa cada estado antes de elegir: excluye los nodos caídos y los nodos sin saldo de ruido, llama a la misma selección voraz y al reparto con montículo que usa la solución base, verifica que ningún nodo caído haya sido elegido y descuenta el reparto del presupuesto acumulado.
+Archivo `ada/variantes/rondas.py`. `generar_fallas(N, T, probabilidad, semilla)` produce un flujo reproducible de estados de disponibilidad. `resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True, seleccion="ganancia", supuestos=None)` procesa cada estado antes de elegir: excluye los nodos caídos y los nodos sin saldo de ruido, llama a la selección pedida (el voraz por ganancia, o A o B de la V1) y al reparto con montículo que usa la solución base, verifica que ningún nodo caído haya sido elegido y descuenta el reparto del presupuesto acumulado.
 
 Las fallas son Bernoulli independientes por nodo y ronda, con una probabilidad común p. Se conocen al comienzo de la ronda, duran una ronda y no consumen presupuesto; el nodo vuelve a ser candidato en una ronda posterior si conserva saldo. Los supuestos completos y el análisis de garantía están en `docs/03_variantes.md`, sección V2.
 
@@ -290,7 +292,7 @@ Costo con matriz de influencia densa: `O(T · (N²·k + B·log(k + 1)))`. El tie
 
 | Función | Parámetros | Devuelve | Costo |
 |---|---|---|---|
-| resolver_caso_red(caso, con_optimo=True, seleccion="ganancia") | CasoRed; si se calcula el óptimo; "ganancia", "A" o "B" | Diccionario con rondas, totales, verificaciones y tiempos (sección 9.2) | O(T·(N²·k + B log k)) |
+| resolver_caso_red(caso, con_optimo=True, seleccion="ganancia", supuestos=None) | CasoRed; si se calcula el óptimo; "ganancia", "A" o "B"; Supuestos (None usa ada/config.py) | Diccionario con rondas, totales, verificaciones y tiempos (sección 9.2) | O(T·(N²·k + B log k)) |
 
 ### 7.3 ada/parte1 y ada/parte2
 
@@ -316,11 +318,11 @@ Costo con matriz de influencia densa: `O(T · (N²·k + B·log(k + 1)))`. El tie
 | algoritmo_b(a, W, k, costos, P, candidatos=None, contar=False) | Instancia de la V1 | (S, valor) y, con contar, las evaluaciones | O(N⁵·k) |
 | instancia_costos(N, semilla=0, densidad=0.5, regimen="presupuesto"), en ada/generadores.py | Tamaño, semilla y régimen ("presupuesto" o "mixto") | InstanciaCostos con a, W, costos, k y P | O(N²) |
 
-### 7.5 experimentos/casos.py
+### 7.5 experimentos/casos.py, evidencia.py y ejemplos.py
 
 | Función | Qué hace |
 |---|---|
-| ejecutar_caso(datos, con_optimo=True, seleccion="ganancia") | Reconoce el formato, lee y valida el caso, lo resuelve y devuelve el resultado serializable |
+| ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base", probabilidad_falla=0.0, semilla_fallas=0) | Reconoce el formato, lee y valida el caso, lo resuelve y devuelve el resultado serializable |
 | guardar_evidencia(datos, res, salida) | Escribe resultado.json y los CSV en la carpeta salida |
 | fila_resumen(res) | Una fila con las columnas de resumen.csv (las mismas para los dos formatos) |
 | actualizar_resumen(base) | Rehace resumen.csv con todos los casos guardados |
@@ -474,6 +476,7 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 | python -m experimentos.tabla_v1 | V1: tabla por caso con el voraz por ganancia, A y B (lee la evidencia ya guardada) | 1 s |
 | python -m experimentos.rondas | V2: tiempos al variar N/T y calidad al variar p | — |
 | python -m experimentos.casos casos/profesora --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7 | Evidencia V2 en `nombre__V2_p0p2_s7/`, sin sobrescribir otros escenarios | 1 s |
+| python -m experimentos.casos casos/profesora --variante V2 --seleccion A --probabilidad-falla 0.2 | V1 y V2 combinadas, en `nombre__A__V2_p0p2_s0/` | 1 s |
 | python -m experimentos.figuras_informe (o figuras_variantes) | Figuras del documento de formulación (o de las variantes) | 10 s |
 | python -m experimentos.figuras_manual | Diagramas UML de este manual | 5 s |
 | streamlit run app/principal.py | Abre la interfaz visual en el navegador | — |
@@ -482,7 +485,7 @@ Todos los comandos se ejecutan desde la carpeta raíz del proyecto y con el ento
 
 ### 10.2 Resolver los casos de la profesora
 
-Los casos se guardan en casos/profesora/ y se ejecuta python -m experimentos.casos casos/profesora; los casos privados se corren igual, copiándolos a una carpeta y pasando esa carpeta al comando. Si un caso tiene un error de formato, la ejecución se detiene con el mensaje de CasoInvalido que indica el campo. Si no, la consola muestra una línea por caso con su tamaño, las utilidades totales, el tiempo y si cumple todas las restricciones:
+Los casos se guardan en casos/profesora/ y se ejecuta python -m experimentos.casos casos/profesora; los casos privados se corren igual, copiándolos a una carpeta y pasando esa carpeta al comando. Si un caso tiene un error de formato, se muestra el mensaje de CasoInvalido que indica el campo y se sigue con los demás. Para cada caso resuelto la consola muestra una línea con su tamaño, las utilidades totales, el tiempo y si cumple todas las restricciones, y debajo la selección y el reparto de cada ronda:
 
 ```text
   entrada_G2_red_15_nodos N=   15 k=  5 B=    30  f(S)=   436.739  U(x)=  262.739  t=    0.417 ms  cumple
@@ -523,6 +526,7 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_red.py | 36 | Submodularidad de la influencia (1 500 pruebas), cota sin costos, presupuesto con costos, el caso de la profesora, rechazo de 27 casos inválidos (valores fuera de rango, estructuras mal formadas, booleanos e infinitos), el generador, los 10 casos propios, los casos límite y el reparto sin participantes |
 | tests/test_variantes.py | 23 | V1: contraejemplos, ejemplo de 1/k, las cuatro cotas de A y B contra la fuerza bruta (300 instancias), k_max, costo 0, el caso de la profesora con A y B, la cota que aplica en cada régimen y la fila de garantía de cada ronda |
 | tests/test_rondas.py | 7 | V2: reproducción de fallas, casos p = 0 y p = 1, ronda intermedia con todos caídos, selección solo de nodos disponibles y presupuestos dentro de sus topes |
+| tests/test_config.py | 9 | Otra utilidad de reparto y conjunta, quitar restricciones, otros nombres de campos y V2 combinada con A y B |
 | tests/test_csv.py | 2 | Que los CSV se escriban en UTF-8 con BOM, con tildes y símbolos, y con encabezado aunque no haya filas |
 
 ### 12.2 Casos propios
@@ -598,7 +602,9 @@ Se escribe un estado con dos métodos, ganancia(i) y agregar(j), y una función 
 - **Supuestos de modelado.** Las fórmulas de la utilidad del reparto y de la utilidad conjunta son supuestos documentados, porque los casos no las definen.
 - **Garantía con costos.** El voraz por ganancia garantiza el 63 % del óptimo solo con la restricción de cupo; con el límite de costos no hay garantía (la peor razón observada fue 0,404). Los algoritmos A y B de la V1 recuperan las cotas ½(1 − 1/e) y 1 − 1/e, pero solo cuando el cupo no restringe. Con el cupo restrictivo, como en los casos de la profesora, solo garantizan 1/k y 1/⌈k/3⌉.
 - **Costo del algoritmo B.** Es O(N⁵·k): la solución por rondas solo lo acepta con N ≤ 50, y el modo demo, con N ≤ 32.
-- **Rondas miopes y sin fallas.** Cada ronda se resuelve por separado, sin reservar presupuesto para las siguientes, y no se modelan fallas de nodos.
+- **Rondas miopes.** Cada ronda se resuelve por separado, sin reservar presupuesto para las siguientes.
+- **Fallas simplificadas.** V2 supone fallas independientes, con la misma probabilidad, que duran una ronda y se conocen antes de seleccionar.
+- **V3 pendiente.** El efecto de los nodos vecinos no está implementado.
 - **Óptimo de referencia limitado.** La fuerza bruta solo se calcula con a lo sumo 200 000 grupos por revisar.
 - **Costo de la selección.** Cada evaluación de la ganancia recorre los N nodos, así que la selección cuesta O(N²·k). Con miles de nodos y un grafo completo sería lenta; con grafos dispersos se podría recorrer solo a los vecinos.
 - **Tamaño de la traza.** La traza del reparto guarda una fila por unidad entregada. En el formato provisional, con B > 5 000, solo se guarda el resumen por nodo.
