@@ -1,5 +1,7 @@
 # Proyecto ADA 2026-2: Reparto de presupuesto y selección de participantes
 
+**Grupo 2 · Red** · Universidad de Caldas · Integrantes: Cristian Garcia Nastar, Juan Fernando Garcia Restrepo y Valentina Galvis Nieto.
+
 Proyecto semestral de Análisis y Diseño de Algoritmos. Una red de N nodos entrena un modelo en T rondas. En cada ronda hay que decidir **qué nodos participan** (Parte 2) y **cuánto presupuesto de ruido se le da a cada uno** (Parte 1).
 
 | Parte | Problema | Técnica | Dificultad |

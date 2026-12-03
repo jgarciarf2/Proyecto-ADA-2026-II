@@ -189,7 +189,15 @@
     ],
     "costo_participacion": 14,
     "utilidad_conjunta": 63.2392,
-    "optimo": null,
+    "optimo": {
+     "valor": 63.23920000000001,
+     "seleccion": [
+      "N05",
+      "N06",
+      "N08"
+     ],
+     "metodo": "fuerza bruta"
+    },
     "reparto": [
      {
       "nodo": "N05",
@@ -268,10 +276,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 3.050011582672596e-05,
-     "reparto": 2.8799986466765404e-05,
-     "total": 7.880013436079025e-05,
-     "fallas": 1.950003206729889e-05
+     "seleccion": 1.2250005966052413e-05,
+     "reparto": 1.0499992640689015e-05,
+     "total": 3.041699528694153e-05,
+     "fallas": 7.6669966802001e-06
     },
     "traza_seleccion": [
      {
@@ -450,7 +458,13 @@
     ],
     "costo_participacion": 4,
     "utilidad_conjunta": 20.63,
-    "optimo": null,
+    "optimo": {
+     "valor": 20.630000000000003,
+     "seleccion": [
+      "N02"
+     ],
+     "metodo": "fuerza bruta"
+    },
     "reparto": [
      {
       "nodo": "N02",
@@ -515,10 +529,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 6.600050255656242e-06,
-     "reparto": 2.0999927073717117e-05,
-     "total": 2.9799994081258774e-05,
-     "fallas": 2.200016751885414e-06
+     "seleccion": 3.249995643272996e-06,
+     "reparto": 3.8330035749822855e-06,
+     "total": 8.082992280833423e-06,
+     "fallas": 9.999930625781417e-07
     },
     "traza_seleccion": [
      {
@@ -602,7 +616,15 @@
     ],
     "costo_participacion": 10,
     "utilidad_conjunta": 62.684175,
-    "optimo": null,
+    "optimo": {
+     "valor": 62.684174999999996,
+     "seleccion": [
+      "N01",
+      "N03",
+      "N04"
+     ],
+     "metodo": "fuerza bruta"
+    },
     "reparto": [
      {
       "nodo": "N04",
@@ -681,10 +703,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 1.6900012269616127e-05,
-     "reparto": 2.010003663599491e-05,
-     "total": 3.9400067180395126e-05,
-     "fallas": 2.400018274784088e-06
+     "seleccion": 8.749993867240846e-06,
+     "reparto": 9.374998626299202e-06,
+     "total": 1.895800232887268e-05,
+     "fallas": 8.330098353326321e-07
     },
     "traza_seleccion": [
      {
@@ -863,7 +885,13 @@
     ],
     "costo_participacion": 3,
     "utilidad_conjunta": 29.625,
-    "optimo": null,
+    "optimo": {
+     "valor": 29.625000000000004,
+     "seleccion": [
+      "N07"
+     ],
+     "metodo": "fuerza bruta"
+    },
     "reparto": [
      {
       "nodo": "N07",
@@ -928,10 +956,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 5.600042641162872e-06,
-     "reparto": 8.09994526207447e-06,
-     "total": 1.5700003132224083e-05,
-     "fallas": 2.00001522898674e-06
+     "seleccion": 2.582994056865573e-06,
+     "reparto": 3.3329997677356005e-06,
+     "total": 6.707996362820268e-06,
+     "fallas": 7.920025382190943e-07
     },
     "traza_seleccion": [
      {
@@ -1054,7 +1082,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.00016370019875466824
+   "total": 6.41659862594679e-05
   },
   "supuestos": [
    "fallas Bernoulli independientes entre nodos y rondas, con probabilidad común p",

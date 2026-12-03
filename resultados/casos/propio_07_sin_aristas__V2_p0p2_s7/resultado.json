@@ -102,7 +102,16 @@
     ],
     "costo_participacion": 14,
     "utilidad_conjunta": 27.2,
-    "optimo": null,
+    "optimo": {
+     "valor": 27.200000000000003,
+     "seleccion": [
+      "N01",
+      "N06",
+      "N08",
+      "N10"
+     ],
+     "metodo": "fuerza bruta"
+    },
     "reparto": [
      {
       "nodo": "N01",
@@ -188,10 +197,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 3.6300159990787506e-05,
-     "reparto": 2.0099803805351257e-05,
-     "total": 7.309997454285622e-05,
-     "fallas": 1.6700010746717453e-05
+     "seleccion": 1.5708006685599685e-05,
+     "reparto": 6.33401214145124e-06,
+     "total": 2.879201201722026e-05,
+     "fallas": 6.749993190169334e-06
     },
     "traza_seleccion": [
      {
@@ -333,7 +342,16 @@
     ],
     "costo_participacion": 16,
     "utilidad_conjunta": 30.499999999999996,
-    "optimo": null,
+    "optimo": {
+     "valor": 30.5,
+     "seleccion": [
+      "N06",
+      "N07",
+      "N08",
+      "N09"
+     ],
+     "metodo": "fuerza bruta"
+    },
     "reparto": [
      {
       "nodo": "N07",
@@ -419,10 +437,10 @@
     ],
     "cumple_todo": true,
     "tiempo_s": {
-     "seleccion": 3.4400029107928276e-05,
-     "reparto": 1.3400102034211159e-05,
-     "total": 5.100015550851822e-05,
-     "fallas": 3.200024366378784e-06
+     "seleccion": 1.5875004464760423e-05,
+     "reparto": 5.49999822396785e-06,
+     "total": 2.2250009351409972e-05,
+     "fallas": 8.750066626816988e-07
     },
     "traza_seleccion": [
      {
@@ -609,7 +627,7 @@
   ],
   "cumple_todo": true,
   "tiempo_s": {
-   "total": 0.00012410013005137444
+   "total": 5.104202136863023e-05
   },
   "supuestos": [
    "fallas Bernoulli independientes entre nodos y rondas, con probabilidad común p",
