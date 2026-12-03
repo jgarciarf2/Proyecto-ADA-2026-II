@@ -64,6 +64,7 @@ Proyecto-ADA-2026-II/
 │   │   ├── reduccion.py          ← reducción desde Cobertura Máxima
 │   │   └── influencia.py         ← utilidad de influencia sobre el grafo (formato de la profesora)
 │   ├── casos.py                  ← formato JSON provisional: leer y validar, óptimo de referencia, resultado serializable
+│   ├── config.py                 ← supuestos que se pueden cambiar: utilidades y restricciones
 │   ├── casos_red.py              ← lector del formato de la profesora (parametros, grafo, nodos)
 │   ├── solucion_red.py           ← solución base por rondas; selección/reparto reutilizados por V2
 │   ├── ronda.py                  ← solución base: selecciona k nodos y reparte B entre ellos, con trazas
@@ -74,7 +75,9 @@ Proyecto-ADA-2026-II/
 │
 ├── experimentos/                 ← miden, guardan CSV y grafican contra la teoría
 │   ├── comun.py                  ← medir (mediana), guardar CSV, gráfica medido/teoría/cociente
-│   ├── casos.py                  ← ejecuta casos .json y guarda la evidencia (resultado, tiempo, trazas)
+│   ├── casos.py                  ← ejecuta casos .json desde la consola
+│   ├── evidencia.py              ← escribe resultado.json, trazas, verificación y resumen
+│   ├── ejemplos.py               ← genera casos/ejemplos/ y casos/propios/
 │   ├── tabla_v1.py               ← V1: tabla por caso con el voraz por ganancia, A y B (régimen, cota, razón, tiempo)
 │   ├── parte1.py
 │   ├── parte2.py
@@ -107,8 +110,10 @@ Proyecto-ADA-2026-II/
 │   ├── test_red.py               ← influencia submodular, voraz con costos, caso de la profesora
 │   ├── test_variantes.py         ← V1: contraejemplos y cotas de A/B
 │   ├── test_rondas.py            ← V2: fallas reproducibles, nodos no disponibles y saldos de ruido
+│   ├── test_config.py            ← cambios de supuestos, nombres de campos y V1 + V2
 │   └── test_csv.py               ← los CSV se escriben en UTF-8 con BOM
 │
+├── sustentacion/                 ← material interno: guía de cambios rápidos y guía de estudio
 ├── resultados/{parte1,parte2,influencia,variantes,casos}/   ← CSV, gráficas y evidencia de cada caso
 ├── docs/                         ← documentación técnica en Markdown
 │   ├── 01_formalizacion_y_parte1.md, 02_parte2.md  ← notas teóricas iniciales de las Partes 1 y 2
@@ -137,8 +142,8 @@ Proyecto-ADA-2026-II/
 3. `tests/test_variantes.py`: comparar contra fuerza bruta en instancias pequeñas.
 4. `experimentos/variantes.py`: tiempos con al menos 5 tamaños de n, usando `experimentos/comun.py`.
 5. `docs/03_variantes.md`: formalización, cota y resultados.
-6. `docs/sustentacion/guia_estudio.md`: demostraciones clave, complejidades, preguntas de práctica y mapa del código.
-7. `docs/sustentacion/guion_exposicion.md`: plan de 18 minutos, reparto editable, demostración V2 y respuestas breves para preguntas.
+6. `sustentacion/guia_estudio.md`: demostraciones clave, complejidades, preguntas de práctica y mapa del código.
+7. `sustentacion/guia_cambios.md`: cómo ejecutar casos en vivo y qué línea tocar para cada cambio pedido.
 
 ---
 
@@ -208,7 +213,7 @@ python -m experimentos.casos casos/propios/     # los 10 casos propios (situacio
 python -m experimentos.casos casos/propios/ --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
 ```
 
-**Casos de la profesora.** Traen N, T rondas, k, B y un presupuesto de participación P por ronda; un grafo con pesos de influencia; y por nodo un coeficiente de utilidad, un costo y un presupuesto total. Mientras la profesora no confirme las fórmulas, usamos estos **supuestos**: uᵢ(x) = aᵢ·ln(1 + x); f(S) = Σᵥ aᵥ·(1 − Πᵤ∈S (1 − wᵤᵥ)) con wᵥᵥ = 1 (influencia probabilística, monótona y submodular); grafo no dirigido; en cada ronda se exige |S| ≤ k y Σ cᵢ ≤ P a la vez, y ningún nodo pasa su presupuesto total. Están en [ada/casos_red.py](ada/casos_red.py) y [ada/solucion_red.py](ada/solucion_red.py).
+**Casos de la profesora.** Traen N, T rondas, k, B y un presupuesto de participación P por ronda; un grafo con pesos de influencia; y por nodo un coeficiente de utilidad, un costo y un presupuesto total. Mientras la profesora no confirme las fórmulas, usamos estos **supuestos**: uᵢ(x) = aᵢ·ln(1 + x); f(S) = Σᵥ aᵥ·(1 − Πᵤ∈S (1 − wᵤᵥ)) con wᵥᵥ = 1 (influencia probabilística, monótona y submodular); grafo no dirigido; en cada ronda se exige |S| ≤ k y Σ cᵢ ≤ P a la vez, y ningún nodo pasa su presupuesto total. Están en [ada/config.py](ada/config.py). Cómo cambiarlos en vivo: [sustentacion/guia_cambios.md](sustentacion/guia_cambios.md).
 
 Por cada caso se crea `resultados/casos/<nombre>/` con `resultado.json` (entrada, selección, reparto, tiempos, trazas y verificación), `traza_seleccion.csv`, `traza_reparto.csv` y `reparto.csv`. En los casos de la profesora también se crea `verificacion.csv`. Además se genera `resultados/casos/resumen.csv` con una fila por caso. El programa reconoce dos formatos: el de la profesora ([ada/casos_red.py](ada/casos_red.py)) y el provisional que usamos antes de recibirlo ([ada/casos.py](ada/casos.py), solo para `casos/ejemplos/`). Los dos están descritos en `docs/manual_tecnico.md` §8.
 

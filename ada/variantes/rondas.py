@@ -7,7 +7,8 @@ con influencia densa cuesta O(T * (N² k + B log(k + 1))).
 import random
 import time
 
-from ada.solucion_red import _ronda
+from ada import config
+from ada.solucion_red import SELECCIONES, _ronda, validar_seleccion
 from ada.verificacion import _registro, todas_cumplen
 
 
@@ -27,11 +28,12 @@ def generar_fallas(N, T, probabilidad, semilla):
         yield {"disponibles": set(range(N)) - caidos, "caidos": caidos}
 
 
-def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True):
+def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True,
+                         seleccion="ganancia", supuestos=None):
     """Resuelve un caso con fallas temporales conocidas al inicio de cada ronda.
 
-    Cada ronda reutiliza el voraz por ganancia con las restricciones k y P, y
-    luego el reparto óptimo de ruido con topes por nodo. El tiempo total medido
+    Cada ronda reutiliza la selección pedida (voraz por ganancia, o A y B de la V1)
+    con las restricciones k y P, y luego el reparto óptimo de ruido con topes por nodo. El tiempo total medido
     incluye generar fallas, seleccionar y repartir en cada ronda, igual que el
     cronómetro base excluye la serialización y la escritura de archivos.
     """
@@ -39,6 +41,8 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
         raise ValueError("probabilidad_falla debe estar entre 0 y 1")
     if not isinstance(semilla_fallas, int):
         raise ValueError("semilla_fallas debe ser un entero")
+    s = supuestos or config.SUPUESTOS
+    validar_seleccion(caso, seleccion)
 
     usado = [0] * caso.N
     rondas = []
@@ -49,7 +53,7 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
         t_fallas = time.perf_counter() - t0
         disponibles = fallas["disponibles"]
         caidos = fallas["caidos"]
-        res = _ronda(caso, t, usado, con_optimo, disponibles=disponibles)
+        res = _ronda(caso, t, usado, con_optimo, seleccion, disponibles=disponibles, supuestos=s)
         res["disponibles"] = [caso.ids[i] for i in sorted(disponibles)]
         res["caidos"] = [caso.ids[i] for i in sorted(caidos)]
         seleccionados = set(res["seleccion"])
@@ -66,10 +70,12 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
     global_ok = [_registro(
         "presupuesto total por nodo",
         all(u <= p for u, p in zip(usado, caso.presupuesto_nodo)),
-        "ningún nodo supera su presupuesto total")]
+        "ningún nodo supera su presupuesto total")] if s.exigir_tope else []
     todas = [v for r in rondas for v in r["verificaciones"]] + global_ok
     return {
         "formato": "red", "variante": "V2", "caso": caso.nombre,
+        # solo con A o B: así la evidencia V2 con el voraz no cambia
+        **({"seleccion": SELECCIONES[seleccion]} if seleccion != "ganancia" else {}),
         "N": caso.N, "T": caso.T, "k": caso.k, "B": caso.B, "P": caso.P,
         "probabilidad_falla": probabilidad_falla, "semilla_fallas": semilla_fallas,
         "rondas": rondas,
@@ -84,5 +90,5 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
             "fallas Bernoulli independientes entre nodos y rondas, con probabilidad común p",
             "fallas temporales conocidas al inicio de la ronda; el nodo vuelve en la siguiente",
             "una falla no consume el presupuesto acumulado de ruido del nodo",
-            "uᵢ(x) = aᵢ·ln(1 + x) y utilidad de influencia según el modelo base"],
+            f"{s.texto_reparto()} y utilidad de {s.conjunta.nombre} según el modelo base"],
     }

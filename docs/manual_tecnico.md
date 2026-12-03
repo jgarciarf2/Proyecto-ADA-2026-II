@@ -79,6 +79,7 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 | ada/variantes/rondas.py | Variante V2: generación reproducible de fallas y ejecución por rondas |
 | ada/casos_red.py | Lector, validador y generador del formato de la profesora |
 | ada/solucion_red.py | Solución base por rondas |
+| ada/config.py | Supuestos: utilidades y restricciones que se aplican |
 | ada/verificacion.py | Verificación de restricciones |
 | ada/utilidades.py | Funciones de utilidad cóncavas |
 | ada/casos.py, ada/ronda.py | Formato provisional de casos sintéticos y su solución de una ronda |
@@ -101,7 +102,7 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 3. **Los algoritmos reciben los datos sueltos**, igual que el pseudocódigo del documento: voraz_heap(utilidades, B), voraz_influencia(a, W, k, …). Las clases de datos sirven para leer y transportar casos, no para los algoritmos.
 4. **Cálculo separado de los archivos.** Como el núcleo no escribe archivos, la evidencia sale de una sola función (guardar_evidencia), y el mismo resultado se puede mostrar en la interfaz sin volver a calcularlo.
 5. **Semillas fijas.** Todos los datos sintéticos salen de generadores con semilla, así que cualquier resultado se puede repetir exactamente.
-6. **Supuestos en un solo lugar.** Las fórmulas que la profesora no definió (la utilidad del reparto y la conjunta) están en ada/solucion_red.py y ada/parte2/influencia.py. Cambiarlas no requiere tocar los algoritmos.
+6. **Supuestos en un solo lugar.** Las fórmulas que la profesora no definió (la utilidad del reparto y la conjunta) se eligen en ada/config.py, junto con las restricciones que se aplican. Cambiarlas no requiere tocar los algoritmos.
 
 ## 4. Modelo de clases
 
@@ -578,11 +579,11 @@ Los casos límite cumplieron su objetivo: encontraron tres errores que el caso d
 
 ### 14.1 Cambiar la utilidad del reparto
 
-Si la profesora define otra fórmula, por ejemplo aᵢ·√x, basta cambiar UtilidadLog por la clase correspondiente en la función _ronda de ada/solucion_red.py. Si la fórmula no existe, se crea una clase que herede de Utilidad e implemente __call__; la ganancia marginal la da la clase base. La utilidad debe ser creciente y cóncava para que el voraz siga siendo óptimo.
+Si la profesora define otra fórmula, por ejemplo aᵢ·√x, basta cambiar utilidad_reparto en SUPUESTOS de ada/config.py. Si la fórmula no existe, se crea una clase que herede de Utilidad e implemente __call__; la ganancia marginal la da la clase base. La utilidad debe ser creciente y cóncava para que el voraz siga siendo óptimo.
 
 ### 14.2 Cambiar la utilidad conjunta
 
-Se escribe un estado con dos métodos, ganancia(i) y agregar(j), y una función que lo pase a voraz_general, igual que voraz_influencia. Para que la garantía (1 − 1/e) siga valiendo, la utilidad debe ser monótona y submodular; conviene agregar una prueba aleatoria de esas dos propiedades como la de tests/test_red.py.
+Se escribe un estado con dos métodos, ganancia(i) y agregar(j), y una función que lo pase a voraz_general, y se registra como UtilidadConjunta (ada/parte2/influencia.py) en SUPUESTOS de ada/config.py. Para que la garantía (1 − 1/e) siga valiendo, la utilidad debe ser monótona y submodular; conviene agregar una prueba aleatoria de esas dos propiedades como la de tests/test_red.py.
 
 ### 14.3 Agregar una variante
 

@@ -64,7 +64,7 @@ Para el reparto, el tamaño n de la tabla es el número de nodos elegidos en esa
 - Reparto: `ada/parte1/voraz.py`; casos exactos de referencia: `ada/parte1/dp.py`.
 - Selección y fuerza bruta: `ada/parte2/`; caso de red por rondas: `ada/solucion_red.py`.
 - V1: `ada/variantes/costos.py`; V2: `ada/variantes/rondas.py`.
-- Experimentos: `experimentos/`; evidencia por caso: `experimentos/casos.py` y `resultados/casos/`.
+- Experimentos: `experimentos/`; evidencia por caso: `experimentos/evidencia.py` y `resultados/casos/`.
 - En los casos V2, `time.perf_counter` incluye generación de fallas, selección y reparto; excluye el óptimo opcional, las verificaciones y la escritura. `resultado.json` expresa segundos y `resumen.csv` milisegundos.
 - La ejecución de la interfaz es `streamlit run app/principal.py`; el Modo demo permite ver selección paso a paso, reparto y V2.
 

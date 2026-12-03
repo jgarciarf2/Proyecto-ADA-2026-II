@@ -13,7 +13,11 @@ i es Σ_v a_v · q_v · w_iv con q_v = Π_{u∈S}(1 − w_uv), y q_v solo baja c
 Por eso el voraz conserva la cota (1 − 1/e) cuando la única restricción es |S| <= k.
 
 SUPUESTO PROVISIONAL: la profesora no ha confirmado esta fórmula.
+Cuál utilidad conjunta se usa se elige en ada/config.py.
 """
+from collections.abc import Callable
+from dataclasses import dataclass
+
 from ada.parte2.voraz import voraz_general
 
 
@@ -70,3 +74,35 @@ def voraz_influencia(a, W, k, candidatos=None, costos=None, presupuesto=None, co
     estado = estado or EstadoInfluencia(a, W)
     return voraz_general(len(a), k, estado.ganancia, estado.agregar, candidatos=candidatos,
                          costos=costos, presupuesto=presupuesto, contar=contar, traza=traza, razon=razon)
+
+
+@dataclass(frozen=True)
+class UtilidadConjunta:
+    """Lo que necesitan los algoritmos de la Parte 2: f(S) y un estado con ganancia(i) y agregar(j)."""
+    nombre: str
+    texto: str
+    f: Callable          # f(S, a, W)
+    estado: Callable     # estado(a, W)
+
+
+class EstadoSuma:
+    """f(S) = Σᵤ∈S a_u (ignora el grafo). Ganancia y actualización en O(1)."""
+
+    def __init__(self, a, W):
+        self.a = a
+
+    def ganancia(self, i):
+        return self.a[i]
+
+    def agregar(self, j):
+        pass
+
+
+def f_suma(S, a, W):
+    """Suma de los coeficientes de S: modular, así que también monótona y submodular. O(|S|)."""
+    return float(sum(a[u] for u in S))
+
+
+INFLUENCIA = UtilidadConjunta("influencia", "f(S) = Σᵥ aᵥ·(1 − Πᵤ∈S (1 − wᵤᵥ)), con wᵥᵥ = 1",
+                              f_influencia, EstadoInfluencia)
+SUMA = UtilidadConjunta("suma", "f(S) = Σᵤ∈S aᵤ", f_suma, EstadoSuma)

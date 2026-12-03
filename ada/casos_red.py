@@ -9,6 +9,7 @@ Lectura del formato de casos de la profesora (Grupo 2 · Red):
 SUPUESTOS PROVISIONALES (sin confirmar con la profesora):
   - utilidad de reparto del nodo i en una ronda: u_i(x) = a_i · ln(1 + x), con a_i = coeficiente_utilidad
   - utilidad conjunta: influencia probabilística sobre el grafo (ada/parte2/influencia.py)
+    (las dos se eligen en ada/config.py)
   - el grafo es no dirigido y la selección debe cumplir a la vez |S| <= k y Σ costos <= P
 """
 import math
@@ -17,10 +18,15 @@ from dataclasses import dataclass
 from ada.casos import CasoInvalido
 from ada.parte2.influencia import matriz_influencia
 
+# Nombres que trae el JSON (a la derecha). Si un caso usa otros, se cambian SOLO aquí.
 CAMPOS = {
+    "parametros": "parametros", "grafo": "grafo", "nodos": "nodos",
     "N": "numero_nodos", "T": "numero_rondas", "k": "cupo_participantes_por_ronda_k",
     "B": "presupuesto_ruido_por_ronda_B", "P": "presupuesto_costos_participacion_por_ronda",
+    "id": "id", "a": "coeficiente_utilidad", "tope": "presupuesto_total_nodo", "costo": "costo_participacion",
+    "u": "u", "v": "v", "w": "peso_influencia",
 }
+PARAMETROS = ("N", "T", "k", "B", "P")
 
 
 @dataclass
@@ -42,7 +48,7 @@ class CasoRed:
 
 
 def es_formato_red(datos):
-    return isinstance(datos, dict) and "parametros" in datos and "grafo" in datos
+    return isinstance(datos, dict) and CAMPOS["parametros"] in datos and CAMPOS["grafo"] in datos
 
 
 def _entero(v):
@@ -67,14 +73,15 @@ def _lista_de_objetos(datos, campo, descripcion):
 
 def leer_caso_red(datos, nombre="caso"):
     """Valida el diccionario y lo convierte en CasoRed. Costo O(N² + |E|)."""
-    p = datos.get("parametros", {})
+    p = datos.get(CAMPOS["parametros"], {})
     if not isinstance(p, dict):
         raise CasoInvalido("parametros debe ser un objeto {numero_nodos, numero_rondas, ...}")
     nombre = datos.get("nombre", nombre)
     if not isinstance(nombre, str) or "/" in nombre or "\\" in nombre:
         raise CasoInvalido("nombre debe ser un texto sin '/' ni '\\'")
     valores = {}
-    for clave, campo in CAMPOS.items():
+    for clave in PARAMETROS:
+        campo = CAMPOS[clave]
         v = p.get(campo)
         if not (_entero(v) and v >= 0):
             raise CasoInvalido(f"parametros.{campo} debe ser un entero >= 0")
@@ -82,35 +89,36 @@ def leer_caso_red(datos, nombre="caso"):
     if valores["k"] < 1 or valores["T"] < 1:
         raise CasoInvalido("k y numero_rondas deben ser >= 1")
 
-    nodos = _lista_de_objetos(datos, "nodos", "{id, coeficiente_utilidad, presupuesto_total_nodo, costo_participacion}")
+    nodos = _lista_de_objetos(datos, CAMPOS["nodos"], "{id, coeficiente_utilidad, presupuesto_total_nodo, costo_participacion}")
     if len(nodos) != valores["N"]:
         raise CasoInvalido(f"numero_nodos = {valores['N']} pero hay {len(nodos)} nodos")
-    ids = [n.get("id") for n in nodos]
+    ids = [n.get(CAMPOS["id"]) for n in nodos]
     if not all(isinstance(i, str) or _entero(i) for i in ids) or len(set(ids)) != len(ids):
         raise CasoInvalido("todos los nodos necesitan un 'id' distinto (texto o entero)")
     pos = {ident: i for i, ident in enumerate(ids)}
     a, costos, presupuesto_nodo = [], [], []
     for n in nodos:
-        coef, costo, tope = n.get("coeficiente_utilidad"), n.get("costo_participacion"), n.get("presupuesto_total_nodo")
+        coef, costo, tope = n.get(CAMPOS["a"]), n.get(CAMPOS["costo"]), n.get(CAMPOS["tope"])
+        nombre_nodo = n[CAMPOS["id"]]
         if not (_numero(coef) and coef > 0):
-            raise CasoInvalido(f"nodo {n['id']}: coeficiente_utilidad debe ser un número > 0")
+            raise CasoInvalido(f"nodo {nombre_nodo}: {CAMPOS['a']} debe ser un número > 0")
         if not (_numero(costo) and costo >= 0):
-            raise CasoInvalido(f"nodo {n['id']}: costo_participacion debe ser un número >= 0")
+            raise CasoInvalido(f"nodo {nombre_nodo}: {CAMPOS['costo']} debe ser un número >= 0")
         if not (_entero(tope) and tope >= 0):
-            raise CasoInvalido(f"nodo {n['id']}: presupuesto_total_nodo debe ser un entero >= 0")
+            raise CasoInvalido(f"nodo {nombre_nodo}: {CAMPOS['tope']} debe ser un entero >= 0")
         a.append(float(coef))
         costos.append(costo)
         presupuesto_nodo.append(tope)
 
     aristas = []
-    for e in _lista_de_objetos(datos, "grafo", "{u, v, peso_influencia}"):
-        u, v, w = e.get("u"), e.get("v"), e.get("peso_influencia")
+    for e in _lista_de_objetos(datos, CAMPOS["grafo"], "{u, v, peso_influencia}"):
+        u, v, w = e.get(CAMPOS["u"]), e.get(CAMPOS["v"]), e.get(CAMPOS["w"])
         if not all(isinstance(x, str) or _entero(x) for x in (u, v)) or u not in pos or v not in pos:
             raise CasoInvalido(f"arista {u}-{v}: nodo desconocido")
         if u == v:
             raise CasoInvalido(f"arista {u}-{v}: no puede unir un nodo consigo mismo")
         if not (_numero(w) and 0 <= w <= 1):
-            raise CasoInvalido(f"arista {u}-{v}: peso_influencia debe ser un número entre 0 y 1")
+            raise CasoInvalido(f"arista {u}-{v}: {CAMPOS['w']} debe ser un número entre 0 y 1")
         aristas.append((pos[u], pos[v], float(w)))
 
     return CasoRed(nombre, ids, a, matriz_influencia(len(ids), aristas),
@@ -127,12 +135,11 @@ def caso_red_sintetico(nombre, N, T, k, B, P, R=18, densidad=1.0, costos=(2, 7),
     rng = random.Random(semilla)
     ids = [f"N{i + 1:02d}" if N < 100 else f"N{i + 1:03d}" for i in range(N)]
     topes = list(R) if isinstance(R, (list, tuple)) else [R] * N
-    nodos = [{"id": ids[i], "coeficiente_utilidad": round(rng.uniform(5.0, 13.0), 1),
-              "presupuesto_total_nodo": topes[i], "costo_participacion": rng.randint(*costos)}
+    C = CAMPOS
+    nodos = [{C["id"]: ids[i], C["a"]: round(rng.uniform(5.0, 13.0), 1),
+              C["tope"]: topes[i], C["costo"]: rng.randint(*costos)}
              for i in range(N)]
-    grafo = [{"u": ids[u], "v": ids[v], "peso_influencia": round(rng.choice(range(5, 90, 5)) / 100, 2)}
+    grafo = [{C["u"]: ids[u], C["v"]: ids[v], C["w"]: round(rng.choice(range(5, 90, 5)) / 100, 2)}
              for u in range(N) for v in range(u + 1, N) if rng.random() < densidad]
-    return {"nombre": nombre,
-            "parametros": {"numero_nodos": N, "numero_rondas": T, "cupo_participantes_por_ronda_k": k,
-                           "presupuesto_ruido_por_ronda_B": B, "presupuesto_costos_participacion_por_ronda": P},
-            "grafo": grafo, "nodos": nodos}
+    parametros = {C[clave]: valor for clave, valor in zip(PARAMETROS, (N, T, k, B, P))}
+    return {"nombre": nombre, C["parametros"]: parametros, C["grafo"]: grafo, C["nodos"]: nodos}

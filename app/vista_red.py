@@ -8,8 +8,9 @@ from types import SimpleNamespace
 import pandas as pd
 import streamlit as st
 
+from ada import config
 from ada.casos_red import leer_caso_red
-from ada.utilidades import UtilidadConTope, UtilidadLog
+from ada.utilidades import UtilidadConTope
 from app import graficas
 from app.estilos import AZUL, ROJO, VERDE, aviso, chips_verificacion, metricas, nota
 
@@ -99,7 +100,7 @@ def mostrar_red(entrada, res, clave):
     with tab_rep:
         pos = {str(i): n for n, i in enumerate(caso.ids)}
         restante = {str(f["nodo"]): f["restante_antes"] for f in r["reparto"]}
-        utilidades = [UtilidadConTope(UtilidadLog(caso.a[n]), restante.get(str(i), caso.presupuesto_nodo[n]))
+        utilidades = [UtilidadConTope(config.SUPUESTOS.utilidad_reparto(caso.a[n]), restante.get(str(i), caso.presupuesto_nodo[n]))
                       for n, i in enumerate(caso.ids)]
         fig, nivel, siguiente = graficas.reparto(SimpleNamespace(ids=caso.ids, utilidades=utilidades), r)
         st.markdown("**El presupuesto de la ronda como nivel de agua**")
@@ -107,7 +108,7 @@ def mostrar_red(entrada, res, clave):
         if nivel is not None and siguiente is not None:
             detalle = (f" La unidad entregada más baja vale {nivel:.4f} y la mejor que quedó sin entregar "
                        f"vale {siguiente:.4f}.")
-        nota("Cada barra es una unidad para ese nodo, con uᵢ(x) = aᵢ·ln(1+x). Si al nodo se le acaba su presupuesto "
+        nota(f"Cada barra es una unidad para ese nodo, con {config.SUPUESTOS.texto_reparto()}. Si al nodo se le acaba su presupuesto "
              "total, sus siguientes unidades valen 0 y no aparecen." + detalle)
         st.plotly_chart(fig, width="stretch", key=f"{clave}-rep")
         st.dataframe(pd.DataFrame(r["reparto"]).rename(columns={

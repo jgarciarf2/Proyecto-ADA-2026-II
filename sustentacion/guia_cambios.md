@@ -1,0 +1,99 @@
+# Guía de cambios rápidos (sustentación en vivo)
+
+La profesora entrega casos, los ejecutamos ahí mismo y puede pedir cambios. Todo se corre desde la raíz del proyecto.
+
+## 0. Antes de entrar (con internet)
+
+```bash
+git pull
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-app.txt
+python -m pytest
+```
+
+Después de esto nada necesita internet.
+
+## 1. Ejecutar un caso nuevo
+
+```bash
+mkdir -p casos/vivo                      # copiar aquí el JSON recibido
+python -m experimentos.casos casos/vivo                                   # solución base
+python -m experimentos.casos casos/vivo --seleccion A                     # V1 (A o B; B solo con N ≤ 50)
+python -m experimentos.casos casos/vivo --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
+python -m experimentos.casos casos/vivo --variante V2 --seleccion A --probabilidad-falla 0.2   # V1 + V2
+```
+
+La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y el reparto. La evidencia queda en `resultados/casos/<nombre>/` (con A, B o V2 el nombre lleva un sufijo). `<nombre>` es el campo `nombre` del JSON o, si no tiene, el nombre del archivo.
+
+| Archivo | Qué mostrar |
+|---|---|
+| `traza_seleccion.csv` | Orden de la selección y ganancia marginal de cada paso |
+| `traza_reparto.csv` | Cada unidad, su ganancia y los acumulados |
+| `reparto.csv` | Unidades y utilidad por nodo y ronda |
+| `verificacion.csv` | Cada restricción y si se cumple |
+| `disponibilidad.csv` | V2: caídos, disponibles y elegidos |
+| `resultado.json` | Todo, con tiempos en segundos y supuestos |
+
+V3 (vecinos) todavía no está implementada.
+
+## 2. Si la profesora pide un cambio
+
+"Config" es la línea `SUPUESTOS = Supuestos()` al final de [ada/config.py](../ada/config.py).
+
+| Si pide... | Se cambia | Se comprueba con |
+|---|---|---|
+| Reparto con `a·√x` | Config: `Supuestos(utilidad_reparto=UtilidadRaiz)` | `tests/test_config.py -k reparto` |
+| Otra fórmula de reparto | Clase nueva en [ada/utilidades.py](../ada/utilidades.py) (hereda de `Utilidad`, define `__call__`) y ponerla en Config | `tests/test_parte1.py` |
+| Utilidad conjunta = suma de aᵢ | Config: `Supuestos(conjunta=SUMA)` e importar `SUMA` | `tests/test_config.py -k conjunta` |
+| Otra utilidad conjunta | En [ada/parte2/influencia.py](../ada/parte2/influencia.py): `f`, un estado con `ganancia(i)` y `agregar(j)`, y un `UtilidadConjunta(...)`; ponerlo en Config | `tests/test_config.py`, `tests/test_red.py` |
+| Quitar el cupo k | Config: `Supuestos(exigir_cupo=False)` | `tests/test_config.py -k restricciones` |
+| Quitar el presupuesto de costos | Config: `Supuestos(exigir_costos=False)` | igual |
+| Quitar el tope total por nodo | Config: `Supuestos(exigir_tope=False)` | igual |
+| Agregar una restricción sobre qué nodos pueden participar | Filtro de `candidatos` en `_ronda`, [ada/solucion_red.py](../ada/solucion_red.py), y una fila `_registro(...)` en `verificaciones` | correr el caso y mirar `verificacion.csv` |
+| Cambiar el desempate de la selección | La condición `i < mejor` en `voraz_general`, [ada/parte2/voraz.py](../ada/parte2/voraz.py) (hoy: gana el de menor índice) | `tests/test_red.py`, `tests/test_parte2.py` |
+| Cambiar el desempate del reparto | La tupla `(-ganancia, i)` en `voraz_heap`, [ada/parte1/voraz.py](../ada/parte1/voraz.py), en los dos lugares donde aparece | `tests/test_parte1.py` |
+| Ejecutar V1, V2 o ambas | Solo las opciones del comando (sección 1) | `tests/test_variantes.py`, `tests/test_rondas.py` |
+| El caso trae otros nombres de campos | `CAMPOS` en [ada/casos_red.py](../ada/casos_red.py): cambiar el texto de la derecha | `tests/test_config.py -k campos` |
+| No calcular el óptimo (tarda) | Opción `--sin-optimo` | no aplica |
+
+**Deshacer un cambio:** `git restore ada/`. Hacerlo antes del siguiente caso.
+
+## 3. Verificar después de un cambio
+
+```bash
+python -m pytest            # todo, en pocos segundos
+```
+
+Varias pruebas fijan los supuestos por defecto. Si el cambio pedido modifica una fórmula o el desempate, es esperable que fallen las pruebas que la fijan: leer cuál falló y explicar por qué.
+
+| Prueba | Cubre |
+|---|---|
+| `test_parte1.py` | Reparto voraz contra programación dinámica |
+| `test_parte2.py` | Selección, cota y reducción |
+| `test_red.py` | Influencia, lector de casos y solución por rondas |
+| `test_variantes.py` | V1 |
+| `test_rondas.py` | V2 |
+| `test_config.py` | Los cambios de la tabla anterior |
+| `test_ronda.py`, `test_casos.py`, `test_csv.py` | Formato provisional y archivos de salida |
+
+## 4. Qué decir de la garantía después de un cambio
+
+- Reparto: el voraz solo es óptimo si la nueva u es creciente y cóncava.
+- Selección: las cotas exigen f monótona y submodular. (1 − 1/e) solo vale con cupo y sin costos que restrinjan.
+- Al cambiar fórmulas o quitar restricciones, repasar la cota antes de afirmarla.
+
+## 5. Ensayo (Cristian Garcia Nastar, Juan Fernando Garcia Restrepo, Valentina Galvis Nieto)
+
+Generar un caso que nadie haya visto (cambiar la semilla):
+
+```bash
+python -c "import json; from ada.casos_red import caso_red_sintetico as c; json.dump(c('ensayo', N=15, T=3, k=5, B=30, P=24, semilla=99), open('casos/vivo/ensayo.json','w'), indent=1)"
+```
+
+| Integrante | Caso (semilla) | Cambios pedidos | Tiempo | Pasó pytest |
+|---|---|---|---|---|
+| Cristian | | | | |
+| Juan Fernando | | | | |
+| Valentina | | | | |
+
+Definir antes: quién usa el teclado, quién explica y quién toma el relevo.
