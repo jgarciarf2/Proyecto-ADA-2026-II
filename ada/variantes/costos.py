@@ -9,7 +9,7 @@ Si el cupo sí restringe: A >= f(O)/k y B >= f(O)/⌈k/3⌉ (Teorema V1.4).
 import math
 from itertools import combinations
 
-from ada.parte2.influencia import EstadoInfluencia, f_influencia, voraz_influencia
+from ada.parte2.influencia import INFLUENCIA, voraz_influencia
 
 
 def garantia(algoritmo, k, kmax):
@@ -45,7 +45,7 @@ def _factibles(costos, P, candidatos):
     return [i for i in candidatos if costos[i] <= P]
 
 
-def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False):
+def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False, conjunta=INFLUENCIA):
     """
     ALGORITMO-A (sección V1.5): el mejor entre el voraz por razón y el mejor nodo solo.
 
@@ -57,17 +57,17 @@ def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False):
     """
     V = _factibles(costos, P, candidatos)
     S, valor, evaluaciones = voraz_influencia(a, W, k, candidatos=V, costos=costos, presupuesto=P,
-                                              contar=True, razon=True)
+                                              contar=True, razon=True, estado=conjunta.estado(a, W))
     if V:
-        solo = max(V, key=lambda i: (f_influencia([i], a, W), -i))
-        valor_solo = f_influencia([solo], a, W)
+        solo = max(V, key=lambda i: (conjunta.f([i], a, W), -i))
+        valor_solo = conjunta.f([solo], a, W)
         evaluaciones += len(V)
         if valor_solo > valor:
             S, valor = [solo], valor_solo
     return (S, valor, evaluaciones) if contar else (S, valor)
 
 
-def algoritmo_b(a, W, k, costos, P, candidatos=None, contar=False):
+def algoritmo_b(a, W, k, costos, P, candidatos=None, contar=False, conjunta=INFLUENCIA):
     """
     ALGORITMO-B (sección V1.6): prueba los grupos factibles de 1 y 2 nodos y completa
     cada grupo factible de 3 nodos con el voraz por razón.
@@ -87,7 +87,7 @@ def algoritmo_b(a, W, k, costos, P, candidatos=None, contar=False):
             break
         for G in combinations(V, tam):
             if sum(costos[i] for i in G) <= P:
-                v = f_influencia(list(G), a, W)
+                v = conjunta.f(list(G), a, W)
                 evaluaciones += 1
                 if v > mejor_v:
                     mejor, mejor_v = list(G), v
@@ -96,13 +96,13 @@ def algoritmo_b(a, W, k, costos, P, candidatos=None, contar=False):
             costo_G = sum(costos[i] for i in G)
             if costo_G > P:
                 continue
-            estado = EstadoInfluencia(a, W)
+            estado = conjunta.estado(a, W)
             for i in G:
                 estado.agregar(i)
             resto = [i for i in V if i not in G]
             S, extra, ev = voraz_influencia(a, W, k - 3, candidatos=resto, costos=costos,
                                             presupuesto=P - costo_G, contar=True, razon=True, estado=estado)
-            v = f_influencia(list(G), a, W) + extra       # el voraz devuelve solo lo que agrega a f(G)
+            v = conjunta.f(list(G), a, W) + extra       # el voraz devuelve solo lo que agrega a f(G)
             evaluaciones += ev + 1
             if v > mejor_v:
                 mejor, mejor_v = list(G) + S, v

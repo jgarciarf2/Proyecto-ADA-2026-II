@@ -14,6 +14,7 @@ import glob
 import json
 import os
 
+from ada.casos_red import CAMPOS
 from ada.variantes.costos import k_max
 from experimentos.comun import RAIZ, carpeta_salida, guardar_csv
 
@@ -32,7 +33,7 @@ def _leer(nombre):
 def _regimenes(contenido):
     """Régimen de cada ronda con los candidatos de esa ronda (dependen de lo que gastó el algoritmo antes)."""
     entrada, res = contenido["entrada"], contenido["resultado"]
-    costo = {n["id"]: n["costo_participacion"] for n in entrada["nodos"]}
+    costo = {n[CAMPOS["id"]]: n[CAMPOS["costo"]] for n in entrada[CAMPOS["nodos"]]}
     regimenes = []
     for r in res["rondas"]:
         kmax = k_max([costo[c] for c in r["candidatos"]], res["P"])
