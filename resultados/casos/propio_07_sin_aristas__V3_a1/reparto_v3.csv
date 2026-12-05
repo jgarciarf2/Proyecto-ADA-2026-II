@@ -1,0 +1,3 @@
+﻿ronda,alpha,unidades_posibles,U_voraz,U_optimo,voraz_sobre_optimo,cota_teorema,U_sin_ver_vecinos,ganancia_por_ver_vecinos,reparto_voraz,reparto_optimo,reparto_sin_ver_vecinos,t_reparto_ms
+1,1.0,10,40.786448863882285,40.786448863882285,1.0,0.6513215599,40.786448863882285,0.0,N07=3 N09=3 N02=2 N01=2,N07=3 N09=3 N02=2 N01=2,N07=3 N09=3 N02=2 N01=2,0.05989999044686556
+2,1.0,10,40.786448863882285,40.786448863882285,1.0,0.6513215599,40.786448863882285,0.0,N07=3 N09=3 N02=2 N01=2,N07=3 N09=3 N02=2 N01=2,N07=3 N09=3 N02=2 N01=2,0.13200007379055023

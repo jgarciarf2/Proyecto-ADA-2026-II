@@ -329,7 +329,7 @@ La profesora envió tres casos de prueba, `casos/profesora/variante_1.json`, `va
 
 - **V1** (`costos_participacion`): `resolver_caso_red` con la utilidad conjunta `COBERTURA`, sin cupo (k = N) y P = W. Es una sola selección y no hay reparto (B = 0). La selección puede ser el voraz por ganancia o los algoritmos A y B, con la fila de garantía y el óptimo por fuerza bruta. En el caso, los tres obtienen el óptimo: 12 elementos con costo 12 = W.
 - **V2** (`rondas_con_fallas`): `resolver_caso_red_v2` con las fallas fijadas del caso, f de cobertura, sin costos y el reparto con `UtilidadTabla` de cada nodo y tope en su saldo. Las tablas se validan crecientes y cóncavas, así que el voraz de la Parte 1 sigue siendo óptimo. En el caso, cada ronda elige el mejor grupo posible y reparte de forma óptima: f = 30, 14 y 7, U = 30, 232 y 127. A y B no se aceptan, porque el caso no tiene costos.
-- **V3** (`grafo_aditivo` y `grafo_competencia`): el archivo trae los dos subcasos juntos; `ada/casos_v3.py` los separa (`subcasos`) y cada uno se resuelve aparte con `ada/solucion_v3.py`. Participan todos los nodos (f(S) = |S|) y solo se decide el reparto. Como el caso no trae la fórmula de h y γ, se usan dos supuestos (docs/03_variantes.md §V3.14). En el aditivo, U = Σⱼ [uⱼ(xⱼ) + γ·grado(j)·h(xⱼ)] es separable y cóncava, así que el voraz de la Parte 1 es óptimo: se compara con `exacto_dp` y da 118. En competencia, yᵢ = máx(0, xᵢ − γ·Σ xⱼ), y el voraz por unidades (16) se compara con el óptimo por enumeración (18). En los dos se guarda también el reparto de la Parte 1 que no ve a los vecinos (116 y 0).
+- **V3** (`grafo_aditivo` y `grafo_competencia`): el archivo trae los dos subcasos juntos; `ada/casos_v3.py` los separa (`subcasos`) y cada uno se resuelve aparte con `ada/solucion_v3.py`. Participan todos los nodos (f(S) = |S|) y solo se decide el reparto. Como el caso no trae la fórmula de h y γ, se usan dos supuestos (docs/03_variantes.md §V3.15). En el aditivo, U = Σⱼ [uⱼ(xⱼ) + γ·grado(j)·h(xⱼ)] es separable y cóncava, así que el voraz de la Parte 1 es óptimo: se compara con `exacto_dp` y da 118. En competencia, yᵢ = máx(0, xᵢ − γ·Σ xⱼ), y el voraz por unidades (16) se compara con el óptimo por enumeración (18). En los dos se guarda también el reparto de la Parte 1 que no ve a los vecinos (116 y 0).
 
 Costo: `O(T · (N·k·d + B log k))` con d = máx |cubreᵢ|, más la fuerza bruta si se pide el óptimo.
 
@@ -393,11 +393,12 @@ Las funciones que evalúan la utilidad reciben g, la forma de la utilidad (por d
 
 | Función | Qué hace |
 |---|---|
-| ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base", probabilidad_falla=0.0, semilla_fallas=0) | Reconoce el formato, lee y valida el caso, lo resuelve y devuelve el resultado serializable |
+| ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base", probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5) | Reconoce el formato, lee y valida el caso, lo resuelve con la base, V2 o V3 y devuelve el resultado serializable |
 | guardar_evidencia(datos, res, salida) | Escribe resultado.json y los CSV en la carpeta salida |
 | fila_resumen(res) | Una fila con las columnas de resumen.csv (las mismas para los dos formatos) |
 | actualizar_resumen(base) | Rehace resumen.csv con todos los casos guardados |
 | generar_ejemplos(), generar_propios() | Crean los casos de casos/ejemplos y casos/propios |
+| caso_con_nodos_aislados(nombre, aislados, **args) | caso_red_sintetico sin las aristas de los nodos dados (caso propio de V3) |
 
 ## 8. Formato de entrada
 
@@ -500,6 +501,8 @@ Además, resultados/casos/resumen.csv tiene una fila por cada caso guardado en l
 
 Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `__V2_p0p2_s7`. Así pueden conservarse evidencias de distintas fallas y semillas del mismo caso. La evidencia versionada incluye el caso de la profesora con p = 0 y p = 0.2, los 10 casos propios con p = 0.2, un caso propio con p = 0.8 y otro que produce una ronda intermedia con todos caídos.
 
+Para V3, la carpeta termina en `__V3_a<α>`; por ejemplo, `__V3_a0p5`. La evidencia versionada incluye el caso de la profesora con α = 0, 0.5 y 1, los casos propios con α = 0.5, propio_07_sin_aristas con α = 1 y propio_v3_nodos_aislados con α = 0 (docs/03_variantes.md, sección V3.14).
+
 ### 9.2 Estructura de resultado.json
 
 | Clave | Tipo | Contenido |
@@ -525,7 +528,8 @@ Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `
 | reparto, utilidad_reparto | Por participante {nodo, unidades, utilidad, ultima_ganancia, restante_antes} y U(xₜ); en V3, cada fila agrega entrada_efectiva yᵢ |
 | garantia_v1 | Solo con A o B: {k, k_max, regimen, cota, cota_texto} de la ronda |
 | optimo_reparto, reparto_sin_vecinos | Solo V3: el reparto óptimo por enumeración {valor, reparto, metodo} (o null si hay demasiados repartos) y el reparto de la Parte 1 evaluado con el efecto {valor, reparto} |
-| verificaciones, cumple_todo | Las 9 restricciones de la ronda (10 con A o B, por la garantía de V1) y si todas se cumplen |
+| garantia_v3 | Solo V3: {m, cota} del Teorema V3.1 en la ronda |
+| verificaciones, cumple_todo | Las 9 restricciones de la ronda (10 con A o B, por la garantía de V1, y 10 en V3, por la del Teorema V3.1) y si todas se cumplen |
 | tiempo_s | {seleccion, reparto, fallas, total} en segundos (V2 incluye fallas) |
 | traza_seleccion, traza_reparto | Los pasos de los dos voraces; en V3, cada unidad agrega reevaluaciones y efecto_vecinos (aumento de y en cada vecino) |
 
@@ -538,7 +542,10 @@ Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `
 | reparto.csv | ronda, nodo, unidades, utilidad, ultima_ganancia, restante_antes |
 | verificacion.csv | restriccion, cumple, detalle |
 | disponibilidad.csv (solo V2) | ronda, nodo, disponible, fallo, candidato_con_saldo, elegido |
-| resumen.csv | caso, variante, probabilidad_falla, rondas, N, k, B, f(S), optimo_f, U(x), tiempos y cumplimiento |
+| reparto_v3.csv (solo V3) | ronda, alpha, unidades_posibles, U_voraz, U_optimo, voraz_sobre_optimo, cota_teorema, U_sin_ver_vecinos, ganancia_por_ver_vecinos, reparto_voraz, reparto_optimo, reparto_sin_ver_vecinos, t_reparto_ms |
+| resumen.csv | caso, variante, probabilidad_falla, alpha, rondas, N, k, B, f(S), optimo_f, U(x), tiempos y cumplimiento |
+
+En V3, traza_reparto.csv agrega reevaluaciones y efecto_vecinos (cuánto subió la entrada efectiva de cada vecino con esa unidad), reparto.csv agrega entrada_efectiva, y verificacion.csv tiene una fila más por ronda con la garantía del Teorema V3.1.
 
 Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el formato de la profesora; los casos del formato provisional (casos/ejemplos/) no tienen costos ni presupuesto por nodo, y en ellos la columna ronda siempre vale 1. Si una ronda no tiene participantes (por ejemplo, porque ningún costo cabe en P), sus archivos quedan con el encabezado y sin filas para esa ronda. En resumen.csv, optimo_f queda vacío cuando el caso es demasiado grande para la fuerza bruta. En V2, tiempo_s excluye el óptimo exacto opcional, las verificaciones y la escritura de archivos; el resumen expresa ese tiempo en milisegundos. Todos los CSV se escriben en UTF-8 con BOM (guardar_csv de experimentos/comun.py): GitHub, VS Code y Excel muestran bien las tildes y los símbolos (≥, ⌈k/3⌉, kₘₐₓ). Para leerlos desde Python hay que abrirlos con encoding="utf-8-sig"; si no, el BOM queda pegado al nombre de la primera columna.
 
@@ -550,7 +557,7 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 |---|---|---|
 | python -m pytest | Corre las pruebas de correctitud | — |
 | python -m experimentos.casos casos/profesora | Resuelve los casos de la profesora y guarda la evidencia | 1 s |
-| python -m experimentos.casos casos/propios | Resuelve los 10 casos propios | 1 s |
+| python -m experimentos.casos casos/propios | Resuelve los casos propios | 1 s |
 | python -m experimentos.casos ruta/al/caso.json [--sin-optimo] | Resuelve un caso puntual (sin el óptimo de referencia, si se pide) | 1 s |
 | python -m experimentos.casos --generar-ejemplos | Vuelve a crear casos/ejemplos y casos/propios | 1 s |
 | python -m experimentos.casos casos/profesora --seleccion A | Igual, con el algoritmo A (o B) de la V1 | 1 s |
@@ -564,6 +571,8 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 | python -m experimentos.exploracion_v3 | V3: tablas exploratorias de docs/03_variantes.md §V3.4 y §V3.10, con las funciones de vecinos.py | 1 min |
 | python -m experimentos.casos casos/profesora --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7 | Evidencia V2 en `nombre__V2_p0p2_s7/`, sin sobrescribir otros escenarios | 1 s |
 | python -m experimentos.casos casos/profesora --variante V2 --seleccion A --probabilidad-falla 0.2 | V1 y V2 combinadas, en `nombre__A__V2_p0p2_s0/` | 1 s |
+| python -m experimentos.casos casos/profesora/entrada_G2_red_15_nodos.json --variante V3 --alpha 0.5 | Evidencia V3 en `nombre__V3_a0p5/`, con reparto_v3.csv | 1 s |
+| python -m experimentos.casos casos/propios --variante V3 --alpha 0.5 | Los casos propios con V3 | 5 s |
 | python -m experimentos.casos casos/profesora/variante_1.json --seleccion B | Caso V1 de la profesora con el algoritmo B, en `variante_1__B/` (variante_2 se corre sin --seleccion) | 1 s |
 | python -m experimentos.casos casos/profesora/variante_3.json | Los dos subcasos de V3, en `variante_3__aditivo/` y `variante_3__competencia/` | 1 s |
 | python -m experimentos.figuras_informe (o figuras_variantes) | Figuras del documento de formulación (o de las variantes) | 10 s |
@@ -619,7 +628,7 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_csv.py | 2 | Que los CSV se escriban en UTF-8 con BOM, con tildes y símbolos, y con encabezado aunque no haya filas |
 | tests/test_variantes_profesora.py | 14 | Casos variante_1 y variante_2: el estado de cobertura, el óptimo de V1 con el voraz, A y B contra una enumeración propia, la fila de garantía, las fallas fijadas y los valores de V2 por ronda, A y B rechazados en V2, 4 entradas inválidas, la separación de V3 en subcasos y que el V2 con probabilidad no cambia |
 | tests/test_v3_profesora.py | 10 | variante_3: el aditivo da 118 = programación dinámica y 116 sin ver vecinos, la reescritura separable igual a la doble suma, voraz = DP en 100 instancias aditivas al azar, competencia 16 contra el óptimo 18 y 0 sin ver vecinos, el exacto contra una enumeración propia, el voraz se detiene si nada aporta, la interpolación de tablas y 3 entradas inválidas |
-| tests/test_vecinos.py | 17 | V3: igual a la Parte 1 con α = 0 o sin aristas, restricciones, exacto contra un juez que prueba todo, cota del Teorema V3.1, reevaluación perezosa contra el voraz que recalcula todo, contraejemplo de la sección V3.4, Lema V3.2, cota continua, generador, el caso de la profesora y los supuestos de ada/config.py (√x y sin tope) |
+| tests/test_vecinos.py | 23 | V3: igual a la Parte 1 con α = 0 o sin aristas, restricciones, exacto contra un juez que prueba todo, cota del Teorema V3.1, reevaluación perezosa contra el voraz que recalcula todo, contraejemplo de la sección V3.4, Lema V3.2, cota continua, generador, el caso de la profesora, los supuestos de ada/config.py (√x y sin tope) y la evidencia por caso (garantía por ronda, nodos aislados, sin aristas, CSV de V3) |
 
 ### 12.2 Casos propios
 
@@ -637,6 +646,7 @@ El monitor indicó que cada grupo debe crear sus propios casos de prueba a parti
 | propio_08_presupuesto_cero | 8 | 2 | 3 | 0 | 15 | B = 0: hay participantes, pero no se reparte nada |
 | propio_09_nadie_cabe | 6 | 2 | 3 | 10 | 1 | Ningún costo cabe en P: rondas sin participantes |
 | propio_10_presupuestos_distintos | 10 | 3 | 4 | 20 | 20 | Presupuestos de 0 a 18; el nodo con 0 nunca participa |
+| propio_v3_nodos_aislados | 8 | 2 | 8 | 12 | 60 | V3: todos participan y N02, N05 y N07 no tienen vecinos (yᵢ = xᵢ) |
 
 Todos cumplen las restricciones. La razón es la utilidad conjunta total dividida por el óptimo total, cuando se pudo calcular:
 
@@ -653,6 +663,7 @@ Todos cumplen las restricciones. La razón es la utilidad conjunta total dividid
 | propio_08_presupuesto_cero | 82,41 | 0,889 | 0,00 | 0,06 |
 | propio_09_nadie_cabe | 0,00 | 1,000 | 0,00 | 0,01 |
 | propio_10_presupuestos_distintos | 265,09 | 0,991 | 204,41 | 0,20 |
+| propio_v3_nodos_aislados | 143,80 | 1,000 | 134,56 | 0,49 |
 
 En propio_09 ambos valores son 0 y la razón se toma como 1. Repitiendo cada ronda sin el límite de costos se ven dos causas de las razones menores que 1. En propio_05 y propio_08 es el límite de costos: sin él, el voraz halla el óptimo; con él, en propio_05 gasta casi todo P en el nodo de mayor ganancia, y el óptimo prefiere dos nodos baratos (58,95 contra 49,59). En propio_01, propio_02 y propio_10 el voraz queda por debajo aun sin costos (en propio_01, 77,61 contra 81,02), como en el ejemplo de la sección 5.8 del documento: no siempre es óptimo, pero sin costos nunca baja de 1 − 1/e ≈ 0,632, y aquí supera 0,94.
 

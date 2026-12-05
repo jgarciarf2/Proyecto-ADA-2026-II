@@ -110,7 +110,7 @@ Proyecto-ADA-2026-II/
 │   └── estilos.py                ← colores, íconos SVG y CSS
 │
 ├── casos/profesora/              ← casos entregados por la profesora (el de 15 nodos y variante_1/2/3)
-├── casos/propios/                ← 10 casos propios en el formato de la profesora (situaciones límite)
+├── casos/propios/                ← casos propios en el formato de la profesora (situaciones límite, V2 y V3)
 ├── casos/ejemplos/               ← casos de ejemplo en el formato JSON provisional
 │
 ├── tests/                        ← correctitud en menos de 1 s
@@ -168,7 +168,7 @@ Proyecto-ADA-2026-II/
 | 1 | ~~Documento de la primera entrega~~ ✅ `docs/formulacion.md` + manual técnico | Primera entrega | |
 | 2 | Variante 1 (costos): formalizar, implementar y citar la cota de Khuller, Moss y Naor (1999) | | |
 | 3 | Variante 2 (T rondas con fallas): formalizar el modelo de fallas y el presupuesto acumulado | ✅ Formalización, implementación y experimentos en `docs/03_variantes.md`, `ada/variantes/rondas.py` y `resultados/variantes/v2/` |
-| 4 | Variante 3 (vecinos): formalizar el efecto de los vecinos y ver si se conserva la concavidad | ✅ Formalización en `docs/03_variantes.md` (#14); implementación, pruebas y experimentos en `ada/variantes/vecinos.py` y `resultados/variantes/v3/` (#15) · ⬜ evidencia por caso (#33) |
+| 4 | Variante 3 (vecinos): formalizar el efecto de los vecinos y ver si se conserva la concavidad | ✅ Formalización en `docs/03_variantes.md` (#14); implementación, pruebas y experimentos en `ada/variantes/vecinos.py` y `resultados/variantes/v3/` (#15); evidencia por caso en `resultados/casos/*__V3_*` (#33) |
 | 5 | ~~Reorganizar carpetas según la §3~~ ✅ hecho | — | |
 | 6 | Experimentos de las variantes (mínimo 5 tamaños de n) | Semanas 9-10 | |
 | 7 | Informe técnico final | Semana 11 | Todos |
@@ -187,7 +187,7 @@ Proyecto-ADA-2026-II/
 2. En la Parte 1 el enunciado toma n = N, pero el tiempo depende del **valor** de B (es pseudo-polinomial). ¿Acepta que el tamaño de entrada sea (N, B)?
 3. Como algoritmo exacto de la Parte 2, ¿basta la fuerza bruta `O(C(N,k) · k · d)`?
 4. Los casos traen un grafo con pesos de influencia pero no la fórmula de f ni de uᵢ. ¿Son correctas las que supusimos (ver §6, "Casos de la profesora")?
-5. V3: el caso `variante_3.json` trae un subcaso "aditivo" (con una tabla h y γ) y otro de "competencia" (con γ), pero no la fórmula. Supusimos que en el aditivo el ruido de j le suma γ·h(xⱼ) a la utilidad de cada vecino, y que en competencia le quita entrada: yᵢ = máx(0, xᵢ − γ·Σ xⱼ). ¿Son esas las fórmulas? ¿Participan todos los nodos? (ver `docs/03_variantes.md` §V3.14)
+5. V3: el caso `variante_3.json` trae un subcaso "aditivo" (con una tabla h y γ) y otro de "competencia" (con γ), pero no la fórmula. Supusimos que en el aditivo el ruido de j le suma γ·h(xⱼ) a la utilidad de cada vecino, y que en competencia le quita entrada: yᵢ = máx(0, xᵢ − γ·Σ xⱼ). ¿Son esas las fórmulas? ¿Participan todos los nodos? (ver `docs/03_variantes.md` §V3.15)
 6. V2: ¿el presupuesto de ruido es por nodo y se acumula en las T rondas? ¿Las fallas son aleatorias, y se conocen antes o después de seleccionar?
 7. ¿Hay plantilla para el informe final? (La guía de la primera entrega ya respondió el formato: informe, repositorio y manual técnico.)
 
@@ -220,13 +220,16 @@ Para resolver casos con V2 y guardar fallas/disponibilidad: `python -m experimen
 
 La evidencia de V2 incluye el caso de la profesora con p = 0 y p = 0.2, los 10 casos propios con p = 0.2, un caso propio con p = 0.8 y otro con una ronda intermedia donde todos los nodos caen. Los CSV guardan el orden y la ganancia marginal de selección, el estado por nodo y ronda, y cada unidad de reparto con su ganancia y acumulados. Los tiempos en `resultado.json` están en segundos; el resumen los presenta en milisegundos.
 
+Para resolver casos con V3 (efecto de vecinos): `python -m experimentos.casos casos/profesora/entrada_G2_red_15_nodos.json --variante V3 --alpha 0.5`. La evidencia queda en `resultados/casos/<nombre>__V3_a0p5/`. La traza del reparto muestra, unidad por unidad, cuánto subió la entrada efectiva de cada vecino; `reparto_v3.csv` compara por ronda el voraz con el óptimo y con el reparto que no ve a los vecinos, y `verificacion.csv` agrega la garantía del Teorema V3.1. La evidencia de V3 incluye el caso de la profesora con α = 0, 0.5 y 1, los casos propios con α = 0.5, el caso sin aristas con α = 1 y `propio_v3_nodos_aislados` con α = 0 y 0.5 (`docs/03_variantes.md`, sección V3.14). El caso `variante_3.json` de la profesora trae su propio modelo de vecinos y se resuelve sin `--alpha` (ver abajo).
+
 ### Ejecutar casos (evidencia de la entrega)
 
 ```bash
 python -m experimentos.casos                    # los casos de casos/ejemplos/
 python -m experimentos.casos casos/profesora/   # los casos de la profesora
-python -m experimentos.casos casos/propios/     # los 10 casos propios (situaciones límite)
+python -m experimentos.casos casos/propios/     # los casos propios (situaciones límite)
 python -m experimentos.casos casos/propios/ --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
+python -m experimentos.casos casos/propios/ --variante V3 --alpha 0.5
 python -m experimentos.casos casos/profesora/variante_1.json --seleccion B   # V1 de la profesora con el algoritmo B
 python -m experimentos.casos casos/profesora/variante_3.json                 # V3: sus dos subcasos
 ```
@@ -234,7 +237,7 @@ python -m experimentos.casos casos/profesora/variante_3.json                 # V
 **Casos de variantes de la profesora** (`casos/profesora/variante_*.json`). Traen `parametros.variante` y su propio modelo: f(S) es el número de elementos distintos que cubren los nodos (lista `cubre`, la cobertura de la Parte 2).
 - `variante_1` (costos): una selección con Σ cᵢ ≤ W, sin cupo k y sin reparto. Se resuelve con el voraz o con `--seleccion A`/`B`; los tres llegan al óptimo, 12 elementos con costo 12.
 - `variante_2` (fallas): T = 3 rondas con los nodos caídos fijados en el caso, k = 4, B = 15 y utilidades en tabla. Cada ronda elige el mejor grupo posible y reparte de forma óptima: f = 51 y U = 389 en total. A y B no aplican porque no hay costos.
-- `variante_3` (vecinos): el archivo trae dos subcasos, que se resuelven por separado (`variante_3__aditivo` y `variante_3__competencia`). Las fórmulas de h y γ son supuestos nuestros (pregunta 5 de §5). En el aditivo, la utilidad sigue separable y el voraz es óptimo: 118, frente a 116 si no se ven los vecinos. En competencia, el voraz obtiene 16 y el óptimo 18, y el reparto que no ve a los vecinos obtiene 0. Teoría en `docs/03_variantes.md` §V3.14.
+- `variante_3` (vecinos): el archivo trae dos subcasos, que se resuelven por separado (`variante_3__aditivo` y `variante_3__competencia`). Las fórmulas de h y γ son supuestos nuestros (pregunta 5 de §5). En el aditivo, la utilidad sigue separable y el voraz es óptimo: 118, frente a 116 si no se ven los vecinos. En competencia, el voraz obtiene 16 y el óptimo 18, y el reparto que no ve a los vecinos obtiene 0. Teoría en `docs/03_variantes.md` §V3.15.
 
 Se leen con [ada/casos_variantes.py](ada/casos_variantes.py) y se resuelven con [ada/solucion_variantes.py](ada/solucion_variantes.py), con los mismos algoritmos y verificaciones del resto. V3 usa además [ada/casos_v3.py](ada/casos_v3.py), [ada/solucion_v3.py](ada/solucion_v3.py) y [ada/variantes/vecinos_tabla.py](ada/variantes/vecinos_tabla.py).
 

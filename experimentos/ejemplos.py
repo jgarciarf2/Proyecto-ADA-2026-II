@@ -5,7 +5,7 @@ profesora), con semilla fija. Se usa con: python -m experimentos.casos --generar
 import os
 
 from ada.casos import caso_sintetico
-from ada.casos_red import caso_red_sintetico
+from ada.casos_red import CAMPOS, caso_red_sintetico
 from experimentos.comun import RAIZ
 from experimentos.evidencia import escribir_json
 
@@ -60,8 +60,27 @@ PROPIOS = [  # nombre, argumentos de caso_red_sintetico, qué prueba
 ]
 
 
+# Casos propios para la variante V3 (efecto de vecinos): nombre, argumentos, nodos sin aristas, qué prueba.
+# Los casos límite α = 0 y grafo sin aristas usan el de la profesora y propio_07_sin_aristas.
+PROPIOS_V3 = [
+    ("propio_v3_nodos_aislados", dict(N=8, T=2, k=8, B=12, P=60, R=10, densidad=0.6, semilla=12),
+     ["N02", "N05", "N07"],
+     "todos participan; N02, N05 y N07 no tienen vecinos: su entrada efectiva es igual a sus unidades"),
+]
+
+
+def caso_con_nodos_aislados(nombre, aislados, **args):
+    """caso_red_sintetico sin las aristas que tocan a los nodos de aislados. O(N + m)."""
+    caso = caso_red_sintetico(nombre, **args)
+    u, v = CAMPOS["u"], CAMPOS["v"]
+    caso[CAMPOS["grafo"]] = [e for e in caso[CAMPOS["grafo"]] if e[u] not in aislados and e[v] not in aislados]
+    return caso
+
+
 def generar_propios():
     os.makedirs(CARPETA_PROPIOS, exist_ok=True)
     for nombre, args, _ in PROPIOS:
         escribir_json(os.path.join(CARPETA_PROPIOS, f"{nombre}.json"), caso_red_sintetico(nombre, **args))
+    for nombre, args, aislados, _ in PROPIOS_V3:
+        escribir_json(os.path.join(CARPETA_PROPIOS, f"{nombre}.json"), caso_con_nodos_aislados(nombre, aislados, **args))
     print(f"Casos propios creados en {CARPETA_PROPIOS}")

@@ -21,9 +21,10 @@ python -m experimentos.casos casos/vivo                                   # solu
 python -m experimentos.casos casos/vivo --seleccion A                     # V1 (A o B; B solo con N ≤ 50)
 python -m experimentos.casos casos/vivo --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
 python -m experimentos.casos casos/vivo --variante V2 --seleccion A --probabilidad-falla 0.2   # V1 + V2
+python -m experimentos.casos casos/vivo --variante V3 --alpha 0.5         # V3 (efecto de vecinos; α = 0 es la base)
 ```
 
-La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y el reparto. La evidencia queda en `resultados/casos/<nombre>/` (con A, B o V2 el nombre lleva un sufijo). `<nombre>` es el campo `nombre` del JSON o, si no tiene, el nombre del archivo.
+La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y el reparto. La evidencia queda en `resultados/casos/<nombre>/` (con A, B, V2 o V3 el nombre lleva un sufijo). `<nombre>` es el campo `nombre` del JSON o, si no tiene, el nombre del archivo.
 
 | Archivo | Qué mostrar |
 |---|---|
@@ -32,15 +33,10 @@ La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y e
 | `reparto.csv` | Unidades y utilidad por nodo y ronda |
 | `verificacion.csv` | Cada restricción y si se cumple |
 | `disponibilidad.csv` | V2: caídos, disponibles y elegidos |
+| `reparto_v3.csv` | V3: por ronda, voraz contra óptimo y contra el reparto que no ve a los vecinos |
 | `resultado.json` | Todo, con tiempos en segundos y supuestos |
 
-V3 (vecinos) se ejecuta en la interfaz (Modo demo, casilla "V3: efecto de vecinos") o desde Python; la opción `--variante V3` de este comando es parte del issue #33:
-
-```bash
-python -c "import json; from ada.casos_red import leer_caso_red; from ada.variantes.vecinos import resolver_caso_red_v3; r = resolver_caso_red_v3(leer_caso_red(json.load(open('casos/vivo/caso.json', encoding='utf8'))), 0.5); print(r['cumple_todo'], r['utilidad_reparto_total'])"
-```
-
-V3 respeta lo que se cambie en Config: con `UtilidadRaiz` usa aᵢ·√yᵢ y sin tope el saldo no limita.
+En V3, `traza_reparto.csv` muestra en `efecto_vecinos` cuánto subió la entrada de cada vecino con cada unidad, y `verificacion.csv` trae la garantía del Teorema V3.1 por ronda. V3 respeta lo que se cambie en Config: con `UtilidadRaiz` usa aᵢ·√yᵢ y sin tope el saldo no limita.
 
 ## 2. Si la profesora pide un cambio
 
@@ -58,7 +54,7 @@ V3 respeta lo que se cambie en Config: con `UtilidadRaiz` usa aᵢ·√yᵢ y si
 | Agregar una restricción sobre qué nodos pueden participar | Filtro de `candidatos` en `_ronda`, [ada/solucion_red.py](../ada/solucion_red.py), y una fila `_registro(...)` en `verificaciones` | correr el caso y mirar `verificacion.csv` |
 | Cambiar el desempate de la selección | La condición `i < mejor` en `voraz_general`, [ada/parte2/voraz.py](../ada/parte2/voraz.py) (hoy: gana el de menor índice) | `tests/test_red.py`, `tests/test_parte2.py` |
 | Cambiar el desempate del reparto | La tupla `(-ganancia, i)` en `voraz_heap`, [ada/parte1/voraz.py](../ada/parte1/voraz.py), en los dos lugares donde aparece | `tests/test_parte1.py` |
-| Ejecutar V1, V2 o ambas | Solo las opciones del comando (sección 1) | `tests/test_variantes.py`, `tests/test_rondas.py` |
+| Ejecutar V1, V2, V3 o V1 con V2 o V3 | Solo las opciones del comando (sección 1) | `tests/test_variantes.py`, `tests/test_rondas.py`, `tests/test_vecinos.py` |
 | El caso trae otros nombres de campos | `CAMPOS` en [ada/casos_red.py](../ada/casos_red.py): cambiar el texto de la derecha | `tests/test_config.py -k campos` |
 | No calcular el óptimo (tarda) | Opción `--sin-optimo` | no aplica |
 

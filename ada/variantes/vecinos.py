@@ -24,6 +24,8 @@ import math
 import time
 from math import comb
 
+from ada.verificacion import _registro, todas_cumplen
+
 MAX_REPARTOS_EXACTO = 200_000      # repartos máximos que enumera el exacto de referencia
 
 
@@ -228,6 +230,27 @@ def mejorar_transferencias(x, a, vecinos, alpha, r, g=math.log1p):
     return x, valor, movimientos
 
 
+def garantia_teorema(r, B):
+    """
+    Cota del Teorema V3.1 para una ronda: m = mín(B, Σ rᵢ) unidades que se pueden dar y
+    U_voraz >= (1 − (1 − 1/m)^m)·OPT, que es al menos 1 − 1/e. Con m = 0 no hay nada que repartir. O(k').
+    """
+    m = min(B, sum(r))
+    return {"m": m, "cota": 1 - (1 - 1 / m) ** m if m > 0 else 1.0}
+
+
+def _registro_garantia(ronda):
+    """Fila de verificacion.csv con la garantía del Teorema V3.1; se comprueba solo si hay óptimo. O(1)."""
+    g, opt, valor = ronda["garantia_v3"], ronda["optimo_reparto"], ronda["utilidad_reparto"]
+    nombre = f"ronda {ronda['ronda']}: garantía V3 (U(x) ≥ cota · OPT)"
+    detalle = f"m = {g['m']} unidades posibles; cota 1 − (1 − 1/m)^m = {g['cota']:.4f}; "
+    if opt is None:
+        return _registro(nombre, True, detalle + "sin óptimo calculado: la garantiza el teorema, no se comprobó")
+    razon = valor / opt["valor"] if opt["valor"] > 0 else 1.0
+    return _registro(nombre, valor >= g["cota"] * opt["valor"] - 1e-9 and valor <= opt["valor"] + 1e-9,
+                     detalle + f"U(x)/OPT = {razon:.4f}")
+
+
 def resolver_caso_red_v3(caso, alpha, con_optimo=True, seleccion="ganancia", max_repartos=MAX_REPARTOS_EXACTO,
                          supuestos=None):
     """
@@ -278,9 +301,14 @@ def resolver_caso_red_v3(caso, alpha, con_optimo=True, seleccion="ganancia", max
         return {"x": x, "valor": valor, "traza": traza, "tiempo": t,
                 "recalculado": utilidad_vecinos(x, a, vecinos, alpha, g),
                 "por_nodo": [{"utilidad": ai * g(yi), "entrada_efectiva": yi} for ai, yi in zip(a, y)],
-                "ronda": {"optimo_reparto": optimo, "reparto_sin_vecinos": sin_vecinos}}
+                "ronda": {"optimo_reparto": optimo, "reparto_sin_vecinos": sin_vecinos,
+                          "garantia_v3": garantia_teorema(r, caso.B)}}
 
     res = resolver_caso_red(caso, con_optimo=con_optimo, seleccion=seleccion, supuestos=s, repartidor=repartir)
+    for r in res["rondas"]:                       # la garantía del Teorema V3.1, una fila más por ronda
+        r["verificaciones"].append(_registro_garantia(r))
+        r["cumple_todo"] = todas_cumplen(r["verificaciones"])
+    res["cumple_todo"] = all(r["cumple_todo"] for r in res["rondas"]) and todas_cumplen(res["verificacion_global"])
     res["variante"] = "V3"
     res["alpha"] = alpha
     formula = re.sub(r"\bx\b", "yᵢ", s.texto_reparto())      # la fórmula de los supuestos con yᵢ en vez de x

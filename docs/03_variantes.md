@@ -811,11 +811,11 @@ En este caso el voraz V3 encuentra el óptimo para todos los α. Al crecer α, e
 - **El efecto cambia lo que conviene en las rondas siguientes.** Con α = 1, en la ronda 1 del caso de la profesora N14 recibe sus 18 unidades y agota todo su saldo, así que ya no puede participar en las rondas 2 y 3. La política es miope, como la de la solución base y la V2: optimiza cada ronda sin reservar saldo para las siguientes. No damos garantía para el problema conjunto de las T rondas.
 - **La selección no ve el efecto.** S se elige con f, sin mirar U_α. Elegir S y x a la vez es otro problema, que la variante no pide.
 - **Supuestos del modelo.** Los pesos del efecto son los mismos de influencia (wᵢⱼ), el efecto actúa solo entre participantes y no gasta saldo. Son decisiones nuestras y están en la sección V3.1; hay que preguntarle a la profesora si los acepta (pregunta 5 del README).
-- **Caso de la profesora para V3.** `casos/profesora/variante_3.json` trae otro modelo: utilidades en tabla, un grafo sin pesos y dos subcasos, uno "aditivo" con una tabla h y un parámetro γ, y otro de "competencia" con γ. No trae la fórmula que usa h y γ, y la competencia es un efecto negativo que este modelo deja fuera. Se resuelve con dos supuestos propios, en la sección V3.14.
+- **Caso de la profesora para V3.** `casos/profesora/variante_3.json` trae otro modelo: utilidades en tabla, un grafo sin pesos y dos subcasos, uno "aditivo" con una tabla h y un parámetro γ, y otro de "competencia" con γ. No trae la fórmula que usa h y γ, y la competencia es un efecto negativo que este modelo deja fuera. Se resuelve con dos supuestos propios, en la sección V3.15.
 
 ### V3.12 Implementación
 
-La variante está en `ada/variantes/vecinos.py` (issue #15). La evidencia por caso, con `experimentos.casos`, es parte del issue #33.
+La variante está en `ada/variantes/vecinos.py` (issue #15). La evidencia por caso, con `python -m experimentos.casos … --variante V3 --alpha α`, está en la sección V3.14 (issue #33).
 
 | Función | Qué hace | Costo |
 |---|---|---|
@@ -843,7 +843,7 @@ Cada ronda de la V3 agrega al resultado:
 - En cada fila del reparto, la `entrada_efectiva` yᵢ.
 - En cada unidad de la traza, las `reevaluaciones` y el aumento de y en cada vecino (`efecto_vecinos`).
 
-**Pruebas** (`tests/test_vecinos.py`, 17 pruebas):
+**Pruebas** (`tests/test_vecinos.py`, 23 pruebas):
 
 - con α = 0, o con un grafo sin aristas, el reparto es idéntico al de `voraz_heap`;
 - se cumplen Σ xᵢ ≤ B y 0 ≤ xᵢ ≤ rᵢ, y se usan todas las unidades posibles;
@@ -856,7 +856,8 @@ Cada ronda de la V3 agrega al resultado:
 - el generador es reproducible y da el grado pedido;
 - con α = 0, el caso de la profesora reproduce la solución base;
 - casos con vecinos: todas las verificaciones se cumplen, el resultado se serializa a JSON y se rechaza α < 0;
-- con otros supuestos: con uᵢ = aᵢ·√x la V3 usa √y, coincide con la base cuando α = 0 y cumple la cota; sin el tope por nodo coincide con la base sin tope.
+- con otros supuestos: con uᵢ = aᵢ·√x la V3 usa √y, coincide con la base cuando α = 0 y cumple la cota; sin el tope por nodo coincide con la base sin tope;
+- evidencia por caso (sección V3.14): la fila de la garantía en cada ronda, con óptimo y sin él; `ejecutar_caso` con α = 0 da la base; los nodos sin vecinos tienen yᵢ = xᵢ; sin aristas el reparto es el de la base con cualquier α; los CSV de V3 tienen sus columnas; y se rechazan el formato provisional y una variante desconocida.
 
 **Interfaz.** El Modo demo tiene la casilla "V3: efecto de vecinos" y un control para α. Muestra el resumen por ronda con el óptimo del reparto y el valor sin ver vecinos, y en la pestaña Reparto una gráfica con las unidades propias y el aporte de los vecinos. En una ronda de V3 no se dibuja el nivel de agua, porque U_α no es separable. La página Experimentos tiene la pestaña "Variante V3: vecinos".
 
@@ -921,7 +922,55 @@ Conclusiones:
 3. **No ver a los vecinos cuesta hasta un 17 %** de la utilidad con α = 1.
 4. La búsqueda local acerca al óptimo casi todas las instancias, pero el voraz solo ya deja una brecha menor al 1 %, así que la búsqueda local queda como opcional.
 
-### V3.14 Caso de la profesora: subcasos aditivo y competencia
+### V3.14 Evidencia por caso
+
+Se genera con `python -m experimentos.casos <carpeta> --variante V3 --alpha α` y queda en `resultados/casos/<nombre>__V3_a<α>/`; por ejemplo, `__V3_a0p5` para α = 0,5. Además de los archivos de la solución base, cada carpeta trae:
+
+| Archivo | Qué muestra |
+|---|---|
+| `traza_reparto.csv` | Cada unidad: a qué nodo se dio, su ganancia real Δⱼ, la utilidad acumulada, cuántas veces se reevaluó el montículo (`reevaluaciones`) y cuánto subió la entrada efectiva de cada vecino (`efecto_vecinos`, por ejemplo "N11 +0.275, N09 +0.275") |
+| `reparto.csv` | Las unidades xᵢ, la entrada efectiva yᵢ y la utilidad aᵢ·g(yᵢ) de cada participante |
+| `reparto_v3.csv` | Por ronda: α, m = mín(B, Σ rᵢ), U del voraz, U óptima por enumeración (si hay a lo sumo 200 000 repartos), su razón, la cota del Teorema V3.1, U del reparto que no ve a los vecinos, la ganancia por verlos, los tres repartos y el tiempo del reparto en ms |
+| `verificacion.csv` | Las 9 restricciones de la base por ronda, con U(x) recalculada desde cero con el efecto de los vecinos (`utilidad_vecinos`), y una fila más: la garantía U(x) ≥ (1 − (1 − 1/m)^m)·OPT. Si no se calculó el óptimo, la fila lo dice y no la cuenta como comprobada |
+
+**Cómo se mide el tiempo.** Con `time.perf_counter`, por separado para la selección y para el reparto (solo `voraz_vecinos`). El óptimo por enumeración, el reparto sin ver vecinos, las verificaciones y la escritura de archivos quedan fuera. En `resultado.json` el tiempo está en segundos (`tiempo_s`); en `resumen.csv` y `reparto_v3.csv`, en milisegundos. Son de una sola ejecución, así que varían de una corrida a otra; para medir el crecimiento están los experimentos de la sección V3.13.
+
+**Caso de 15 nodos de la profesora** (T = 3, k = 5, B = 30), con el óptimo calculado en las 3 rondas:
+
+| α | U voraz (3 rondas) | U óptimo | Peor razón por ronda | U sin ver vecinos | Reparto (ms) | Total (ms) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 262,739 | 262,739 | 1,0000 | 262,739 | 0,68 | 1,46 |
+| 0,5 | 340,376 | 340,376 | 1,0000 | 339,422 | 1,27 | 1,96 |
+| 1 | 392,697 | 392,697 | 1,0000 | 387,433 | 2,01 | 3,33 |
+
+Con α = 0 la selección, el reparto y la traza son idénticos a los de `resultados/casos/entrada_G2_red_15_nodos/`. Con α > 0 el voraz llega al óptimo en todas las rondas y ver a los vecinos agrega entre 0,15 y 2,3 unidades de utilidad por ronda. La selección también cambia en la ronda 3 con α = 0,5 y en las rondas 2 y 3 con α = 1: el reparto de V3 concentra unidades en otros nodos (con α = 1, N14 agota sus 18 unidades en la ronda 1), así que cambian los saldos con que empieza la ronda siguiente.
+
+**Casos propios con α = 0,5**: los 11 de `casos/propios/` y uno nuevo, `propio_v3_nodos_aislados`. Todos cumplen todas las restricciones.
+
+| Caso | Rondas con óptimo | Peor razón | U voraz | U sin ver vecinos | Reparto (ms) |
+|---|---:|---:|---:|---:|---:|
+| propio_01_basico | 2 de 2 | 1,0000 | 105,143 | 103,777 | 0,25 |
+| propio_02_como_profesora | 3 de 3 | 1,0000 | 335,888 | 334,028 | 1,20 |
+| propio_03_mediano | 1 de 3 | 1,0000 | 414,502 | 407,825 | 1,88 |
+| propio_04_grande | 0 de 5 | — | 1 224,751 | 1 221,341 | 2,64 |
+| propio_05_costos_restrictivos | 2 de 2 | 1,0000 | 44,639 | 44,639 | 0,08 |
+| propio_06_tope_agotado | 4 de 4 | 1,0000 | 153,661 | 153,661 | 0,18 |
+| propio_07_sin_aristas | 2 de 2 | 1,0000 | 81,573 | 81,573 | 0,10 |
+| propio_08_presupuesto_cero | 2 de 2 | 1,0000 | 0 | 0 | 0,02 |
+| propio_09_nadie_cabe | 2 de 2 | 1,0000 | 0 | 0 | 0,01 |
+| propio_10_presupuestos_distintos | 3 de 3 | 0,9999 | 245,222 | 245,038 | 0,48 |
+| propio_v2_ronda_todos_caidos | 4 de 4 | 1,0000 | 188,015 | 188,015 | 0,20 |
+| propio_v3_nodos_aislados | 2 de 2 | 0,9990 | 176,468 | 174,581 | 3,23 |
+
+En propio_03 y propio_04 hay rondas sin óptimo porque superan los 200 000 repartos; ahí la fila de la garantía queda sin comprobar y vale por el Teorema V3.1. En tres casos ver a los vecinos no cambia el reparto: en propio_05 cada ronda tiene un solo participante; en propio_06 el presupuesto alcanza para darle a cada participante todo su saldo, así que el reparto es forzado; y en propio_v2 los vecinos sí suben la entrada efectiva, pero el voraz V3 elige el mismo reparto que el que no los ve.
+
+**Situaciones límite:**
+
+- **α = 0** (caso de la profesora y `propio_v3_nodos_aislados`): coincide con la solución base unidad por unidad.
+- **Grafo sin aristas** (`propio_07_sin_aristas` con α = 0,5 y α = 1): el reparto es el de la base para cualquier α, porque nadie tiene vecinos.
+- **Nodos sin vecinos** (`propio_v3_nodos_aislados`): 8 nodos, todos participan (k = 8 y P alcanza), y N02, N05 y N07 no tienen aristas. Su entrada efectiva es igual a sus unidades (yᵢ = xᵢ), mientras que la de los otros sube con el efecto: N03 no recibe unidades y aun así tiene y = 1,55. Además, es uno de los dos casos de esta evidencia en que el voraz no llega al óptimo (el otro es propio_10, con 0,9999): da (N06, N08) = (4, 3) contra (3, 4) del óptimo, 88,234 contra 88,320 por ronda (razón 0,9990, muy por encima de la cota de 0,648).
+
+### V3.15 Caso V3 de la profesora: subcasos aditivo y competencia
 
 `casos/profesora/variante_3.json` trae otro modelo que el de las secciones anteriores: un grafo sin pesos, utilidades en tabla uᵢ(0), uᵢ(1), … con tope de 3 unidades por nodo, y dos subcasos con un parámetro γ = 1. El subcaso aditivo trae además una tabla h = (0, 3, 5, 6). El caso no dice cómo entran h y γ en la utilidad, así que la implementación (`ada/variantes/vecinos_tabla.py`, `ada/solucion_v3.py`) usa dos **supuestos**, sacados del enunciado: "poner una cantidad b del presupuesto va a afectar directamente a los nodos vecinos, haciendo que sus funciones de utilidad se muevan un poco". Hay que confirmarlos con la profesora (pregunta 5 del README). En los dos subcasos participan todos los nodos y solo se decide el reparto de B.
 
