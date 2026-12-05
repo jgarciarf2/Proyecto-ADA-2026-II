@@ -106,7 +106,8 @@ def _leer_evidencias(_marca):
         r = contenido["resultado"]
         todos[r["caso"]] = contenido
         f = fila_resumen(r)          # mismas columnas para los dos formatos (en red se suman las rondas)
-        filas.append({"Caso": f["caso"], "Rondas": f["rondas"], "N": f["N"], "k": f["k"], "B": f["B"],
+        variante = f["variante"] + (f" (α = {f['alpha']:g})" if f["alpha"] != "" else "")
+        filas.append({"Caso": f["caso"], "Variante": variante, "Rondas": f["rondas"], "N": f["N"], "k": f["k"], "B": f["B"],
                       "f(S)": f["f(S)"],
                       "f(S) / óptimo": _razon(f["f(S)"], f["optimo_f"]),
                       "U(x)": f["U(x)"], "Tiempo (ms)": f["t_total_ms"],

@@ -104,7 +104,7 @@ Proyecto-ADA-2026-II/
 │   └── estilos.py                ← colores, íconos SVG y CSS
 │
 ├── casos/profesora/              ← casos entregados por la profesora
-├── casos/propios/                ← 10 casos propios en el formato de la profesora (situaciones límite)
+├── casos/propios/                ← casos propios en el formato de la profesora (situaciones límite, V2 y V3)
 ├── casos/ejemplos/               ← casos de ejemplo en el formato JSON provisional
 │
 ├── tests/                        ← correctitud en menos de 1 s
@@ -160,7 +160,7 @@ Proyecto-ADA-2026-II/
 | 1 | ~~Documento de la primera entrega~~ ✅ `docs/formulacion.md` + manual técnico | Primera entrega | |
 | 2 | Variante 1 (costos): formalizar, implementar y citar la cota de Khuller, Moss y Naor (1999) | | |
 | 3 | Variante 2 (T rondas con fallas): formalizar el modelo de fallas y el presupuesto acumulado | ✅ Formalización, implementación y experimentos en `docs/03_variantes.md`, `ada/variantes/rondas.py` y `resultados/variantes/v2/` |
-| 4 | Variante 3 (vecinos): formalizar el efecto de los vecinos y ver si se conserva la concavidad | ✅ Formalización en `docs/03_variantes.md` (#14); implementación, pruebas y experimentos en `ada/variantes/vecinos.py` y `resultados/variantes/v3/` (#15) · ⬜ evidencia por caso (#33) |
+| 4 | Variante 3 (vecinos): formalizar el efecto de los vecinos y ver si se conserva la concavidad | ✅ Formalización en `docs/03_variantes.md` (#14); implementación, pruebas y experimentos en `ada/variantes/vecinos.py` y `resultados/variantes/v3/` (#15); evidencia por caso en `resultados/casos/*__V3_*` (#33) |
 | 5 | ~~Reorganizar carpetas según la §3~~ ✅ hecho | — | |
 | 6 | Experimentos de las variantes (mínimo 5 tamaños de n) | Semanas 9-10 | |
 | 7 | Informe técnico final | Semana 11 | Todos |
@@ -212,13 +212,16 @@ Para resolver casos con V2 y guardar fallas/disponibilidad: `python -m experimen
 
 La evidencia de V2 incluye el caso de la profesora con p = 0 y p = 0.2, los 10 casos propios con p = 0.2, un caso propio con p = 0.8 y otro con una ronda intermedia donde todos los nodos caen. Los CSV guardan el orden y la ganancia marginal de selección, el estado por nodo y ronda, y cada unidad de reparto con su ganancia y acumulados. Los tiempos en `resultado.json` están en segundos; el resumen los presenta en milisegundos.
 
+Para resolver casos con V3 (efecto de vecinos): `python -m experimentos.casos casos/profesora/ --variante V3 --alpha 0.5`. La evidencia queda en `resultados/casos/<nombre>__V3_a0p5/`. La traza del reparto muestra, unidad por unidad, cuánto subió la entrada efectiva de cada vecino; `reparto_v3.csv` compara por ronda el voraz con el óptimo y con el reparto que no ve a los vecinos, y `verificacion.csv` agrega la garantía del Teorema V3.1. La evidencia de V3 incluye el caso de la profesora con α = 0, 0.5 y 1, los casos propios con α = 0.5, el caso sin aristas con α = 1 y `propio_v3_nodos_aislados` con α = 0 y 0.5 (`docs/03_variantes.md`, sección V3.14).
+
 ### Ejecutar casos (evidencia de la entrega)
 
 ```bash
 python -m experimentos.casos                    # los casos de casos/ejemplos/
 python -m experimentos.casos casos/profesora/   # los casos de la profesora
-python -m experimentos.casos casos/propios/     # los 10 casos propios (situaciones límite)
+python -m experimentos.casos casos/propios/     # los casos propios (situaciones límite)
 python -m experimentos.casos casos/propios/ --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
+python -m experimentos.casos casos/propios/ --variante V3 --alpha 0.5
 ```
 
 **Casos de la profesora.** Traen N, T rondas, k, B y un presupuesto de participación P por ronda; un grafo con pesos de influencia; y por nodo un coeficiente de utilidad, un costo y un presupuesto total. Mientras la profesora no confirme las fórmulas, usamos estos **supuestos**: uᵢ(x) = aᵢ·ln(1 + x); f(S) = Σᵥ aᵥ·(1 − Πᵤ∈S (1 − wᵤᵥ)) con wᵥᵥ = 1 (influencia probabilística, monótona y submodular); grafo no dirigido; en cada ronda se exige |S| ≤ k y Σ cᵢ ≤ P a la vez, y ningún nodo pasa su presupuesto total. Están en [ada/config.py](ada/config.py). Cómo cambiarlos en vivo: [sustentacion/guia_cambios.md](sustentacion/guia_cambios.md).

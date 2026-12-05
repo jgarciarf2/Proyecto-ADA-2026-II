@@ -207,3 +207,91 @@ def test_sin_tope_por_nodo_como_la_base():
     v3 = resolver_caso_red_v3(caso, 0.0, con_optimo=False, supuestos=sin_tope)
     assert _reparto(v3) == _reparto(base) and v3["verificacion_global"] == [] and v3["cumple_todo"]
     assert any(p["usado"] > p["tope"] for p in v3["presupuesto_usado"])     # el tope de verdad no se exigió
+
+
+# --- Evidencia por caso (issue #33): experimentos.casos con --variante V3 ---------------------------
+
+def _leer(nombre):
+    with open(os.path.join(RAIZ, "casos", *nombre), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _csv(ruta):
+    import csv
+    with open(ruta, encoding="utf-8-sig") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_garantia_del_teorema_en_cada_ronda():
+    """Cada ronda trae la fila de la garantía; se cumple con óptimo y sin él."""
+    from ada.variantes.vecinos import garantia_teorema
+    assert garantia_teorema([5, 5], 0) == {"m": 0, "cota": 1.0}
+    assert garantia_teorema([1, 1], 10)["m"] == 2 and garantia_teorema([1, 1], 10)["cota"] == pytest.approx(0.75)
+    caso = leer_caso_red(_leer(["propios", "propio_v3_nodos_aislados.json"]))
+    for con_optimo in (True, False):
+        res = resolver_caso_red_v3(caso, 0.5, con_optimo=con_optimo)
+        filas = [v for r in res["rondas"] for v in r["verificaciones"] if "garantía V3" in v["restriccion"]]
+        assert len(filas) == len(res["rondas"]) and all(v["cumple"] for v in filas) and res["cumple_todo"]
+        assert all(("U(x)/OPT" in v["detalle"]) == con_optimo for v in filas)
+
+
+def test_ejecutar_caso_v3_con_alpha_cero_es_la_base():
+    from experimentos.casos import ejecutar_caso
+    datos = _leer(["profesora", "entrada_G2_red_15_nodos.json"])
+    base = ejecutar_caso(datos, con_optimo=False)
+    v3 = ejecutar_caso(datos, con_optimo=False, variante="V3", alpha=0.0)
+    assert v3["variante"] == "V3" and v3["alpha"] == 0.0
+    assert _reparto(v3) == _reparto(base)
+    assert [r["seleccion"] for r in v3["rondas"]] == [r["seleccion"] for r in base["rondas"]]
+
+
+def test_nodos_sin_vecinos_tienen_entrada_igual_a_sus_unidades():
+    from experimentos.casos import ejecutar_caso
+    datos = _leer(["propios", "propio_v3_nodos_aislados.json"])
+    con_aristas = {e["u"] for e in datos["grafo"]} | {e["v"] for e in datos["grafo"]}
+    res = ejecutar_caso(datos, variante="V3", alpha=1.0)
+    aislados = 0
+    for r in res["rondas"]:
+        for p in r["reparto"]:
+            if p["nodo"] not in con_aristas:
+                aislados += 1
+                assert p["entrada_efectiva"] == p["unidades"]
+    assert aislados > 0 and res["cumple_todo"]
+
+
+def test_grafo_sin_aristas_da_el_reparto_base_con_cualquier_alpha():
+    from experimentos.casos import ejecutar_caso
+    datos = _leer(["propios", "propio_07_sin_aristas.json"])
+    base = ejecutar_caso(datos, con_optimo=False)
+    for alpha in (0.5, 2.0):
+        assert _reparto(ejecutar_caso(datos, con_optimo=False, variante="V3", alpha=alpha)) == _reparto(base)
+
+
+def test_guardar_evidencia_v3_escribe_los_csv(tmp_path):
+    from experimentos.casos import ejecutar_caso
+    from experimentos.evidencia import fila_resumen, guardar_evidencia
+    datos = _leer(["profesora", "entrada_G2_red_15_nodos.json"])
+    res = ejecutar_caso(datos, variante="V3", alpha=0.5)
+    guardar_evidencia(datos, res, str(tmp_path))
+    traza = _csv(tmp_path / "traza_reparto.csv")
+    assert {"reevaluaciones", "efecto_vecinos"} <= set(traza[0]) and traza[0]["efecto_vecinos"]
+    assert sum(1 for f in traza if f["ronda"] == "1") <= res["B"]
+    assert "entrada_efectiva" in _csv(tmp_path / "reparto.csv")[0]
+    v3 = _csv(tmp_path / "reparto_v3.csv")
+    assert len(v3) == res["T"]
+    for f, r in zip(v3, res["rondas"]):
+        assert float(f["U_voraz"]) == pytest.approx(r["utilidad_reparto"])
+        assert float(f["cota_teorema"]) <= float(f["voraz_sobre_optimo"]) <= 1 + 1e-9
+        assert float(f["ganancia_por_ver_vecinos"]) >= -1e-9
+    assert any("garantía V3" in f["restriccion"] for f in _csv(tmp_path / "verificacion.csv"))
+    assert fila_resumen(res)["alpha"] == 0.5
+
+
+def test_v3_rechaza_el_formato_provisional_y_variantes_desconocidas():
+    from experimentos.casos import ejecutar_caso
+    with open(os.path.join(RAIZ, "casos", "ejemplos", "caso_01_pequeno.json"), encoding="utf-8") as fh:
+        provisional = json.load(fh)
+    with pytest.raises(ValueError, match="V3 requiere"):
+        ejecutar_caso(provisional, variante="V3")
+    with pytest.raises(ValueError, match="'base', 'V2' o 'V3'"):
+        ejecutar_caso(_leer(["profesora", "entrada_G2_red_15_nodos.json"]), variante="V4")
