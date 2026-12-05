@@ -11,6 +11,8 @@ Uso:
     python -m experimentos.casos casos/profesora/ --seleccion A   # selección con el algoritmo A o B de la V1
     python -m experimentos.casos casos/profesora/ --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
     (V2 admite además --seleccion A o B; la carpeta queda <nombre>__A__V2_...)
+    python -m experimentos.casos casos/profesora/variante_1.json --seleccion B   # casos de variantes
+    (los casos con "parametros.variante" ya dicen su variante: V1 con costos, V2 con fallas fijadas)
 
 Salida en resultados/casos/<nombre>/:
     resultado.json, traza_seleccion.csv, traza_reparto.csv, reparto.csv
@@ -25,8 +27,10 @@ import os
 
 from ada.casos import leer_caso, optimo_si_es_factible, resultado_a_dict
 from ada.casos_red import es_formato_red, leer_caso_red
+from ada.casos_variantes import es_formato_variante, leer_caso_variante
 from ada.ronda import resolver_ronda
 from ada.solucion_red import resolver_caso_red
+from ada.solucion_variantes import resolver_caso_variante
 from ada.variantes.rondas import resolver_caso_red_v2
 from experimentos.comun import carpeta_salida
 from experimentos.ejemplos import CARPETA_EJEMPLOS, generar_ejemplos
@@ -40,7 +44,14 @@ def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
     Reconoce los dos formatos: el de la profesora (con "parametros" y "grafo") y el provisional.
     seleccion ("ganancia", "A" o "B") solo aplica al formato de la profesora
     (variante V1; también se puede combinar con V2).
+    Los casos de variantes de la profesora traen su variante en el archivo; con ellos solo
+    cuentan con_optimo y seleccion (A y B, solo en V1).
     """
+    if es_formato_variante(datos):
+        caso = leer_caso_variante(datos, datos.get("nombre", "caso"))
+        if variante not in ("base", caso.variante):
+            raise ValueError(f"el caso es de la variante {caso.variante}: no se puede resolver como {variante}")
+        return resolver_caso_variante(caso, con_optimo, seleccion)
     if es_formato_red(datos):
         if variante == "V2":
             return resolver_caso_red_v2(leer_caso_red(datos, datos.get("nombre", "caso")),
@@ -110,7 +121,7 @@ if __name__ == "__main__":
                 continue
             if a.seleccion != "ganancia" and res.get("formato") == "red":
                 res["caso"] = f"{res['caso']}__{a.seleccion}"
-            if a.variante == "V2" and res.get("formato") == "red":
+            if a.variante == "V2" and "probabilidad_falla" in res:      # no en V2 con fallas fijadas
                 p_etiqueta = f"{a.probabilidad_falla:g}".replace(".", "p")
                 res["caso"] = f"{res['caso']}__V2_p{p_etiqueta}_s{a.semilla_fallas}"
             guardar_evidencia(datos, res, os.path.join(base, res["caso"]))

@@ -378,6 +378,19 @@ En propio_06, B es óptimo en todas las rondas y suma 174,63, mientras que A sum
 
 Es la política miope de la solución base y de la V2: cada ronda se optimiza por separado, y ser óptimo en cada ronda no garantiza el mejor total.
 
+### V1.12 Caso de la profesora para V1
+
+El caso `casos/profesora/variante_1.json` plantea la V1 como cobertura con presupuesto (*budgeted maximum coverage*): 10 nodos, cada uno con un costo y una lista de elementos que cubre, y un presupuesto W = 12. Se pide el grupo S con Σ_{i∈S} cᵢ ≤ W que cubra más elementos distintos, sin cupo k, sin rondas y sin reparto. Es la formalización de la sección V1.2 con f = cobertura (monótona y submodular, Lema 1) y k = N, así que el régimen es solo presupuesto (k = 10 ≥ kₘₐₓ(12) = 5) y valen las cotas ½(1 − 1/e) para A y 1 − 1/e para B.
+
+| Selección | Grupo | Costo | Elementos cubiertos |
+|---|---|---|---|
+| Voraz por ganancia | N05, N01, N08, N02 | 12 | 12 |
+| Algoritmo A | N01, N08, N05, N02 | 12 | 12 |
+| Algoritmo B | N01, N02, N05, N08 | 12 | 12 |
+| Óptimo (los 2¹⁰ grupos) | N01, N02, N05, N08 (único) | 12 | 12 |
+
+Los tres llegan al único óptimo, que cubre los 12 elementos del caso. La evidencia está en `resultados/casos/variante_1/`, `variante_1__A/` y `variante_1__B/`.
+
 ### Referencias de la variante V1
 
 - Feige, U. (1998). A threshold of ln n for approximating set cover. *Journal of the ACM*, 45(4), 634–652.
@@ -487,6 +500,18 @@ La utilidad se estima sobre 30 semillas pareadas, con el mismo caso (N = 15, T =
 | 1,0 | 0,000 | 0,000 |
 
 Los datos y gráficas se regeneran con `python -m experimentos.rondas` y quedan en `resultados/variantes/v2/` (`variaN.csv/.png`, `variaT.csv/.png`, `calidad_falla.csv/.png`).
+
+### V2.7 Caso de la profesora para V2
+
+El caso `casos/profesora/variante_2.json` trae los nodos caídos de cada ronda fijados en la entrada, en vez de generarlos con una probabilidad. Es la misma formalización de la sección V2.2 con Aₜ conocido de antemano, f = cobertura de los elementos de cada nodo, |S| ≤ k = 4, sin costos de participación, B = 15 por ronda, un presupuesto total por nodo (1 para N01–N04 y 3 para los demás) y la utilidad de cada nodo dada en tabla. Las tablas son crecientes y cóncavas, así que el reparto voraz de cada ronda sigue siendo óptimo (Teorema 1), y sin costos el voraz de selección conserva (1 − 1/e) frente al óptimo de cada ronda.
+
+| Ronda | Caídos | Selección | f(S) | Óptimo de la ronda | Reparto | U(x) |
+|---|---|---|---|---|---|---|
+| 1 | N09, N10 | N01, N02, N03, N04 | 30 | 30 | 1 unidad a cada uno (su tope) | 30 |
+| 2 | N01–N04, N10 | N05, N06, N07, N08 | 14 | 14 | 3 a cada uno | 232 |
+| 3 | N01–N04 | N10, N09 | 7 | 7 | 3 a cada uno | 127 |
+
+En total se cubren los 51 elementos del caso y U = 389. En la ronda 3 solo hay dos candidatos: N05–N08 gastaron todo su presupuesto en la ronda 2. En las rondas 1 y 3 sobra presupuesto de ruido porque los topes de los elegidos no permiten gastarlo. La evidencia está en `resultados/casos/variante_2/`.
 
 ---
 
@@ -786,6 +811,7 @@ En este caso el voraz V3 encuentra el óptimo para todos los α. Al crecer α, e
 - **El efecto cambia lo que conviene en las rondas siguientes.** Con α = 1, en la ronda 1 del caso de la profesora N14 recibe sus 18 unidades y agota todo su saldo, así que ya no puede participar en las rondas 2 y 3. La política es miope, como la de la solución base y la V2: optimiza cada ronda sin reservar saldo para las siguientes. No damos garantía para el problema conjunto de las T rondas.
 - **La selección no ve el efecto.** S se elige con f, sin mirar U_α. Elegir S y x a la vez es otro problema, que la variante no pide.
 - **Supuestos del modelo.** Los pesos del efecto son los mismos de influencia (wᵢⱼ), el efecto actúa solo entre participantes y no gasta saldo. Son decisiones nuestras y están en la sección V3.1; hay que preguntarle a la profesora si los acepta (pregunta 5 del README).
+- **Caso de la profesora para V3.** `casos/profesora/variante_3.json` trae otro modelo: utilidades en tabla, un grafo sin pesos y dos subcasos, uno "aditivo" con una tabla h y un parámetro γ, y otro de "competencia" con γ. No trae la fórmula que usa h y γ, y la competencia es un efecto negativo que este modelo deja fuera. Todavía no se resuelve; el programa lo rechaza con un mensaje que lo explica.
 
 ### V3.12 Implementación
 
