@@ -34,7 +34,13 @@ La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y e
 | `disponibilidad.csv` | V2: caídos, disponibles y elegidos |
 | `resultado.json` | Todo, con tiempos en segundos y supuestos |
 
-V3 (vecinos) todavía no está implementada.
+V3 (vecinos) se ejecuta en la interfaz (Modo demo, casilla "V3: efecto de vecinos") o desde Python; la opción `--variante V3` de este comando es parte del issue #33:
+
+```bash
+python -c "import json; from ada.casos_red import leer_caso_red; from ada.variantes.vecinos import resolver_caso_red_v3; r = resolver_caso_red_v3(leer_caso_red(json.load(open('casos/vivo/caso.json', encoding='utf8'))), 0.5); print(r['cumple_todo'], r['utilidad_reparto_total'])"
+```
+
+V3 respeta lo que se cambie en Config: con `UtilidadRaiz` usa aᵢ·√yᵢ y sin tope el saldo no limita.
 
 ## 2. Si la profesora pide un cambio
 

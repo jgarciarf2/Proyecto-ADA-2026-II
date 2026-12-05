@@ -77,8 +77,9 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 | ada/parte2/reduccion.py | La reducción desde Cobertura Máxima, en código |
 | ada/variantes/costos.py | Variante V1: algoritmos A y B con costos de participación y k_max |
 | ada/variantes/rondas.py | Variante V2: generación reproducible de fallas y ejecución por rondas |
+| ada/variantes/vecinos.py | Variante V3: reparto con efecto de vecinos (voraz perezoso, exacto, cota continua) |
 | ada/casos_red.py | Lector, validador y generador del formato de la profesora |
-| ada/solucion_red.py | Solución base por rondas |
+| ada/solucion_red.py | Solución base por rondas; el reparto se puede cambiar con el parámetro repartidor (V3) |
 | ada/config.py | Supuestos: utilidades y restricciones que se aplican |
 | ada/verificacion.py | Verificación de restricciones |
 | ada/utilidades.py | Funciones de utilidad cóncavas |
@@ -88,7 +89,8 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 | experimentos/evidencia.py | Escribe resultado.json, los CSV y el resumen |
 | experimentos/ejemplos.py | Genera los casos de ejemplo y propios |
 | experimentos/tabla_v1.py | Junta la evidencia de un caso con el voraz por ganancia, A y B en una tabla |
-| experimentos/parte1.py, parte2.py, influencia.py, variantes.py | Miden tiempos contra la teoría y verifican las cotas |
+| experimentos/parte1.py, parte2.py, influencia.py, variantes.py, vecinos.py | Miden tiempos contra la teoría y verifican las cotas |
+| experimentos/exploracion_v3.py | Tablas exploratorias de V3 en docs/03_variantes.md, con las funciones de vecinos.py |
 | experimentos/figuras_informe.py, figuras_manual.py, figuras_variantes.py | Figuras de los documentos |
 | experimentos/comun.py | Medición con mediana, escritura de CSV y gráfica medido contra teórico |
 | app/ | Interfaz en Streamlit |
@@ -231,7 +233,7 @@ resolver_caso_red agrega dos más por ronda (Σ cᵢ ≤ P y xᵢ ≤ saldo del 
 
 ### 6.7 Solución por rondas
 
-Archivo ada/solucion_red.py, función resolver_caso_red(caso, con_optimo=True, seleccion="ganancia"). El parámetro seleccion elige el algoritmo de la Parte 2: "ganancia" es el voraz de la solución base, y "A" y "B" son los algoritmos de la variante V1 (sección 6.8). Para cada ronda calcula los saldos rᵢ = Rᵢ − usadoᵢ, toma como candidatos los nodos con rᵢ > 0, construye para cada participante la utilidad UtilidadConTope(UtilidadLog(aᵢ), rᵢ) (la utilidad y las restricciones salen de ada/config.py) y mide por separado el tiempo de la selección y el del reparto con time.perf_counter. Devuelve un diccionario con una entrada por ronda, los totales, el presupuesto usado por nodo, las verificaciones, los tiempos y la lista de supuestos. Costo: O(T·(N²·k + B log k)).
+Archivo ada/solucion_red.py, función resolver_caso_red(caso, con_optimo=True, seleccion="ganancia", supuestos=None, repartidor=None). El parámetro seleccion elige el algoritmo de la Parte 2: "ganancia" es el voraz de la solución base, y "A" y "B" son los algoritmos de la variante V1 (sección 6.8). El parámetro repartidor cambia el reparto de cada ronda; por defecto es _reparto_base, que construye para cada participante la utilidad UtilidadConTope(uᵢ, rᵢ) y aplica voraz_heap, y la variante V3 le pasa el suyo (sección 6.10). Para cada ronda calcula los saldos rᵢ = Rᵢ − usadoᵢ, toma como candidatos los nodos con rᵢ > 0 y mide por separado el tiempo de la selección y el del reparto con time.perf_counter. La utilidad uᵢ y las restricciones salen de ada/config.py. Devuelve un diccionario con una entrada por ronda, los totales, el presupuesto usado por nodo, las verificaciones, los tiempos y la lista de supuestos. Costo: O(T·(N²·k + B log k)).
 
 ### 6.8 Variante V1: algoritmos A y B
 
@@ -263,7 +265,39 @@ El resultado incluye `probabilidad_falla`, `semilla_fallas`, nodos disponibles/c
 
 Costo con matriz de influencia densa: `O(T · (N²·k + B·log(k + 1)))`. El tiempo medido usa `time.perf_counter` e incluye generar fallas, seleccionar y repartir. Excluye el óptimo exacto opcional, las verificaciones y la escritura de archivos; el resultado lo expresa en segundos y el resumen de casos lo convierte a milisegundos.
 
-### 6.10 Correspondencia con los documentos
+### 6.10 Variante V3: efecto de los vecinos
+
+Archivo `ada/variantes/vecinos.py`. La teoría (modelo, contraejemplo, Teorema V3.1 y T(n)) está en `docs/03_variantes.md`, sección V3. La V3 cambia solo el **reparto** de cada ronda; la selección es la de la solución base. Dentro del grupo S, cada participante aprovecha una entrada efectiva
+
+$$
+y_i = x_i + \alpha \sum_{j \in S,\, j \ne i} w_{ij}\, x_j, \qquad U_\alpha(x) = \sum_{i \in S} a_i \ln(1 + y_i)
+$$
+
+con los mismos pesos de influencia wᵢⱼ del grafo. El efecto de los vecinos no gasta el presupuesto de ningún nodo: el tope rᵢ se aplica a xᵢ. Con α = 0 la V3 es la Parte 1.
+
+- **voraz_vecinos(a, vecinos, alpha, r, B, traza=None, contar=False):** entrega una unidad a la vez al nodo de mayor ganancia real Δⱼ, con un montículo y reevaluación perezosa. Por el Lema V3.2, los valores guardados son cotas superiores de las ganancias actuales, así que basta reevaluar el máximo y aceptarlo si sigue siendo mayor o igual que el siguiente:
+
+```text
+while heap:
+    _, j = heapq.heappop(heap)
+    g = _ganancia(j, y, a, vecinos, alpha)        # valor actual, O(1 + grado de j)
+    if not heap or g >= -heap[0][0]:             # los demás valores son cotas superiores
+        elegido = j
+        break
+    heapq.heappush(heap, (-g, j))
+```
+
+  Cuesta O(k′d + Σₜ Rₜ·(d + log k′)), con k′ participantes, d el grado máximo dentro de S y Rₜ las reevaluaciones de la unidad t. Garantiza (1 − 1/e) del óptimo (Teorema V3.1). Con contar=True devuelve también {evaluaciones, terminos}, que usan los experimentos.
+- **exacto_vecinos(a, vecinos, alpha, r, B):** el óptimo por enumeración de los repartos con Σ xᵢ = mín(B, Σ rᵢ), en O(C(B + k′ − 1, k′ − 1)·k′). Se usa como verificador, igual que exacto_dp en la Parte 1.
+- **cota_superior_continua(…):** cota superior del óptimo por Frank-Wolfe sobre la relajación continua, para medir la calidad donde enumerar es imposible.
+- **mejorar_transferencias(…):** búsqueda local opcional, que mueve una unidad de un nodo a otro mientras mejore. No agrega garantía.
+- **resolver_caso_red_v3(caso, alpha, con_optimo=True, seleccion="ganancia", max_repartos=200 000):** resuelve un caso de la profesora con T rondas. Reutiliza `resolver_caso_red` con su parámetro `repartidor`, así que la selección, los saldos por ronda y las verificaciones son los mismos de la solución base. Cuesta O(T·(N²k + kd + Bk(d + log k))).
+
+Los vecinos se pasan como listas de adyacencia, vecinos[j] = [(i, wᵢⱼ), …]; vecinos_desde_matriz(W, S) las arma desde la matriz densa del caso en O(k′²). Con α = 0, el reparto de la V3 coincide unidad por unidad con el de la solución base, y lo comprueba una prueba.
+
+En el caso de 15 nodos de la profesora, con α = 0,5 el voraz V3 obtiene el óptimo del reparto en las tres rondas: 111,866, 111,439 y 117,070. El reparto de la Parte 1, que no ve a los vecinos, obtendría 111,507, 111,290 y 116,625. El caso completo se resuelve en 0,43 s, incluido el óptimo por enumeración.
+
+### 6.11 Correspondencia con los documentos
 
 | Documento | Código | Prueba que lo comprueba |
 |---|---|---|
@@ -277,6 +311,8 @@ Costo con matriz de influencia densa: `O(T · (N²·k + B·log(k + 1)))`. El tie
 | Algoritmo RESOLVER-CASO | resolver_caso_red | test_caso_de_la_profesora_cumple_todo, test_casos_limite |
 | V1: contraejemplos y Teoremas V1.1, V1.2 y V1.4 (docs/03_variantes.md) | algoritmo_a, algoritmo_b | las 15 pruebas de tests/test_variantes.py |
 | V2: algoritmo y garantía por estado observado (docs/03_variantes.md) | resolver_caso_red_v2, generar_fallas | tests/test_rondas.py |
+| V3: contraejemplo (V3.4), Lema V3.2 y Teorema V3.1 | voraz_vecinos, exacto_vecinos | test_contraejemplo_de_la_seccion_v3_4, test_rendimientos_decrecientes_lema_v3_2, test_exacto_coincide_con_enumerar_todo_y_el_voraz_cumple_la_cota |
+| V3: reevaluación perezosa (V3.6) | voraz_vecinos | test_reevaluacion_perezosa_igual_al_voraz_que_recalcula_todo |
 
 ## 7. Referencia de funciones públicas
 
@@ -292,7 +328,7 @@ Costo con matriz de influencia densa: `O(T · (N²·k + B·log(k + 1)))`. El tie
 
 | Función | Parámetros | Devuelve | Costo |
 |---|---|---|---|
-| resolver_caso_red(caso, con_optimo=True, seleccion="ganancia", supuestos=None) | CasoRed; si se calcula el óptimo; "ganancia", "A" o "B"; Supuestos (None usa ada/config.py) | Diccionario con rondas, totales, verificaciones y tiempos (sección 9.2) | O(T·(N²·k + B log k)) |
+| resolver_caso_red(caso, con_optimo=True, seleccion="ganancia", supuestos=None, repartidor=None) | CasoRed; si se calcula el óptimo; "ganancia", "A" o "B"; Supuestos (None usa ada/config.py); reparto alternativo (V3) | Diccionario con rondas, totales, verificaciones y tiempos (sección 9.2) | O(T·(N²·k + B log k)) |
 
 ### 7.3 ada/parte1 y ada/parte2
 
@@ -318,7 +354,23 @@ Costo con matriz de influencia densa: `O(T · (N²·k + B·log(k + 1)))`. El tie
 | algoritmo_b(a, W, k, costos, P, candidatos=None, contar=False) | Instancia de la V1 | (S, valor) y, con contar, las evaluaciones | O(N⁵·k) |
 | instancia_costos(N, semilla=0, densidad=0.5, regimen="presupuesto"), en ada/generadores.py | Tamaño, semilla y régimen ("presupuesto" o "mixto") | InstanciaCostos con a, W, costos, k y P | O(N²) |
 
-### 7.5 experimentos/casos.py, evidencia.py y ejemplos.py
+### 7.5 ada/variantes/vecinos.py
+
+Las funciones que evalúan la utilidad reciben g, la forma de la utilidad (por defecto math.log1p, es decir, ln(1 + y)).
+
+| Función | Parámetros | Devuelve | Costo |
+|---|---|---|---|
+| voraz_vecinos(a, vecinos, alpha, r, B, traza=None, contar=False, g=log1p) | Coeficientes, listas de adyacencia, α ≥ 0, saldos y presupuesto | (x, U) y, con contar, {evaluaciones, terminos} | O(k′d + Σₜ Rₜ(d + log k′)) |
+| exacto_vecinos(a, vecinos, alpha, r, B, g=log1p) | Igual | (x, U) óptimos | O(C(B + k′ − 1, k′ − 1)·k′) |
+| repartos_a_probar(r, B) | Saldos y presupuesto | Cuántos repartos enumera el exacto | O(k′) |
+| cota_superior_continua(a, vecinos, alpha, r, B, iteraciones=400) | Igual, solo con ln(1 + y) | Cota superior del óptimo entero | O(k′(1 + d) + k′ log k′) por iteración |
+| mejorar_transferencias(x, a, vecinos, alpha, r, g=log1p) | Un reparto y la instancia | (x, U, movimientos) | O(k′³(1 + d)) por pasada |
+| utilidad_vecinos(x, a, vecinos, alpha, g=log1p), entradas_efectivas(x, vecinos, alpha) | Un reparto | U_α(x) o el vector y | O(k′(1 + d)) |
+| vecinos_desde_matriz(W, S) | Matriz de influencia y grupo | Listas de adyacencia locales de S | O(k′²) |
+| resolver_caso_red_v3(caso, alpha, con_optimo=True, seleccion="ganancia", max_repartos=200 000, supuestos=None) | CasoRed, α y Supuestos (None usa ada/config.py; g sale de utilidad_reparto) | Diccionario como el de la sección 9.2, con los campos de V3 | O(T·(N²k + kd + Bk(d + log k))) |
+| instancia_vecinos(N, grado, B, alpha, semilla=0, r=None), en ada/generadores.py | Tamaño, grado promedio, presupuesto, α y saldo | InstanciaVecinos con grado promedio exacto | O(N + m) |
+
+### 7.6 experimentos/casos.py, evidencia.py y ejemplos.py
 
 | Función | Qué hace |
 |---|---|
@@ -421,7 +473,8 @@ Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `
 
 | Clave | Tipo | Contenido |
 |---|---|---|
-| formato, variante | Texto | "red" para el formato de la profesora; "V2" cuando se simulan fallas |
+| formato, variante | Texto | "red" para el formato de la profesora; "V2" cuando se simulan fallas; "V3" con efecto de vecinos |
+| alpha | Número | Fuerza del efecto de los vecinos (solo V3) |
 | caso, N, T, k, B, P | Texto y enteros | Nombre y parámetros del caso |
 | probabilidad_falla, semilla_fallas | Número y entero | Parámetros reproducibles de V2 |
 | rondas | Lista | Una entrada por ronda (tabla siguiente) |
@@ -438,11 +491,12 @@ Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `
 | disponibles, caidos | Nodos operativos y nodos temporalmente fallidos (solo V2) |
 | seleccion, costo_participacion | Participantes elegidos y su costo total |
 | utilidad_conjunta, optimo | f(Sₜ) y, si se calculó, {valor, seleccion, metodo} del óptimo |
-| reparto, utilidad_reparto | Por participante {nodo, unidades, utilidad, ultima_ganancia, restante_antes} y U(xₜ) |
+| reparto, utilidad_reparto | Por participante {nodo, unidades, utilidad, ultima_ganancia, restante_antes} y U(xₜ); en V3, cada fila agrega entrada_efectiva yᵢ |
 | garantia_v1 | Solo con A o B: {k, k_max, regimen, cota, cota_texto} de la ronda |
+| optimo_reparto, reparto_sin_vecinos | Solo V3: el reparto óptimo por enumeración {valor, reparto, metodo} (o null si hay demasiados repartos) y el reparto de la Parte 1 evaluado con el efecto {valor, reparto} |
 | verificaciones, cumple_todo | Las 9 restricciones de la ronda (10 con A o B, por la garantía de V1) y si todas se cumplen |
 | tiempo_s | {seleccion, reparto, fallas, total} en segundos (V2 incluye fallas) |
-| traza_seleccion, traza_reparto | Los pasos de los dos voraces |
+| traza_seleccion, traza_reparto | Los pasos de los dos voraces; en V3, cada unidad agrega reevaluaciones y efecto_vecinos (aumento de y en cada vecino) |
 
 ### 9.3 Columnas de los CSV
 
@@ -475,6 +529,8 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 | python -m experimentos.variantes | V1: tiempos y calidad de A y B | 15 s |
 | python -m experimentos.tabla_v1 | V1: tabla por caso con el voraz por ganancia, A y B (lee la evidencia ya guardada) | 1 s |
 | python -m experimentos.rondas | V2: tiempos al variar N/T y calidad al variar p | — |
+| python -m experimentos.vecinos | V3: tiempos al variar N y el grado, y calidad al variar α | 1 min 20 s |
+| python -m experimentos.exploracion_v3 | V3: tablas exploratorias de docs/03_variantes.md §V3.4 y §V3.10, con las funciones de vecinos.py | 1 min |
 | python -m experimentos.casos casos/profesora --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7 | Evidencia V2 en `nombre__V2_p0p2_s7/`, sin sobrescribir otros escenarios | 1 s |
 | python -m experimentos.casos casos/profesora --variante V2 --seleccion A --probabilidad-falla 0.2 | V1 y V2 combinadas, en `nombre__A__V2_p0p2_s0/` | 1 s |
 | python -m experimentos.figuras_informe (o figuras_variantes) | Figuras del documento de formulación (o de las variantes) | 10 s |
@@ -498,8 +554,8 @@ Se abre con streamlit run app/principal.py y queda disponible en http://localhos
 
 - **Cargar caso:** se sube un JSON o se elige uno guardado (primero los de la profesora y luego los de ejemplo), y se elige el algoritmo de selección: el voraz por ganancia de la solución base o los algoritmos A y B de la variante V1. El caso se resuelve en el momento y se puede guardar como evidencia con el mismo resultado que da la línea de comandos.
 - **Evidencias:** tabla con todos los casos de resultados/casos; al seleccionar una fila se ve su detalle.
-- **Modo demo:** casos sintéticos con el modelo de la profesora y controles para N, T, k, P, B, densidad y semilla. Indica si el cupo restringe, compara los algoritmos base/V1 contra el óptimo y permite simular V2 con probabilidad de falla y semilla reproducible.
-- **Experimentos:** las gráficas de tiempo medido contra la teoría y de calidad, en cinco pestañas: Parte 1, Parte 2 con cobertura, Parte 2 con influencia y variantes V1/V2.
+- **Modo demo:** casos sintéticos con el modelo de la profesora y controles para N, T, k, P, B, densidad y semilla. Indica si el cupo restringe, compara los algoritmos base/V1 contra el óptimo, permite simular V2 con probabilidad de falla y semilla reproducible, y con la casilla "V3: efecto de vecinos" resuelve el caso con el reparto de la V3 para el α elegido. En la vista de V3 el resumen por ronda agrega el óptimo del reparto y el valor del reparto sin ver vecinos, y la pestaña Reparto muestra las unidades propias y el aporte de los vecinos en lugar del nivel de agua, porque U_α no es separable. El óptimo de V3 se calcula si hay a lo sumo 50 000 repartos por ronda.
+- **Experimentos:** las gráficas de tiempo medido contra la teoría y de calidad, en seis pestañas: Parte 1, Parte 2 con cobertura, Parte 2 con influencia y variantes V1, V2 y V3.
 
 Para un caso de la profesora la vista muestra los supuestos, las métricas totales, el resumen por ronda y el presupuesto usado por cada nodo contra su tope. Para la ronda elegida muestra además la selección paso a paso, el mapa de influencia de los participantes, el reparto como nivel de agua, las trazas en tablas y la verificación de cada restricción. La Figura 5 muestra esa vista con el caso de 15 nodos y la Figura 6 la tabla de evidencias.
 
@@ -528,6 +584,7 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_rondas.py | 7 | V2: reproducción de fallas, casos p = 0 y p = 1, ronda intermedia con todos caídos, selección solo de nodos disponibles y presupuestos dentro de sus topes |
 | tests/test_config.py | 9 | Otra utilidad de reparto y conjunta, quitar restricciones, otros nombres de campos y V2 combinada con A y B |
 | tests/test_csv.py | 2 | Que los CSV se escriban en UTF-8 con BOM, con tildes y símbolos, y con encabezado aunque no haya filas |
+| tests/test_vecinos.py | 17 | V3: igual a la Parte 1 con α = 0 o sin aristas, restricciones, exacto contra un juez que prueba todo, cota del Teorema V3.1, reevaluación perezosa contra el voraz que recalcula todo, contraejemplo de la sección V3.4, Lema V3.2, cota continua, generador, el caso de la profesora y los supuestos de ada/config.py (√x y sin tope) |
 
 ### 12.2 Casos propios
 
@@ -604,7 +661,7 @@ Se escribe un estado con dos métodos, ganancia(i) y agregar(j), y una función 
 - **Costo del algoritmo B.** Es O(N⁵·k): la solución por rondas solo lo acepta con N ≤ 50, y el modo demo, con N ≤ 32.
 - **Rondas miopes.** Cada ronda se resuelve por separado, sin reservar presupuesto para las siguientes.
 - **Fallas simplificadas.** V2 supone fallas independientes, con la misma probabilidad, que duran una ronda y se conocen antes de seleccionar.
-- **V3 pendiente.** El efecto de los nodos vecinos no está implementado.
+- **Efecto de vecinos (V3).** Solo se modela α ≥ 0 (los vecinos ayudan); con α < 0 la utilidad puede quedar sin definir y se pierde la garantía. El efecto actúa solo entre los participantes de la ronda y la selección no lo tiene en cuenta. El óptimo de referencia solo se calcula con a lo sumo 200 000 repartos por ronda (50 000 en el modo demo).
 - **Óptimo de referencia limitado.** La fuerza bruta solo se calcula con a lo sumo 200 000 grupos por revisar.
 - **Costo de la selección.** Cada evaluación de la ganancia recorre los N nodos, así que la selección cuesta O(N²·k). Con miles de nodos y un grafo completo sería lenta; con grafos dispersos se podría recorrer solo a los vecinos.
 - **Tamaño de la traza.** La traza del reparto guarda una fila por unidad entregada. En el formato provisional, con B > 5 000, solo se guarda el resumen por nodo.

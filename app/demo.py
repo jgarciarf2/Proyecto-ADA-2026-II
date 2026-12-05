@@ -1,6 +1,6 @@
 """
 Modo demo: casos sintéticos con el modelo de la profesora (grafo de influencia, T rondas,
-cupo k y presupuesto de participación P), para explicar en vivo las soluciones base, V1 y V2.
+cupo k y presupuesto de participación P), para explicar en vivo las soluciones base, V1, V2 y V3.
 """
 import json
 from math import comb
@@ -11,11 +11,13 @@ import streamlit as st
 from ada.casos_red import caso_red_sintetico, leer_caso_red
 from ada.variantes.costos import k_max
 from ada.variantes.rondas import resolver_caso_red_v2
+from ada.variantes.vecinos import resolver_caso_red_v3
 from app.estilos import aviso, encabezado, nota
 from app.paginas import SELECCION_UI, _resolver
 from app.vista_resultado import mostrar
 
 LIMITE_B_DEMO = 5_000        # grupos de 3 nodos: con N ≤ 32 el algoritmo B responde en pocos segundos
+LIMITE_EXACTO_V3 = 50_000    # repartos por ronda para el óptimo de V3: unos 0,2 s cada ronda
 
 
 def modo_demo():
@@ -37,6 +39,10 @@ def modo_demo():
                                      help="Simula fallas temporales independientes antes de cada ronda.")
         p_falla = st.slider("Probabilidad de falla (p)", 0.0, 1.0, 0.2, step=0.05,
                             disabled=not simular_fallas)
+        con_vecinos = st.checkbox("V3: efecto de vecinos", value=False,
+                                  help="El presupuesto que recibe un nodo también le sirve a sus vecinos dentro "
+                                       "del grupo: yᵢ = xᵢ + α·Σⱼ wᵢⱼ·xⱼ.")
+        alpha = st.slider("Fuerza del efecto (α)", 0.0, 1.0, 0.5, step=0.05, disabled=not con_vecinos)
 
     datos = caso_red_sintetico(f"demo_N{N}_T{T}_k{k}_P{P}", N, T, k, B, P, R=max(1, B), densidad=densidad,
                                semilla=int(semilla))
@@ -82,3 +88,14 @@ def modo_demo():
              "La semilla fija hace reproducible esta simulación.")
         res_v2 = resolver_caso_red_v2(caso, float(p_falla), semilla_fallas=int(semilla), con_optimo=True)
         mostrar(datos, res_v2, clave=f"demo-v2-{int(p_falla * 100)}-{int(semilla)}")
+
+    if con_vecinos:
+        st.divider()
+        encabezado("V3 · efecto de vecinos", "El presupuesto de un nodo también mejora la utilidad de sus vecinos "
+                                             "dentro del grupo.", "vecinos")
+        nota(f"Con α = {alpha:.2f}, cada nodo aprovecha yᵢ = xᵢ + α·Σⱼ wᵢⱼ·xⱼ, con los mismos pesos de influencia del "
+             "grafo. La selección es la del voraz por ganancia; cambia solo el reparto, que ahora usa el voraz por "
+             "unidades con la ganancia real (cota 1 − 1/e). El óptimo del reparto se calcula por enumeración "
+             f"si hay como mucho {LIMITE_EXACTO_V3:,} repartos por ronda.".replace(",", " "))
+        res_v3 = resolver_caso_red_v3(caso, float(alpha), con_optimo=True, max_repartos=LIMITE_EXACTO_V3)
+        mostrar(datos, res_v3, clave=f"demo-v3-{int(alpha * 100)}-{int(semilla)}")

@@ -13,8 +13,8 @@ from experimentos.comun import RAIZ
 def experimentos():
     encabezado("Experimentos", "Tiempo medido contra la función de eficiencia teórica y calidad contra el óptimo. "
                                "Se generan con los scripts de experimentos/.", "grafica")
-    p1, p2, p3, p4, p5 = st.tabs(["Parte 1: reparto", "Parte 2: selección", "Parte 2: influencia",
-                                 "Variante V1: costos", "Variante V2: fallas"])
+    p1, p2, p3, p4, p5, p6 = st.tabs(["Parte 1: reparto", "Parte 2: selección", "Parte 2: influencia",
+                                     "Variante V1: costos", "Variante V2: fallas", "Variante V3: vecinos"])
     with p1:
         _figura("parte1/variaN.png", "Tiempo al variar N con B fijo",
                 "Izquierda: tiempo medido y la curva c₁·N + c₂·B·log₂N ajustada. Derecha: medido / predicho.")
@@ -50,6 +50,19 @@ def experimentos():
                 "El costo crece linealmente con las rondas, con N, k y B fijos.")
         _figura("variantes/v2/calidad_falla.png", "Utilidad al variar la probabilidad p",
                 "Media y desviación estándar de ejecuciones con semillas reproducibles.")
+    with p6:
+        nota("Reparto con efecto de los vecinos, yᵢ = xᵢ + α·Σⱼ wᵢⱼ·xⱼ. Genera los archivos con "
+             "<code>python -m experimentos.vecinos</code>.")
+        _figura("variantes/v3/calidad.png", "Calidad contra el óptimo y contra la cota continua",
+                "Izquierda: 300 instancias pequeñas por α contra el óptimo exacto; repartir sin ver a los vecinos "
+                "pierde hasta un 17 %. Derecha: instancias grandes contra la cota superior de Frank-Wolfe.")
+        _figura("variantes/v3/variaN.png", "Tiempo al variar N (d = 8)",
+                "Compara el tiempo medido con c₁·G + c₂·E·log₂N, donde E son las evaluaciones de la ganancia "
+                "y G lo que cuestan.")
+        _figura("variantes/v3/variaD.png", "Tiempo al variar el grado promedio d (N = 800)",
+                "Cada ganancia recorre los vecinos del nodo, así que el costo crece con d.")
+        _figura("variantes/v3/reevaluaciones.png", "Reevaluaciones por unidad contra el peor caso",
+                "La reevaluación perezosa revisa unos pocos nodos por unidad, lejos del peor caso R = N.")
 
 
 def _figura(ruta, titulo, texto):

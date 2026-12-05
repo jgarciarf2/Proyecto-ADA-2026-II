@@ -68,3 +68,25 @@ class InstanciaCostos:
     @property
     def N(self):
         return len(self.a)
+
+
+@dataclass(frozen=True)
+class InstanciaVecinos:
+    """
+    Variante V3: reparto de B unidades entre k' participantes con efecto de vecinos.
+    vecinos[j] = [(i, w_ij), ...] con i != j (listas de adyacencia simétricas), alpha >= 0
+    es la fuerza del efecto y r[i] el saldo de cada nodo.
+    """
+    a: list
+    vecinos: list
+    alpha: float
+    r: list
+    B: int
+
+    @property
+    def N(self):
+        return len(self.a)
+
+    @property
+    def grado_promedio(self):
+        return sum(len(v) for v in self.vecinos) / len(self.vecinos) if self.vecinos else 0.0
