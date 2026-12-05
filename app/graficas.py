@@ -208,12 +208,18 @@ def presupuesto_por_nodo(uso, rondas):
         fig.add_bar(x=[etiqueta_nodo(n) for n in nodos], y=[recibido.get(n, 0) for n in nodos],
                     name=f"ronda {r['ronda']}", marker_color=tonos[j % len(tonos)],
                     hovertemplate=f"ronda {r['ronda']}<br>%{{x}}: %{{y}} unidades<extra></extra>")
-    tope = max(p["tope"] for p in uso)
-    fig.add_shape(type="line", xref="paper", x0=0, x1=1, y0=tope, y1=tope,
-                  line=dict(color=ROJO, dash="dash", width=1.5))
-    fig.add_annotation(xref="paper", x=0.01, y=tope, text=f"tope por nodo = {tope}", showarrow=False,
-                       xanchor="left", yanchor="bottom", font=dict(color=ROJO, size=11),
-                       bgcolor="rgba(255,255,255,.85)")
+    topes = [p["tope"] for p in uso]
+    tope = max(max(topes), 1)
+    if len(set(topes)) == 1:
+        fig.add_shape(type="line", xref="paper", x0=0, x1=1, y0=tope, y1=tope,
+                      line=dict(color=ROJO, dash="dash", width=1.5))
+        fig.add_annotation(xref="paper", x=0.01, y=tope, text=f"tope por nodo = {tope}", showarrow=False,
+                           xanchor="left", yanchor="bottom", font=dict(color=ROJO, size=11),
+                           bgcolor="rgba(255,255,255,.85)")
+    else:                                  # topes distintos: una marca roja sobre cada nodo
+        fig.add_scatter(x=[etiqueta_nodo(n) for n in nodos], y=topes, mode="markers", name="tope de cada nodo",
+                        marker=dict(symbol="line-ew-open", size=34, color=ROJO, line=dict(width=2.5)),
+                        hovertemplate="%{x}: tope %{y}<extra></extra>")
     fig.update_layout(barmode="stack", legend_traceorder="normal")
     fig.update_xaxes(type="category")
     fig.update_yaxes(title_text="unidades de presupuesto", range=[0, tope * 1.18])

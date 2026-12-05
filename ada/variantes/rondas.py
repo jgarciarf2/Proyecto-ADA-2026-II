@@ -29,31 +29,41 @@ def generar_fallas(N, T, probabilidad, semilla):
 
 
 def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True,
-                         seleccion="ganancia", supuestos=None):
+                         seleccion="ganancia", supuestos=None, fallas=None, repartidor=None):
     """Resuelve un caso con fallas temporales conocidas al inicio de cada ronda.
 
     Cada ronda reutiliza la selección pedida (voraz por ganancia, o A y B de la V1)
     con las restricciones k y P, y luego el reparto óptimo de ruido con topes por nodo. El tiempo total medido
     incluye generar fallas, seleccionar y repartir en cada ronda, igual que el
     cronómetro base excluye la serialización y la escritura de archivos.
+
+    fallas: lista con el conjunto de nodos caídos de cada ronda (índices), cuando el caso
+    las trae fijadas; entonces no se usan probabilidad_falla ni semilla_fallas.
+    repartidor: el reparto de cada ronda, como en resolver_caso_red (None = el de la Parte 1).
     """
-    if not 0 <= probabilidad_falla <= 1:
-        raise ValueError("probabilidad_falla debe estar entre 0 y 1")
-    if not isinstance(semilla_fallas, int):
-        raise ValueError("semilla_fallas debe ser un entero")
+    fijadas = fallas is not None
+    if not fijadas:
+        if not 0 <= probabilidad_falla <= 1:
+            raise ValueError("probabilidad_falla debe estar entre 0 y 1")
+        if not isinstance(semilla_fallas, int):
+            raise ValueError("semilla_fallas debe ser un entero")
+    elif len(fallas) != caso.T:
+        raise ValueError(f"fallas tiene {len(fallas)} rondas y el caso tiene T = {caso.T}")
     s = supuestos or config.SUPUESTOS
     validar_seleccion(caso, seleccion)
 
     usado = [0] * caso.N
     rondas = []
-    fallas_por_ronda = iter(generar_fallas(caso.N, caso.T, probabilidad_falla, semilla_fallas))
+    fallas_por_ronda = (iter(generar_fallas(caso.N, caso.T, probabilidad_falla, semilla_fallas)) if not fijadas
+                        else iter({"disponibles": set(range(caso.N)) - set(c), "caidos": set(c)} for c in fallas))
     for t in range(1, caso.T + 1):
         t0 = time.perf_counter()
         fallas = next(fallas_por_ronda)
         t_fallas = time.perf_counter() - t0
         disponibles = fallas["disponibles"]
         caidos = fallas["caidos"]
-        res = _ronda(caso, t, usado, con_optimo, seleccion, disponibles=disponibles, supuestos=s)
+        res = _ronda(caso, t, usado, con_optimo, seleccion, disponibles=disponibles, supuestos=s,
+                     repartidor=repartidor)
         res["disponibles"] = [caso.ids[i] for i in sorted(disponibles)]
         res["caidos"] = [caso.ids[i] for i in sorted(caidos)]
         seleccionados = set(res["seleccion"])
@@ -77,7 +87,8 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
         # solo con A o B: así la evidencia V2 con el voraz no cambia
         **({"seleccion": SELECCIONES[seleccion]} if seleccion != "ganancia" else {}),
         "N": caso.N, "T": caso.T, "k": caso.k, "B": caso.B, "P": caso.P,
-        "probabilidad_falla": probabilidad_falla, "semilla_fallas": semilla_fallas,
+        **({"probabilidad_falla": probabilidad_falla, "semilla_fallas": semilla_fallas} if not fijadas
+           else {"fallas": "fijadas en el caso"}),
         "rondas": rondas,
         "utilidad_conjunta_total": sum(r["utilidad_conjunta"] for r in rondas),
         "utilidad_reparto_total": sum(r["utilidad_reparto"] for r in rondas),
@@ -87,7 +98,8 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
         "verificacion_global": global_ok, "cumple_todo": todas_cumplen(todas),
         "tiempo_s": {"total": sum(r["tiempo_s"]["total"] for r in rondas)},
         "supuestos": [
-            "fallas Bernoulli independientes entre nodos y rondas, con probabilidad común p",
+            "fallas Bernoulli independientes entre nodos y rondas, con probabilidad común p" if not fijadas
+            else "fallas fijadas en el caso: los nodos caídos de cada ronda vienen en la entrada",
             "fallas temporales conocidas al inicio de la ronda; el nodo vuelve en la siguiente",
             "una falla no consume el presupuesto acumulado de ruido del nodo",
             f"{s.texto_reparto()} y utilidad de {s.conjunta.nombre} según el modelo base"],

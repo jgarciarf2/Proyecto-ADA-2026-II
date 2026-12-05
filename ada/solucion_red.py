@@ -120,7 +120,8 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, s
     costo = sum(caso.costos[i] for i in S)
     verificaciones = (
         verificar_seleccion(S, caso.N, k)
-        + [_registro("costo de participacion <= P", costo <= P, f"costo = {costo}, P = {P}")]
+        + ([_registro("costo de participacion <= P", costo <= P, f"costo = {costo}, P = {P}")]
+           if s.exigir_costos else [])
         + verificar_reparto(x, caso.B)
         + [_registro("x_i <= presupuesto restante", all(xi <= restante[i] for i, xi in zip(S, x)),
                      "ningún nodo pasa su presupuesto restante")]

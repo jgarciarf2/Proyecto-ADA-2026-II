@@ -18,6 +18,7 @@ Cuál utilidad conjunta se usa se elige en ada/config.py.
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from ada.parte2 import cobertura
 from ada.parte2.voraz import voraz_general
 
 
@@ -106,3 +107,13 @@ def f_suma(S, a, W):
 INFLUENCIA = UtilidadConjunta("influencia", "f(S) = Σᵥ aᵥ·(1 − Πᵤ∈S (1 − wᵤᵥ)), con wᵥᵥ = 1",
                               f_influencia, EstadoInfluencia)
 SUMA = UtilidadConjunta("suma", "f(S) = Σᵤ∈S aᵤ", f_suma, EstadoSuma)
+
+
+def f_cobertura(S, conjuntos, pesos):
+    """Cobertura ponderada de la Parte 2 (monótona y submodular, Lema 1). O(Σ |D_i|)."""
+    return float(cobertura.f(S, conjuntos, pesos))
+
+
+# Casos de V1 y V2 de la profesora: aquí "a" son los conjuntos que cubre cada nodo y "W" los pesos.
+COBERTURA = UtilidadConjunta("cobertura", "f(S) = |∪ᵢ∈S cubreᵢ| (elementos distintos cubiertos)",
+                             f_cobertura, cobertura.EstadoCobertura)

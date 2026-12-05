@@ -15,7 +15,7 @@ def guardar_evidencia(datos, res, salida):
     escribir_json(os.path.join(salida, "resultado.json"), {"entrada": datos, "resultado": res})
     rondas = res["rondas"] if res.get("formato") == "red" else [res]
     con_ronda = lambda clave: [{"ronda": r.get("ronda", 1), **fila} for r in rondas for fila in r[clave]]
-    v3 = res.get("variante") == "V3"
+    v3 = res.get("variante") == "V3"            # el modelo con α (§V3.2) y el caso V3 de la profesora (con γ)
     # columnas fijas: si una ronda no tiene participantes, el CSV queda con encabezado y sin filas.
     # En V3 la traza agrega reevaluaciones y efecto_vecinos (cuánto sube y en cada vecino) y el
     # reparto agrega entrada_efectiva yᵢ.
@@ -39,17 +39,18 @@ def guardar_evidencia(datos, res, salida):
 
 def _guardar_reparto_v3(res, rondas, salida):
     """
-    V3: por ronda, el voraz contra el óptimo por enumeración (si se calculó), la cota del
-    Teorema V3.1 y el reparto de la Parte 1 que no ve a los vecinos, evaluado con el efecto. O(T).
+    V3: por ronda, el voraz contra el óptimo (si se calculó), la cota del Teorema V3.1 y el
+    reparto de la Parte 1 que no ve a los vecinos, evaluado con el efecto. O(T).
+    En el caso V3 de la profesora (modelo con γ, §V3.15) no hay α ni cota: esas columnas quedan vacías.
     """
     filas = []
     for r in rondas:
-        opt, sin, g = r["optimo_reparto"], r["reparto_sin_vecinos"], r["garantia_v3"]
+        opt, sin, g = r.get("optimo_reparto"), r["reparto_sin_vecinos"], r.get("garantia_v3")
         voraz = r["utilidad_reparto"]
-        filas.append({"ronda": r["ronda"], "alpha": res["alpha"], "unidades_posibles": g["m"],
+        filas.append({"ronda": r["ronda"], "alpha": res.get("alpha", ""), "unidades_posibles": g["m"] if g else "",
                       "U_voraz": voraz, "U_optimo": opt["valor"] if opt else "",
                       "voraz_sobre_optimo": (voraz / opt["valor"] if opt["valor"] > 0 else 1.0) if opt else "",
-                      "cota_teorema": g["cota"], "U_sin_ver_vecinos": sin["valor"],
+                      "cota_teorema": g["cota"] if g else "", "U_sin_ver_vecinos": sin["valor"],
                       "ganancia_por_ver_vecinos": voraz - sin["valor"],
                       "reparto_voraz": " ".join(f"{p['nodo']}={p['unidades']}" for p in r["reparto"]),
                       "reparto_optimo": " ".join(f"{n}={x}" for n, x in opt["reparto"].items()) if opt else "",
