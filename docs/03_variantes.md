@@ -6,7 +6,7 @@ El enunciado (§4.4) pide tres variantes obligatorias. Este documento usa la mis
 
 - **V1: costos de participación** (implementada; issue #11).
 - **V2: rondas con fallas** (formalizada e implementada; evidencia experimental en esta sección y en `resultados/variantes/v2/`).
-- **V3: nodos vecinos** (formalizada y analizada en esta sección, issue #14; implementación pendiente, issue #15).
+- **V3: nodos vecinos** (formalizada y analizada en esta sección, issue #14; implementada con pruebas y experimentos, issue #15; evidencia en `resultados/variantes/v3/`).
 
 Las figuras se generan con `python -m experimentos.figuras_variantes`.
 
@@ -733,7 +733,7 @@ $$
 
   porque cada factor (k′ + i)/i vale al menos 2 cuando i ≤ k′ − 1. Ahí el número de repartos es exponencial en k′.
 
-En resumen, la enumeración es práctica solo cuando k′ o B son pequeños. En el caso de la profesora (k′ = 5, B = 30) son C(34, 4) = 46 376 repartos, y el prototipo de la sección V3.10, que evalúa cada reparto desde cero, tarda entre 0,2 y 1,4 s por ronda según la máquina y su carga (lo medimos en dos máquinas y en varias corridas). Sirve como juez en las pruebas y en el caso de la profesora, pero no como algoritmo de producción.
+En resumen, la enumeración es práctica solo cuando k′ o B son pequeños. En el caso de la profesora (k′ = 5, B = 30) son C(34, 4) = 46 376 repartos, y `exacto_vecinos`, que actualiza y al bajar en la recursión, tarda entre 0,2 y 0,6 s por ronda según α y la carga de la máquina (la mediana de 5 ejecuciones quedó entre 0,20 y 0,45 s). La primera versión del prototipo, que evaluaba cada reparto desde cero, tardaba entre 0,2 y 1,4 s. Sirve como juez en las pruebas y en el caso de la profesora, pero no como algoritmo de producción.
 
 No sabemos si el reparto de la V3 es NP-difícil, y no lo afirmamos. Para lo que pide la variante no hace falta: el voraz tiene garantía demostrada y la enumeración da el óptimo donde hay que compararlo.
 
@@ -745,7 +745,7 @@ Antes de implementar, comparamos las alternativas con un prototipo, `experimento
 - la búsqueda de contraejemplos con 2 nodos (al final de esta sección);
 - las dos tablas de esta sección.
 
-**Estos números son exploratorios**: el prototipo escribe los algoritmos de la forma más directa posible, sin el voraz perezoso, y es una segunda versión del algoritmo. El README pide una sola versión de cada algoritmo, así que cuando exista `ada/variantes/vecinos.py` (issue #15) el prototipo debe usarlo o quitarse.
+**Estos números son exploratorios**: se obtuvieron antes de implementar, para elegir el algoritmo, con una versión directa de los algoritmos, sin el voraz perezoso. Ahora `experimentos/exploracion_v3.py` usa las funciones de `ada/variantes/vecinos.py`, así que hay una sola versión de cada algoritmo, y con ellas reproduce exactamente las mismas tablas y el mismo ejemplo. La validación experimental de la implementación está en la sección V3.13.
 
 **Instancias aleatorias.** 600 instancias por valor de α: 200 para cada k′ ∈ {3, 4, 5}. Coeficientes aᵢ ∈ [5, 13] como en el generador de casos de la profesora, pesos wᵢⱼ ∈ {0,05; 0,10; …; 0,85}, densidad del grafo 0,3, 0,6 o 1, B ∈ [4, 14] y saldos rᵢ ∈ [2, 10]. La razón es U_α del algoritmo dividida por el óptimo de la enumeración exacta.
 
@@ -787,14 +787,113 @@ En este caso el voraz V3 encuentra el óptimo para todos los α. Al crecer α, e
 - **La selección no ve el efecto.** S se elige con f, sin mirar U_α. Elegir S y x a la vez es otro problema, que la variante no pide.
 - **Supuestos del modelo.** Los pesos del efecto son los mismos de influencia (wᵢⱼ), el efecto actúa solo entre participantes y no gasta saldo. Son decisiones nuestras y están en la sección V3.1; hay que preguntarle a la profesora si los acepta (pregunta 5 del README).
 
-### V3.12 Lo que queda para la implementación
+### V3.12 Implementación
 
-El issue #15 implementa esta sección y el #33 genera la evidencia por caso:
+La variante está en `ada/variantes/vecinos.py` (issue #15). La evidencia por caso, con `experimentos.casos`, es parte del issue #33.
 
-- `ada/variantes/vecinos.py` con VORAZ-VECINOS, su T(n) en el docstring, y una traza de cada unidad que muestre a qué nodo se le dio, su ganancia y cómo cambió la entrada efectiva de sus vecinos.
-- Pruebas: que con α = 0 dé lo mismo que `voraz_heap`; que se respeten Σ xᵢ ≤ B y xᵢ ≤ rᵢ; contra la enumeración exacta en instancias pequeñas, incluido el ejemplo de la sección V3.4; y que la razón nunca baje de 1 − (1 − 1/B)^B.
-- Experimentos: tiempo al variar k′ y d con al menos 5 tamaños, contra la función de la sección V3.8; y calidad al variar α, como en la sección V3.10, usando la relajación continua como cota superior para las instancias grandes.
-- Que `experimentos/exploracion_v3.py` use las funciones de `ada/variantes/vecinos.py` en lugar de sus propias versiones, o que se quite, para que haya una sola versión del algoritmo.
+| Función | Qué hace | Costo |
+|---|---|---|
+| `voraz_vecinos(a, vecinos, alpha, r, B, traza=None, contar=False, g=log1p)` | VORAZ-VECINOS de la sección V3.6, con reevaluación perezosa | O(k′d + Σₜ Rₜ·(d + log k′)) |
+| `exacto_vecinos(a, vecinos, alpha, r, B, g=log1p)` | Enumeración de la sección V3.9; mantiene y al bajar en la recursión, así que cada reparto completo cuesta O(k′) | O(C(B + k′ − 1, k′ − 1)·k′) |
+| `cota_superior_continua(a, vecinos, alpha, r, B)` | Cota superior por Frank-Wolfe sobre la relajación continua (sección V3.5), solo con g(y) = ln(1 + y) | O(k′(1 + d) + k′ log k′) por iteración |
+| `mejorar_transferencias(x, a, vecinos, alpha, r, g=log1p)` | Búsqueda local opcional por transferencias de una unidad | O(k′²·k′(1 + d)) por pasada |
+| `utilidad_vecinos`, `entradas_efectivas` | U_α(x) e y = Mx recalculados desde cero, para verificar | O(k′(1 + d)) |
+| `resolver_caso_red_v3(caso, alpha, …, supuestos=None)` | Caso de la profesora con T rondas: la selección base y el reparto con vecinos | O(T·(N²k + kd + Bk(d + log k))) |
+
+Los vecinos se pasan como listas de adyacencia, vecinos[j] = [(i, wᵢⱼ), …], que es la representación que supone la sección V3.8. En los casos de la profesora la matriz W es densa, y `vecinos_desde_matriz(W, S)` arma esas listas en O(k′²), lo que no cambia el orden de la ronda porque la selección ya cuesta O(N²k).
+
+Para no copiar el ciclo de las rondas, `resolver_caso_red` de `ada/solucion_red.py` recibe un parámetro opcional `repartidor`. Por defecto es el reparto de la Parte 1 (`_reparto_base`), y la V3 le pasa el suyo. Con α = 0 el reparto de la V3 coincide unidad por unidad con el de la solución base, y lo comprueba una prueba. Con este cambio, la base, V1 y V2 dan exactamente el mismo resultado que antes en todos los casos de la profesora y los propios.
+
+**Supuestos (`ada/config.py`).** La V3 respeta los mismos supuestos que la solución base:
+
+- `utilidad_reparto`: el modelo es U(x) = Σ aᵢ·g(yᵢ), donde g es la utilidad configurada con aᵢ = 1. Por defecto g(y) = ln(1 + y), que es el modelo de esta sección; con `UtilidadRaiz`, g(y) = √y. Los Lemas V3.1 y V3.2 solo usan que g sea creciente y cóncava para y ≥ 0, así que el Teorema V3.1 se mantiene. La cota continua no se usa en las rondas y queda solo para ln(1 + y), porque con √y el gradiente no está acotado en y = 0.
+- `exigir_tope`: el repartidor recibe el saldo de cada nodo ya calculado por la ronda base, así que sin tope el saldo no limita, igual que en la base.
+- `conjunta`, `exigir_cupo` y `exigir_costos` actúan en la selección, que es la de la base.
+
+Cada ronda de la V3 agrega al resultado:
+
+- `optimo_reparto`: el óptimo por enumeración, si hay a lo sumo 200 000 repartos (unos 0,2 s cada 50 000).
+- `reparto_sin_vecinos`: el reparto de la Parte 1, que no ve a los vecinos, evaluado con U_α. Sirve para ver cuánto se gana al tenerlos en cuenta.
+- En cada fila del reparto, la `entrada_efectiva` yᵢ.
+- En cada unidad de la traza, las `reevaluaciones` y el aumento de y en cada vecino (`efecto_vecinos`).
+
+**Pruebas** (`tests/test_vecinos.py`, 17 pruebas):
+
+- con α = 0, o con un grafo sin aristas, el reparto es idéntico al de `voraz_heap`;
+- se cumplen Σ xᵢ ≤ B y 0 ≤ xᵢ ≤ rᵢ, y se usan todas las unidades posibles;
+- el exacto coincide con un juez que prueba todos los repartos;
+- el voraz nunca baja de 1 − (1 − 1/m)^m del óptimo, con m = mín(B, Σ rᵢ) (Teorema V3.1);
+- la reevaluación perezosa elige en cada unidad un nodo de ganancia máxima, como el voraz que recalcula todo;
+- se reproducen el contraejemplo de la sección V3.4 y el óptimo local de la búsqueda local;
+- se cumple numéricamente el Lema V3.2 (rendimientos decrecientes);
+- la cota continua nunca queda por debajo del óptimo entero;
+- el generador es reproducible y da el grado pedido;
+- con α = 0, el caso de la profesora reproduce la solución base;
+- casos con vecinos: todas las verificaciones se cumplen, el resultado se serializa a JSON y se rechaza α < 0;
+- con otros supuestos: con uᵢ = aᵢ·√x la V3 usa √y, coincide con la base cuando α = 0 y cumple la cota; sin el tope por nodo coincide con la base sin tope.
+
+**Interfaz.** El Modo demo tiene la casilla "V3: efecto de vecinos" y un control para α. Muestra el resumen por ronda con el óptimo del reparto y el valor sin ver vecinos, y en la pestaña Reparto una gráfica con las unidades propias y el aporte de los vecinos. En una ronda de V3 no se dibuja el nivel de agua, porque U_α no es separable. La página Experimentos tiene la pestaña "Variante V3: vecinos".
+
+### V3.13 Validación experimental
+
+Todo se regenera con `python -m experimentos.vecinos` (alrededor de 1 min 20 s) y queda en `resultados/variantes/v3/`.
+
+**Tiempo.** Instancias de `instancia_vecinos` (generadores.py) con grado promedio exacto, α = 0,5, B = 4N, para que cada nodo reciba varias unidades, y saldos que no restringen. Es la mediana de 7 ejecuciones después de una de calentamiento. N es el número de participantes k′.
+
+El peor caso de la sección V3.8 supone Rₜ = k′ reevaluaciones por unidad, pero en la práctica son muchas menos, así que el peor caso no predice el tiempo medido. Por eso contamos lo que el algoritmo hace de verdad, con su contador opcional:
+
+- E: las evaluaciones de la ganancia;
+- G: la suma de (1 + grado) sobre esas evaluaciones, que es lo que cuesta la línea 7.
+
+Como en la Parte 1, el O(·) esconde dos constantes distintas, una por término de la ganancia y otra por nivel del montículo. Las ajustamos por mínimos cuadrados con los 12 puntos juntos:
+
+$$
+t \approx c_1\, G + c_2\, E \log_2 N, \qquad c_1 = 3{,}04 \times 10^{-7}\ \text{s},\quad c_2 = 2{,}63 \times 10^{-7}\ \text{s},\quad R^2 = 0{,}9945
+$$
+
+| N (d = 8) | Tiempo (ms) | Evaluaciones E | Reevaluaciones por unidad | Medido / predicho |
+|---:|---:|---:|---:|---:|
+| 100 | 12,2 | 3 709 | 8,0 | 0,66 |
+| 200 | 28,1 | 7 404 | 8,0 | 0,72 |
+| 400 | 63,3 | 15 437 | 8,4 | 0,73 |
+| 800 | 120,6 | 31 167 | 8,5 | 0,66 |
+| 1 600 | 345,9 | 61 683 | 8,4 | 0,91 |
+| 3 200 | 855,6 | 122 595 | 8,3 | 1,09 |
+
+| d (N = 800) | Tiempo (ms) | Evaluaciones E | Reevaluaciones por unidad | Medido / predicho |
+|---:|---:|---:|---:|---:|
+| 2 | 22,9 | 14 674 | 3,3 | 0,42 |
+| 4 | 52,4 | 20 569 | 5,2 | 0,58 |
+| 8 | 205,6 | 31 167 | 8,5 | 1,12 |
+| 16 | 487,3 | 50 174 | 14,4 | 1,12 |
+| 32 | 958,4 | 79 007 | 23,4 | 0,85 |
+| 64 | 3 026,7 | 121 170 | 36,6 | 1,02 |
+
+Lo que muestran las tablas:
+
+- **Las reevaluaciones no dependen de N y crecen con d**: unas 8 por unidad con d = 8, desde N = 100 hasta N = 3 200, contra un peor caso de k′ = 3 200 (Figura `reevaluaciones.png`). Crecen con d porque una unidad le cambia la ganancia a los nodos a distancia 2 del que la recibe, que son a lo sumo d² + d.
+- Con d fijo, el tiempo crece casi linealmente en N: 70 veces más tiempo para 32 veces más nodos. Esto coincide con un costo de E·(d + log N) con E ∝ N.
+- **El cociente queda entre 0,42 y 1,12**, con R² = 0,9945. La dispersión es parecida a la de los experimentos de V2 y se debe sobre todo al ruido de la máquina: la misma instancia (N = 800, d = 8) aparece en los dos barridos y midió 121 ms en uno y 206 ms en el otro. Al repetirla, la mediana de 7 ejecuciones varió entre 97 y 167 ms.
+
+**Calidad contra el óptimo exacto.** 300 instancias pequeñas por cada α (k′ de 2 a 5, B de 4 a 14, saldos de 2 a 10, grado al azar), las mismas para todos los α.
+
+| α | Sin ver vecinos: media | Sin ver vecinos: peor | Voraz V3: óptimas | Voraz V3: peor | Voraz V3 + búsqueda local: óptimas | Voraz V3 + búsqueda local: peor |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 1,0000 | 1,0000 | 300 | 1,0000 | 300 | 1,0000 |
+| 0,1 | 0,9997 | 0,9889 | 300 | 1,0000 | 300 | 1,0000 |
+| 0,25 | 0,9979 | 0,9620 | 295 | 0,9981 | 300 | 1,0000 |
+| 0,5 | 0,9914 | 0,8965 | 283 | 0,9922 | 298 | 0,9987 |
+| 0,75 | 0,9821 | 0,8616 | 279 | 0,9925 | 300 | 1,0000 |
+| 1 | 0,9747 | 0,8282 | 284 | 0,9900 | 298 | 0,9994 |
+
+**Calidad en instancias grandes.** Con N de 25 a 400 (d = 8, B = 4N, saldos rᵢ = 10) no se puede enumerar, así que comparamos contra la cota superior continua de Frank-Wolfe, que es mayor o igual que el óptimo entero. Por eso la razón es una cota inferior de la calidad real. En 5 instancias por cada combinación, la peor razón fue 0,99938 con α = 0,25, 0,99956 con α = 0,5 y 0,99985 con α = 1.
+
+Conclusiones:
+
+1. La implementación confirma el análisis exploratorio de la sección V3.10, ahora con el algoritmo oficial y otras instancias.
+2. **El voraz V3 nunca baja de 0,990 del óptimo**, muy por encima de la cota garantizada de 0,632, y en instancias grandes queda a menos del 0,07 % de la cota continua.
+3. **No ver a los vecinos cuesta hasta un 17 %** de la utilidad con α = 1.
+4. La búsqueda local acerca al óptimo casi todas las instancias, pero el voraz solo ya deja una brecha menor al 1 %, así que la búsqueda local queda como opcional.
 
 ### Referencias de la variante V3
 

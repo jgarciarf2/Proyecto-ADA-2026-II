@@ -31,9 +31,12 @@ def mostrar_red(entrada, res, clave):
     nota(f"N = {res['N']} nodos · {res['T']} rondas · k = {res['k']} por ronda · B = {res['B']} por ronda · "
          f"presupuesto de participación P = {res['P']} por ronda · selección: "
          f"{res.get('seleccion', 'voraz por ganancia')}")
+    es_v3 = res.get("variante") == "V3"
     if res.get("variante") == "V2":
         aviso(f"<b>V2 · probabilidad de falla p = {res['probabilidad_falla']:.2f}</b>. "
               + "; ".join(res["supuestos"]) + ".")
+    elif es_v3:
+        aviso(f"<b>V3 · efecto de vecinos α = {res['alpha']:.2f}</b>. " + "; ".join(res["supuestos"]) + ".")
     else:
         aviso("<b>Supuestos del modelo base</b> (falta confirmarlos con la profesora): "
               + "; ".join(res["supuestos"]) + ".")
@@ -42,7 +45,7 @@ def mostrar_red(entrada, res, clave):
         ("objetivo", f"Utilidad conjunta ({res['T']} rondas)", _f(res["utilidad_conjunta_total"]),
          f"igual al óptimo en {iguales} de {con_opt} rondas<br>óptimo por fuerza bruta en cada ronda", AZUL),
         ("capas", f"Utilidad del reparto ({res['T']} rondas)", _f(res["utilidad_reparto_total"]),
-         f"B = {res['B']} por ronda<br>reparto óptimo (voraz exacto)", AZUL),
+         (_subtitulo_v3(rondas) if es_v3 else f"B = {res['B']} por ronda<br>reparto óptimo (voraz exacto)"), AZUL),
         ("reloj", "Tiempo de la solución", f"{_f(res['tiempo_s']['total'] * 1e3)} ms",
          (f"{res['T']} rondas<br>fallas + selección + reparto" if res.get("variante") == "V2"
           else f"{res['T']} rondas<br>selección + reparto"), "#0f172a"),
@@ -58,6 +61,8 @@ def mostrar_red(entrada, res, clave):
         "f(S)": round(r["utilidad_conjunta"], 3),
         "Óptimo f(S)": round(r["optimo"]["valor"], 3) if r["optimo"] else "—",
         "U(x)": round(r["utilidad_reparto"], 3),
+        **({"Óptimo U(x)": round(r["optimo_reparto"]["valor"], 3) if r["optimo_reparto"] else "—",
+            "U sin ver vecinos": round(r["reparto_sin_vecinos"]["valor"], 3)} if es_v3 else {}),
         "Presupuesto repartido": f"{sum(f['unidades'] for f in r['reparto'])} / {res['B']}",
         **({"Nodos caídos": ", ".join(map(str, r.get("caidos", []))) or "ninguno"}
            if res.get("variante") == "V2" else {}),
@@ -98,22 +103,10 @@ def mostrar_red(entrada, res, clave):
                             key=f"{clave}-inf")
 
     with tab_rep:
-        pos = {str(i): n for n, i in enumerate(caso.ids)}
-        restante = {str(f["nodo"]): f["restante_antes"] for f in r["reparto"]}
-        utilidades = [UtilidadConTope(config.SUPUESTOS.utilidad_reparto(caso.a[n]), restante.get(str(i), caso.presupuesto_nodo[n]))
-                      for n, i in enumerate(caso.ids)]
-        fig, nivel, siguiente = graficas.reparto(SimpleNamespace(ids=caso.ids, utilidades=utilidades), r)
-        st.markdown("**El presupuesto de la ronda como nivel de agua**")
-        detalle = ""
-        if nivel is not None and siguiente is not None:
-            detalle = (f" La unidad entregada más baja vale {nivel:.4f} y la mejor que quedó sin entregar "
-                       f"vale {siguiente:.4f}.")
-        nota(f"Cada barra es una unidad para ese nodo, con {config.SUPUESTOS.texto_reparto()}. Si al nodo se le acaba su presupuesto "
-             "total, sus siguientes unidades valen 0 y no aparecen." + detalle)
-        st.plotly_chart(fig, width="stretch", key=f"{clave}-rep")
-        st.dataframe(pd.DataFrame(r["reparto"]).rename(columns={
-            "nodo": "Nodo", "unidades": "Unidades", "utilidad": "Utilidad uᵢ(xᵢ)",
-            "ultima_ganancia": "Última ganancia", "restante_antes": "Le quedaban"}), hide_index=True, width="stretch")
+        if es_v3:
+            _reparto_v3(r, res, clave)
+        else:
+            _reparto_base(caso, r, clave)
 
     with tab_traza:
         if res.get("variante") == "V2":
@@ -134,7 +127,8 @@ def mostrar_red(entrada, res, clave):
         st.markdown(f"**Traza del reparto, ronda {t}**")
         st.dataframe(pd.DataFrame(r["traza_reparto"]).rename(columns={
             "unidad": "Unidad", "nodo": "Nodo", "ganancia_marginal": "Ganancia marginal",
-            "unidades_acumuladas": "Unidades acumuladas", "utilidad_acumulada": "Utilidad acumulada"}),
+            "unidades_acumuladas": "Unidades acumuladas", "utilidad_acumulada": "Utilidad acumulada",
+            "reevaluaciones": "Reevaluaciones", "efecto_vecinos": "Aumento de yᵢ en los vecinos"}),
             hide_index=True, width="stretch", height=280)
         st.download_button("Descargar resultado.json", json.dumps({"entrada": entrada, "resultado": res},
                            ensure_ascii=False, indent=1), file_name=f"{res['caso']}_resultado.json",
@@ -157,3 +151,48 @@ def mostrar_red(entrada, res, clave):
     st.write("")
     st.markdown("**Verificación de todas las rondas juntas**")
     chips_verificacion(res["verificacion_global"])
+
+def _reparto_base(caso, r, clave):
+    """Parte 1: el presupuesto de la ronda como nivel de agua sobre utilidades separables."""
+    restante = {str(f["nodo"]): f["restante_antes"] for f in r["reparto"]}
+    utilidades = [UtilidadConTope(config.SUPUESTOS.utilidad_reparto(caso.a[n]), restante.get(str(i), caso.presupuesto_nodo[n]))
+                  for n, i in enumerate(caso.ids)]
+    fig, nivel, siguiente = graficas.reparto(SimpleNamespace(ids=caso.ids, utilidades=utilidades), r)
+    st.markdown("**El presupuesto de la ronda como nivel de agua**")
+    detalle = ""
+    if nivel is not None and siguiente is not None:
+        detalle = (f" La unidad entregada más baja vale {nivel:.4f} y la mejor que quedó sin entregar "
+                   f"vale {siguiente:.4f}.")
+    nota(f"Cada barra es una unidad para ese nodo, con {config.SUPUESTOS.texto_reparto()}. Si al nodo se le acaba su presupuesto "
+         "total, sus siguientes unidades valen 0 y no aparecen." + detalle)
+    st.plotly_chart(fig, width="stretch", key=f"{clave}-rep")
+    st.dataframe(pd.DataFrame(r["reparto"]).rename(columns={
+        "nodo": "Nodo", "unidades": "Unidades", "utilidad": "Utilidad uᵢ(xᵢ)",
+        "ultima_ganancia": "Última ganancia", "restante_antes": "Le quedaban"}), hide_index=True, width="stretch")
+
+
+def _subtitulo_v3(rondas):
+    con_opt = [x for x in rondas if x.get("optimo_reparto")]
+    iguales = sum(1 for x in con_opt if abs(x["utilidad_reparto"] - x["optimo_reparto"]["valor"]) < 1e-9)
+    if con_opt:
+        return f"igual al óptimo en {iguales} de {len(con_opt)} rondas<br>voraz con vecinos, cota 1 − 1/e"
+    return "voraz con vecinos, cota 1 − 1/e<br>óptimo no calculado (demasiados repartos)"
+
+
+def _reparto_v3(r, res, clave):
+    """V3: unidades propias y aporte de los vecinos; aquí no hay nivel de agua porque U no es separable."""
+    st.markdown("**Unidades propias y aporte de los vecinos**")
+    opt = r.get("optimo_reparto")
+    sin = r["reparto_sin_vecinos"]
+    detalle = (f" El óptimo de la ronda vale {opt['valor']:.4f}." if opt else
+               " El óptimo no se calcula: hay demasiados repartos posibles.")
+    nota(f"Azul: lo que recibió el nodo y descuenta de su presupuesto. Naranja: lo que le llega de sus vecinos con "
+         f"α = {res['alpha']:.2f}, sin gastar su presupuesto. El voraz V3 logra U = {r['utilidad_reparto']:.4f}; el "
+         f"reparto de la Parte 1, que no ve a los vecinos, lograría {sin['valor']:.4f}." + detalle)
+    st.plotly_chart(graficas.reparto_vecinos(r), width="stretch", key=f"{clave}-rep")
+    st.dataframe(pd.DataFrame([{
+        "Nodo": f["nodo"], "Unidades xᵢ": f["unidades"], "Entrada efectiva yᵢ": round(f["entrada_efectiva"], 3),
+        "Utilidad uᵢ(yᵢ)": round(f["utilidad"], 4), "Última ganancia": f["ultima_ganancia"],
+        "Le quedaban": f["restante_antes"], "Sin ver vecinos": sin["reparto"].get(str(f["nodo"]), 0),
+        **({"Óptimo": opt["reparto"].get(str(f["nodo"]), 0)} if opt else {})} for f in r["reparto"]]),
+        hide_index=True, width="stretch")

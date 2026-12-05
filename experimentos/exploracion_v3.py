@@ -1,13 +1,10 @@
 """
 Exploración de la variante V3 (efecto de nodos vecinos), docs/03_variantes.md §V3.4 y §V3.10.
 
-PROTOTIPO DE REFERENCIA: genera los números exploratorios de la sección V3. No es la
-implementación oficial; esa va en ada/variantes/vecinos.py (issue #15), con su propio
-voraz perezoso, pruebas y experimentos. Aquí los algoritmos se escriben de la forma más
-directa posible (cada ganancia recalcula U completa) para que sean fáciles de revisar.
-
-Es una segunda versión del algoritmo, y el README pide una sola: cuando exista
-ada/variantes/vecinos.py, este archivo debe usar sus funciones o quitarse.
+Genera los números exploratorios de la sección V3 con las funciones oficiales de
+ada/variantes/vecinos.py, para que haya una sola versión de cada algoritmo. Aquí solo se
+adaptan a la forma de matriz W (k x k, diagonal 0) con que se escribieron los experimentos.
+La validación experimental de la implementación está en experimentos/vecinos.py (§V3.13).
 
 Modelo:  y_i = x_i + alpha * sum_{j != i} w_ij x_j ;   U(x) = sum_i a_i ln(1 + y_i)
 Restricciones: sum x_i <= B, 0 <= x_i <= r_i, enteros.
@@ -22,37 +19,29 @@ Reproduce, en este orden:
 Ejecutar desde la raíz:  python -m experimentos.exploracion_v3
 """
 import itertools
-import math
 import random
 import time
 
+from ada.variantes.vecinos import (entradas_efectivas, exacto_vecinos, mejorar_transferencias,
+                                   utilidad_vecinos, vecinos_desde_matriz, voraz_vecinos)
+
+
+def _vecinos(W):
+    """Listas de adyacencia de la matriz W completa (todos los nodos). O(k²)."""
+    return vecinos_desde_matriz(W, range(len(W)))
+
 
 def y_de(x, W, alpha):
-    k = len(x)
-    return [x[i] + alpha * sum(W[i][j] * x[j] for j in range(k) if j != i) for i in range(k)]
+    return entradas_efectivas(x, _vecinos(W), alpha)
 
 
 def U(x, a, W, alpha):
-    return sum(ai * math.log1p(yi) for ai, yi in zip(a, y_de(x, W, alpha)))
-
-
-def marginal(j, x, a, W, alpha):
-    x2 = list(x); x2[j] += 1
-    return U(x2, a, W, alpha) - U(x, a, W, alpha)
+    return utilidad_vecinos(x, a, _vecinos(W), alpha)
 
 
 def voraz(a, W, alpha, r, B):
-    k = len(a); x = [0] * k
-    for _ in range(B):
-        mejor, g = None, 0.0
-        for j in range(k):
-            if x[j] < r[j]:
-                d = marginal(j, x, a, W, alpha)
-                if d > g + 1e-12:
-                    mejor, g = j, d
-        if mejor is None:
-            break
-        x[mejor] += 1
+    """VORAZ-VECINOS (voraz por unidades con reevaluación perezosa)."""
+    x, _ = voraz_vecinos(a, _vecinos(W), alpha, r, B)
     return x, U(x, a, W, alpha)
 
 
@@ -62,40 +51,13 @@ def separable(a, r, B):
 
 
 def busqueda_local(x, a, W, alpha, r):
-    x = list(x); k = len(x); v = U(x, a, W, alpha); mejora = True; pasos = 0
-    while mejora:
-        mejora = False
-        for i in range(k):
-            for j in range(k):
-                if i != j and x[i] > 0 and x[j] < r[j]:
-                    x[i] -= 1; x[j] += 1
-                    nv = U(x, a, W, alpha)
-                    if nv > v + 1e-12:
-                        v, mejora, pasos = nv, True, pasos + 1
-                    else:
-                        x[i] += 1; x[j] -= 1
-    return x, v, pasos
-
-
-def composiciones(k, total, r):
-    if k == 1:
-        if total <= r[0]:
-            yield (total,)
-        return
-    for x0 in range(min(total, r[0]) + 1):
-        for resto in composiciones(k - 1, total - x0, r[1:]):
-            yield (x0,) + resto
+    """Transferencias de una unidad mientras mejore. Devuelve (x, U, transferencias)."""
+    return mejorar_transferencias(x, a, _vecinos(W), alpha, r)
 
 
 def exacto(a, W, alpha, r, B):
-    # U es monótona para alpha >= 0, así que basta con usar exactamente min(B, sum r) unidades
-    total = min(B, sum(r))
-    mejor, mv = None, -1
-    for x in composiciones(len(a), total, r):
-        v = U(x, a, W, alpha)
-        if v > mv:
-            mejor, mv = x, v
-    return list(mejor), mv
+    """Óptimo por enumeración de todos los repartos con mín(B, Σ r) unidades."""
+    return exacto_vecinos(a, _vecinos(W), alpha, r, B)
 
 
 def instancia(rng, k, densidad=1.0):

@@ -41,17 +41,19 @@ def validar_seleccion(caso, seleccion):
                          f"el límite es {LIMITE_ARRANQUES_B} (N ≤ 50)")
 
 
-def resolver_caso_red(caso, con_optimo=True, seleccion="ganancia", supuestos=None):
+def resolver_caso_red(caso, con_optimo=True, seleccion="ganancia", supuestos=None, repartidor=None):
     """
     Devuelve un diccionario serializable con el resultado de cada ronda y los totales.
     supuestos (ada.config.Supuestos) cambia fórmulas o restricciones; None usa config.SUPUESTOS.
+    repartidor cambia el reparto de la ronda (variante V3); por defecto es el voraz con
+    montículo de la Parte 1 (_reparto_base).
     """
     s = supuestos or config.SUPUESTOS
     validar_seleccion(caso, seleccion)
     usado = [0] * caso.N
     rondas = []
     for t in range(1, caso.T + 1):
-        rondas.append(_ronda(caso, t, usado, con_optimo, seleccion, supuestos=s))
+        rondas.append(_ronda(caso, t, usado, con_optimo, seleccion, supuestos=s, repartidor=repartidor))
     global_ok = [_registro("presupuesto total por nodo",
                            all(u <= p for u, p in zip(usado, caso.presupuesto_nodo)),
                            f"máximo usado = {max(usado)}, tope = {min(caso.presupuesto_nodo)}")] if s.exigir_tope else []
@@ -73,7 +75,24 @@ def resolver_caso_red(caso, con_optimo=True, seleccion="ganancia", supuestos=Non
     }
 
 
-def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, supuestos=None):
+def _reparto_base(caso, S, restante, s):
+    """
+    Reparto de la Parte 1 entre los elegidos: voraz con montículo sobre uᵢ(x) (la de los
+    supuestos s) con tope en el saldo restante de cada nodo. O(k + B log k).
+    Devuelve un diccionario con x, el valor, la traza, el tiempo, el valor recalculado desde
+    cero, la utilidad de cada nodo y los campos extra de la ronda (aquí ninguno).
+    """
+    utilidades = [UtilidadConTope(s.utilidad_reparto(caso.a[i]), restante[i]) for i in S]
+    traza = []
+    t0 = time.perf_counter()
+    x, valor = voraz_heap(utilidades, caso.B, traza=traza)
+    t = time.perf_counter() - t0
+    return {"x": x, "valor": valor, "traza": traza, "tiempo": t,
+            "recalculado": sum(u(xi) for u, xi in zip(utilidades, x)),
+            "por_nodo": [{"utilidad": u(xi)} for u, xi in zip(utilidades, x)], "ronda": {}}
+
+
+def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, supuestos=None, repartidor=None):
     s = supuestos or config.SUPUESTOS
     ids, f, (k, P) = caso.ids, s.conjunta.f, s.limites(caso)
     restante = ([p - u for p, u in zip(caso.presupuesto_nodo, usado)] if s.exigir_tope
@@ -93,11 +112,8 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, s
     if seleccion != "ganancia":
         traza_sel = _traza_en_orden(caso, S, f)
 
-    utilidades = [UtilidadConTope(s.utilidad_reparto(caso.a[i]), restante[i]) for i in S]
-    traza_local = []
-    t0 = time.perf_counter()
-    x, valor_U = voraz_heap(utilidades, caso.B, traza=traza_local)
-    t_rep = time.perf_counter() - t0
+    rep = (repartidor or _reparto_base)(caso, S, restante, s)
+    x, valor_U, traza_local, t_rep = rep["x"], rep["valor"], rep["traza"], rep["tiempo"]
     for i, xi in zip(S, x):
         usado[i] += xi
 
@@ -109,7 +125,7 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, s
         + [_registro("x_i <= presupuesto restante", all(xi <= restante[i] for i, xi in zip(S, x)),
                      "ningún nodo pasa su presupuesto restante")]
         + verificar_valor("f(S)", valor_f, f(S, caso.a, caso.W))
-        + verificar_valor("U(x)", valor_U, sum(u(xi) for u, xi in zip(utilidades, x)))
+        + verificar_valor("U(x)", valor_U, rep["recalculado"])
     )
     for v in verificaciones:
         v["restriccion"] = f"ronda {t}: {v['restriccion']}"
@@ -138,9 +154,10 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, s
         "utilidad_conjunta": valor_f,
         "optimo": optimo,
         **({"garantia_v1": v1} if v1 else {}),      # solo con A o B: la evidencia base no cambia
-        "reparto": [{"nodo": ids[i], "unidades": xi, "utilidad": u(xi), "ultima_ganancia": ultima.get(i),
-                     "restante_antes": restante[i]} for i, xi, u in zip(S, x, utilidades)],
+        "reparto": [{"nodo": ids[i], "unidades": xi, **p, "ultima_ganancia": ultima.get(i),
+                     "restante_antes": restante[i]} for i, xi, p in zip(S, x, rep["por_nodo"])],
         "utilidad_reparto": valor_U,
+        **rep["ronda"],
         "verificaciones": verificaciones,
         "cumple_todo": todas_cumplen(verificaciones),
         "tiempo_s": {"seleccion": t_sel, "reparto": t_rep, "total": t_sel + t_rep},

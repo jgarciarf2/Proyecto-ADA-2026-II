@@ -147,6 +147,29 @@ def reparto(caso, res, max_por_nodo=30, extra=3):
     return _base(fig, 400), nivel, (max(siguientes) if siguientes else None)
 
 
+def reparto_vecinos(ronda):
+    """
+    V3: para cada participante, las unidades que recibió directamente (xᵢ) y su entrada
+    efectiva con el efecto de los vecinos (yᵢ = xᵢ + α·Σⱼ wᵢⱼ·xⱼ). La diferencia es lo que le
+    llegó de sus vecinos sin gastar su propio presupuesto.
+    """
+    filas = ronda["reparto"]
+    nombres = [etiqueta_nodo(f["nodo"]) for f in filas]
+    propio = [f["unidades"] for f in filas]
+    efecto = [f["entrada_efectiva"] - f["unidades"] for f in filas]
+    fig = go.Figure()
+    fig.add_bar(x=nombres, y=propio, name="unidades propias xᵢ", marker_color=AZUL,
+                hovertemplate="%{x}<br>unidades propias %{y}<extra></extra>")
+    fig.add_bar(x=nombres, y=efecto, name="aporte de los vecinos", marker_color=NARANJA,
+                customdata=[[f["entrada_efectiva"], f["utilidad"]] for f in filas],
+                hovertemplate="%{x}<br>aporte de los vecinos %{y:.3f}<br>entrada efectiva yᵢ %{customdata[0]:.3f}"
+                              "<br>utilidad uᵢ(yᵢ) %{customdata[1]:.3f}<extra></extra>")
+    fig.update_layout(barmode="stack")
+    fig.update_xaxes(type="category")
+    fig.update_yaxes(title_text="entrada efectiva yᵢ")
+    return _base(fig, 340)
+
+
 def influencia(ids, W, seleccion):
     """
     Filas = nodos elegidos (en orden), columnas = todos los nodos; el color es el peso de

@@ -6,7 +6,7 @@ pruebas y variantes usen exactamente los mismos datos.
 """
 import random
 
-from ada.modelo import InstanciaCobertura, InstanciaCostos, InstanciaInfluencia, InstanciaReparto
+from ada.modelo import InstanciaCobertura, InstanciaCostos, InstanciaInfluencia, InstanciaReparto, InstanciaVecinos
 from ada.parte2.influencia import matriz_influencia
 from ada.utilidades import UtilidadLog, UtilidadRaiz, UtilidadSaturacion
 
@@ -84,3 +84,33 @@ def instancia_costos(N, semilla=0, densidad=0.5, regimen="presupuesto"):
     else:
         k = N
     return InstanciaCostos(base.a, base.W, base.costos, k, P, regimen)
+
+
+def instancia_vecinos(N, grado, B, alpha, semilla=0, r=None):
+    """
+    Variante V3: N participantes con a en [5, 13] (como caso_red_sintetico) y un grafo al azar
+    con grado promedio controlado: se eligen exactamente m = round(N·grado/2) aristas distintas,
+    así que el grado promedio es 2m/N ≈ grado. Los pesos van de 0,05 a 0,85 en pasos de 0,05.
+    r = saldo de cada nodo: un número (igual para todos) o None para que no restrinja (r_i = B).
+    Generar cuesta O(N + m) en promedio; no se construye ninguna matriz N x N.
+    """
+    rng = random.Random(semilla)
+    a = [round(rng.uniform(5.0, 13.0), 1) for _ in range(N)]
+    maximo = N * (N - 1) // 2
+    m = min(maximo, round(N * grado / 2))
+    if m > maximo // 2:                              # grafo denso: sortear entre todos los pares
+        pares = rng.sample([(u, v) for u in range(N) for v in range(u + 1, N)], m)
+    else:                                            # grafo ralo: sortear pares hasta tener m distintos
+        elegidos = set()
+        while len(elegidos) < m:
+            u, v = rng.randrange(N), rng.randrange(N)
+            if u != v:
+                elegidos.add((min(u, v), max(u, v)))
+        pares = sorted(elegidos)
+    vecinos = [[] for _ in range(N)]
+    for u, v in pares:
+        w = rng.randrange(5, 90, 5) / 100
+        vecinos[u].append((v, w))
+        vecinos[v].append((u, w))
+    saldos = [B if r is None else r] * N
+    return InstanciaVecinos(a, vecinos, float(alpha), saldos, B)
