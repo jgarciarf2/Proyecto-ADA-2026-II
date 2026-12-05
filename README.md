@@ -38,7 +38,7 @@ En la sustentación grupal cada uno debe poder explicar **sin notas** la reducci
 | 9-10 | Experimentos | ✅ Partes 1 y 2, V1, V2 y V3 |
 | 11 | Entrega final y sustentación | ⬜ |
 
-**Estado del repositorio:** la solución base, V1 (costos) y V2 (fallas) están implementadas. V2 incluye experimentos de tiempo al variar N y T, y calidad al variar p, en `resultados/variantes/v2/`. V3 (efecto de vecinos) está formalizada en `docs/03_variantes.md` (modelo, contraejemplo al voraz de la Parte 1, cota (1 − 1/e) y T(n)) e implementada en `ada/variantes/vecinos.py`, con experimentos en `resultados/variantes/v3/`. Falta la evidencia por caso de V3 (issue #33). La auditoría final requiere integrar los resultados al informe.
+**Estado del repositorio:** la solución base y las tres variantes están implementadas, con evidencia por caso en `resultados/casos/`. V2 incluye experimentos de tiempo al variar N y T, y calidad al variar p, en `resultados/variantes/v2/`. V3 (efecto de vecinos) está formalizada en `docs/03_variantes.md` (modelo, contraejemplo al voraz de la Parte 1, cota (1 − 1/e) y T(n)) e implementada en `ada/variantes/vecinos.py`, con experimentos en `resultados/variantes/v3/` y evidencia por caso en `resultados/casos/*__V3_a<α>/` (#33). Los tres casos de variantes de la profesora (`casos/profesora/variante_*.json`) también se resuelven; en V3, las fórmulas de h y γ son supuestos sin confirmar (pregunta 5 de §5). La auditoría final requiere integrar los resultados al informe.
 
 ---
 

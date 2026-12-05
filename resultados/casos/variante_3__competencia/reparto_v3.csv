@@ -1,0 +1,2 @@
+﻿ronda,alpha,unidades_posibles,U_voraz,U_optimo,voraz_sobre_optimo,cota_teorema,U_sin_ver_vecinos,ganancia_por_ver_vecinos,reparto_voraz,reparto_optimo,reparto_sin_ver_vecinos,t_reparto_ms
+1,,,16.0,18.0,0.8888888888888888,,0.0,16.0,N01=0 N02=0 N03=0 N04=0 N05=0 N06=0 N07=0 N08=0 N09=0 N10=2,N01=0 N02=0 N03=0 N04=0 N05=0 N06=0 N07=0 N08=0 N09=2 N10=0,N01=0 N02=0 N03=0 N04=0 N05=0 N06=0 N07=0 N08=0 N09=1 N10=1,0.05540018901228905
