@@ -69,12 +69,17 @@ Proyecto-ADA-2026-II/
 │   ├── config.py                 ← supuestos que se pueden cambiar: utilidades y restricciones
 │   ├── casos_red.py              ← lector del formato de la profesora (parametros, grafo, nodos)
 │   ├── solucion_red.py           ← solución base por rondas; selección/reparto reutilizados por V2
+│   ├── casos_variantes.py        ← lector de los casos de variantes de la profesora (V1 y V2 con cobertura)
+│   ├── solucion_variantes.py     ← resuelve esos casos con los algoritmos de V1 y V2 (f de cobertura, tablas)
+│   ├── casos_v3.py               ← separa y lee los subcasos aditivo y competencia de variante_3
+│   ├── solucion_v3.py            ← resuelve esos subcasos (reparto con el efecto de los vecinos)
 │   ├── ronda.py                  ← solución base: selecciona k nodos y reparte B entre ellos, con trazas
 │   ├── verificacion.py           ← revisa |S| ≤ k, Σxᵢ ≤ B, xᵢ entero ≥ 0 y los valores recalculados
 │   └── variantes/
 │       ├── costos.py             ← V1: A (razón + mejor nodo, O(N²k)) y B (enumeración, O(N⁵k))
 │       ├── rondas.py             ← V2: fallas temporales reproducibles y resolución de T rondas
-│       └── vecinos.py            ← V3: reparto con efecto de vecinos (voraz perezoso con cota 1 − 1/e, exacto y cota continua)
+│       ├── vecinos.py            ← V3: reparto con efecto de vecinos (voraz perezoso con cota 1 − 1/e, exacto y cota continua)
+│       └── vecinos_tabla.py      ← V3 del caso de la profesora: aditivo (separable) y competencia (voraz y exacto)
 │
 ├── experimentos/                 ← miden, guardan CSV y grafican contra la teoría
 │   ├── comun.py                  ← medir (mediana), guardar CSV, gráfica medido/teoría/cociente
@@ -100,10 +105,11 @@ Proyecto-ADA-2026-II/
 │   ├── pagina_experimentos.py    ← gráficas de experimentos (Partes 1/2, V1, V2 y V3)
 │   ├── vista_resultado.py        ← métricas, pestañas y verificación de un caso
 │   ├── vista_red.py              ← vista de los casos de la profesora (rondas, influencia, presupuesto por nodo)
+│   ├── vista_cobertura.py        ← lo que cambia en esa vista con los casos de variantes (qué cubre cada nodo, vecinos en V3)
 │   ├── graficas.py               ← selección paso a paso, mapa de cobertura, nivel de agua del reparto
 │   └── estilos.py                ← colores, íconos SVG y CSS
 │
-├── casos/profesora/              ← casos entregados por la profesora
+├── casos/profesora/              ← casos entregados por la profesora (el de 15 nodos y variante_1/2/3)
 ├── casos/propios/                ← 10 casos propios en el formato de la profesora (situaciones límite)
 ├── casos/ejemplos/               ← casos de ejemplo en el formato JSON provisional
 │
@@ -117,6 +123,8 @@ Proyecto-ADA-2026-II/
 │   ├── test_rondas.py            ← V2: fallas reproducibles, nodos no disponibles y saldos de ruido
 │   ├── test_config.py            ← cambios de supuestos, nombres de campos y V1 + V2
 │   ├── test_csv.py               ← los CSV se escriben en UTF-8 con BOM
+│   ├── test_variantes_profesora.py ← casos variante_1 y variante_2: óptimo, garantía, fallas fijadas, validación
+│   ├── test_v3_profesora.py      ← variante_3: aditivo óptimo (= DP), competencia contra el exacto, validación
 │   └── test_vecinos.py           ← V3: igual a la Parte 1 con α = 0, exacto, cota (1 − 1/e), contraejemplo, supuestos
 │
 ├── sustentacion/                 ← material interno: guía de cambios rápidos y guía de estudio
@@ -179,7 +187,7 @@ Proyecto-ADA-2026-II/
 2. En la Parte 1 el enunciado toma n = N, pero el tiempo depende del **valor** de B (es pseudo-polinomial). ¿Acepta que el tamaño de entrada sea (N, B)?
 3. Como algoritmo exacto de la Parte 2, ¿basta la fuerza bruta `O(C(N,k) · k · d)`?
 4. Los casos traen un grafo con pesos de influencia pero no la fórmula de f ni de uᵢ. ¿Son correctas las que supusimos (ver §6, "Casos de la profesora")?
-5. V3: ¿cómo afecta el gasto a los vecinos (aditivo, puede ser negativo)? ¿Debe conservarse la concavidad?
+5. V3: el caso `variante_3.json` trae un subcaso "aditivo" (con una tabla h y γ) y otro de "competencia" (con γ), pero no la fórmula. Supusimos que en el aditivo el ruido de j le suma γ·h(xⱼ) a la utilidad de cada vecino, y que en competencia le quita entrada: yᵢ = máx(0, xᵢ − γ·Σ xⱼ). ¿Son esas las fórmulas? ¿Participan todos los nodos? (ver `docs/03_variantes.md` §V3.14)
 6. V2: ¿el presupuesto de ruido es por nodo y se acumula en las T rondas? ¿Las fallas son aleatorias, y se conocen antes o después de seleccionar?
 7. ¿Hay plantilla para el informe final? (La guía de la primera entrega ya respondió el formato: informe, repositorio y manual técnico.)
 
@@ -219,11 +227,20 @@ python -m experimentos.casos                    # los casos de casos/ejemplos/
 python -m experimentos.casos casos/profesora/   # los casos de la profesora
 python -m experimentos.casos casos/propios/     # los 10 casos propios (situaciones límite)
 python -m experimentos.casos casos/propios/ --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
+python -m experimentos.casos casos/profesora/variante_1.json --seleccion B   # V1 de la profesora con el algoritmo B
+python -m experimentos.casos casos/profesora/variante_3.json                 # V3: sus dos subcasos
 ```
+
+**Casos de variantes de la profesora** (`casos/profesora/variante_*.json`). Traen `parametros.variante` y su propio modelo: f(S) es el número de elementos distintos que cubren los nodos (lista `cubre`, la cobertura de la Parte 2).
+- `variante_1` (costos): una selección con Σ cᵢ ≤ W, sin cupo k y sin reparto. Se resuelve con el voraz o con `--seleccion A`/`B`; los tres llegan al óptimo, 12 elementos con costo 12.
+- `variante_2` (fallas): T = 3 rondas con los nodos caídos fijados en el caso, k = 4, B = 15 y utilidades en tabla. Cada ronda elige el mejor grupo posible y reparte de forma óptima: f = 51 y U = 389 en total. A y B no aplican porque no hay costos.
+- `variante_3` (vecinos): el archivo trae dos subcasos, que se resuelven por separado (`variante_3__aditivo` y `variante_3__competencia`). Las fórmulas de h y γ son supuestos nuestros (pregunta 5 de §5). En el aditivo, la utilidad sigue separable y el voraz es óptimo: 118, frente a 116 si no se ven los vecinos. En competencia, el voraz obtiene 16 y el óptimo 18, y el reparto que no ve a los vecinos obtiene 0. Teoría en `docs/03_variantes.md` §V3.14.
+
+Se leen con [ada/casos_variantes.py](ada/casos_variantes.py) y se resuelven con [ada/solucion_variantes.py](ada/solucion_variantes.py), con los mismos algoritmos y verificaciones del resto. V3 usa además [ada/casos_v3.py](ada/casos_v3.py), [ada/solucion_v3.py](ada/solucion_v3.py) y [ada/variantes/vecinos_tabla.py](ada/variantes/vecinos_tabla.py).
 
 **Casos de la profesora.** Traen N, T rondas, k, B y un presupuesto de participación P por ronda; un grafo con pesos de influencia; y por nodo un coeficiente de utilidad, un costo y un presupuesto total. Mientras la profesora no confirme las fórmulas, usamos estos **supuestos**: uᵢ(x) = aᵢ·ln(1 + x); f(S) = Σᵥ aᵥ·(1 − Πᵤ∈S (1 − wᵤᵥ)) con wᵥᵥ = 1 (influencia probabilística, monótona y submodular); grafo no dirigido; en cada ronda se exige |S| ≤ k y Σ cᵢ ≤ P a la vez, y ningún nodo pasa su presupuesto total. Están en [ada/config.py](ada/config.py). Cómo cambiarlos en vivo: [sustentacion/guia_cambios.md](sustentacion/guia_cambios.md).
 
-Por cada caso se crea `resultados/casos/<nombre>/` con `resultado.json` (entrada, selección, reparto, tiempos, trazas y verificación), `traza_seleccion.csv`, `traza_reparto.csv` y `reparto.csv`. En los casos de la profesora también se crea `verificacion.csv`. Además se genera `resultados/casos/resumen.csv` con una fila por caso. El programa reconoce dos formatos: el de la profesora ([ada/casos_red.py](ada/casos_red.py)) y el provisional que usamos antes de recibirlo ([ada/casos.py](ada/casos.py), solo para `casos/ejemplos/`). Los dos están descritos en `docs/manual_tecnico.md` §8.
+Por cada caso se crea `resultados/casos/<nombre>/` con `resultado.json` (entrada, selección, reparto, tiempos, trazas y verificación), `traza_seleccion.csv`, `traza_reparto.csv` y `reparto.csv`. En los casos de la profesora también se crea `verificacion.csv`. Además se genera `resultados/casos/resumen.csv` con una fila por caso. El programa reconoce tres formatos: el de la profesora ([ada/casos_red.py](ada/casos_red.py)), el de sus casos de variantes ([ada/casos_variantes.py](ada/casos_variantes.py)) y el provisional que usamos antes de recibirlos ([ada/casos.py](ada/casos.py), solo para `casos/ejemplos/`). Los tres están descritos en `docs/manual_tecnico.md` §8.
 
 ### Interfaz visual
 

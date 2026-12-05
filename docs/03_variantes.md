@@ -378,6 +378,19 @@ En propio_06, B es óptimo en todas las rondas y suma 174,63, mientras que A sum
 
 Es la política miope de la solución base y de la V2: cada ronda se optimiza por separado, y ser óptimo en cada ronda no garantiza el mejor total.
 
+### V1.12 Caso de la profesora para V1
+
+El caso `casos/profesora/variante_1.json` plantea la V1 como cobertura con presupuesto (*budgeted maximum coverage*): 10 nodos, cada uno con un costo y una lista de elementos que cubre, y un presupuesto W = 12. Se pide el grupo S con Σ_{i∈S} cᵢ ≤ W que cubra más elementos distintos, sin cupo k, sin rondas y sin reparto. Es la formalización de la sección V1.2 con f = cobertura (monótona y submodular, Lema 1) y k = N, así que el régimen es solo presupuesto (k = 10 ≥ kₘₐₓ(12) = 5) y valen las cotas ½(1 − 1/e) para A y 1 − 1/e para B.
+
+| Selección | Grupo | Costo | Elementos cubiertos |
+|---|---|---|---|
+| Voraz por ganancia | N05, N01, N08, N02 | 12 | 12 |
+| Algoritmo A | N01, N08, N05, N02 | 12 | 12 |
+| Algoritmo B | N01, N02, N05, N08 | 12 | 12 |
+| Óptimo (los 2¹⁰ grupos) | N01, N02, N05, N08 (único) | 12 | 12 |
+
+Los tres llegan al único óptimo, que cubre los 12 elementos del caso. La evidencia está en `resultados/casos/variante_1/`, `variante_1__A/` y `variante_1__B/`.
+
 ### Referencias de la variante V1
 
 - Feige, U. (1998). A threshold of ln n for approximating set cover. *Journal of the ACM*, 45(4), 634–652.
@@ -487,6 +500,18 @@ La utilidad se estima sobre 30 semillas pareadas, con el mismo caso (N = 15, T =
 | 1,0 | 0,000 | 0,000 |
 
 Los datos y gráficas se regeneran con `python -m experimentos.rondas` y quedan en `resultados/variantes/v2/` (`variaN.csv/.png`, `variaT.csv/.png`, `calidad_falla.csv/.png`).
+
+### V2.7 Caso de la profesora para V2
+
+El caso `casos/profesora/variante_2.json` trae los nodos caídos de cada ronda fijados en la entrada, en vez de generarlos con una probabilidad. Es la misma formalización de la sección V2.2 con Aₜ conocido de antemano, f = cobertura de los elementos de cada nodo, |S| ≤ k = 4, sin costos de participación, B = 15 por ronda, un presupuesto total por nodo (1 para N01–N04 y 3 para los demás) y la utilidad de cada nodo dada en tabla. Las tablas son crecientes y cóncavas, así que el reparto voraz de cada ronda sigue siendo óptimo (Teorema 1), y sin costos el voraz de selección conserva (1 − 1/e) frente al óptimo de cada ronda.
+
+| Ronda | Caídos | Selección | f(S) | Óptimo de la ronda | Reparto | U(x) |
+|---|---|---|---|---|---|---|
+| 1 | N09, N10 | N01, N02, N03, N04 | 30 | 30 | 1 unidad a cada uno (su tope) | 30 |
+| 2 | N01–N04, N10 | N05, N06, N07, N08 | 14 | 14 | 3 a cada uno | 232 |
+| 3 | N01–N04 | N10, N09 | 7 | 7 | 3 a cada uno | 127 |
+
+En total se cubren los 51 elementos del caso y U = 389. En la ronda 3 solo hay dos candidatos: N05–N08 gastaron todo su presupuesto en la ronda 2. En las rondas 1 y 3 sobra presupuesto de ruido porque los topes de los elegidos no permiten gastarlo. La evidencia está en `resultados/casos/variante_2/`.
 
 ---
 
@@ -786,6 +811,7 @@ En este caso el voraz V3 encuentra el óptimo para todos los α. Al crecer α, e
 - **El efecto cambia lo que conviene en las rondas siguientes.** Con α = 1, en la ronda 1 del caso de la profesora N14 recibe sus 18 unidades y agota todo su saldo, así que ya no puede participar en las rondas 2 y 3. La política es miope, como la de la solución base y la V2: optimiza cada ronda sin reservar saldo para las siguientes. No damos garantía para el problema conjunto de las T rondas.
 - **La selección no ve el efecto.** S se elige con f, sin mirar U_α. Elegir S y x a la vez es otro problema, que la variante no pide.
 - **Supuestos del modelo.** Los pesos del efecto son los mismos de influencia (wᵢⱼ), el efecto actúa solo entre participantes y no gasta saldo. Son decisiones nuestras y están en la sección V3.1; hay que preguntarle a la profesora si los acepta (pregunta 5 del README).
+- **Caso de la profesora para V3.** `casos/profesora/variante_3.json` trae otro modelo: utilidades en tabla, un grafo sin pesos y dos subcasos, uno "aditivo" con una tabla h y un parámetro γ, y otro de "competencia" con γ. No trae la fórmula que usa h y γ, y la competencia es un efecto negativo que este modelo deja fuera. Se resuelve con dos supuestos propios, en la sección V3.14.
 
 ### V3.12 Implementación
 
@@ -894,6 +920,48 @@ Conclusiones:
 2. **El voraz V3 nunca baja de 0,990 del óptimo**, muy por encima de la cota garantizada de 0,632, y en instancias grandes queda a menos del 0,07 % de la cota continua.
 3. **No ver a los vecinos cuesta hasta un 17 %** de la utilidad con α = 1.
 4. La búsqueda local acerca al óptimo casi todas las instancias, pero el voraz solo ya deja una brecha menor al 1 %, así que la búsqueda local queda como opcional.
+
+### V3.14 Caso de la profesora: subcasos aditivo y competencia
+
+`casos/profesora/variante_3.json` trae otro modelo que el de las secciones anteriores: un grafo sin pesos, utilidades en tabla uᵢ(0), uᵢ(1), … con tope de 3 unidades por nodo, y dos subcasos con un parámetro γ = 1. El subcaso aditivo trae además una tabla h = (0, 3, 5, 6). El caso no dice cómo entran h y γ en la utilidad, así que la implementación (`ada/variantes/vecinos_tabla.py`, `ada/solucion_v3.py`) usa dos **supuestos**, sacados del enunciado: "poner una cantidad b del presupuesto va a afectar directamente a los nodos vecinos, haciendo que sus funciones de utilidad se muevan un poco". Hay que confirmarlos con la profesora (pregunta 5 del README). En los dos subcasos participan todos los nodos y solo se decide el reparto de B.
+
+**Aditivo (B = 8).** El ruido de un nodo j le suma γ·h(xⱼ) a la utilidad de cada vecino:
+
+$$
+U(x) = \sum_i u_i(x_i) + \gamma \sum_i \sum_{j \in N(i)} h(x_j)
+$$
+
+En la doble suma, cada h(xⱼ) aparece una vez por cada vecino de j, así que
+
+$$
+U(x) = \sum_j v_j(x_j), \qquad v_j(x) = u_j(x) + \gamma\, \text{grado}(j)\, h(x).
+$$
+
+Cada vⱼ es suma de funciones crecientes y cóncavas (γ ≥ 0), así que U **sigue siendo separable y cóncava** y el voraz con montículo de la Parte 1 sobre las tablas vⱼ es óptimo, por el mismo argumento de intercambio. Esto contrasta con el modelo de la sección V3.2, donde el efecto entra dentro de la utilidad del vecino y rompe la separabilidad. Costo: O(N + |E| + B log N).
+
+**Competencia (B = 2).** El ruido de los vecinos le quita entrada al nodo:
+
+$$
+y_i = \max\Big(0,\; x_i - \gamma \sum_{j \in N(i)} x_j\Big), \qquad U(x) = \sum_i u_i(y_i)
+$$
+
+U deja de ser separable y tampoco es cóncava en cada coordenada: si un nodo está anulado por sus vecinos, su primera unidad no aporta y la siguiente sí. Por eso el voraz no tiene garantía. Se usa un voraz por unidades que recalcula la ganancia real de todos los nodos en cada paso, sin reevaluación perezosa, porque aquí una ganancia puede subir. Se detiene si ninguna unidad aporta, así que Σ xᵢ ≤ B. Costo: O(B·N·(1 + d)). Se compara con un óptimo por enumeración de todos los repartos con Σ xᵢ ≤ B, que cuesta O(C(B + N, N)·(N + |E|)).
+
+**Resultados del caso** (`python -m experimentos.casos casos/profesora/variante_3.json`):
+
+| Subcaso | Voraz | Óptimo | Reparto de la Parte 1 sin ver vecinos |
+|---|---:|---:|---:|
+| aditivo | 118 | 118 (programación dinámica) | 116 |
+| competencia | 16 | 18 (enumeración) | 0 |
+
+- **Aditivo:** el voraz llega al óptimo, como predice la reescritura. Si no se tienen en cuenta los vecinos, se pierden 2 unidades de utilidad. El voraz pasa ruido de N01 y N10 (grado 2 y 1) a N04 y N09, que tienen más vecinos a los que ayudar.
+- **Competencia:** el caso está hecho para que el voraz falle. N09 y N10 son vecinos y son los únicos con utilidades altas: u₁₀ = (0, 12, 16, 17) y u₉ = (0, 11, 18, 20). El voraz da la primera unidad a N10, porque 12 > 11. Darle la segunda a N09 los anularía a los dos, así que el voraz se la da otra vez a N10 y obtiene 16. El óptimo da las dos unidades a N09 y obtiene 18, una razón de 0,889. El reparto de la Parte 1 da una unidad a cada uno, que se anulan entre sí, y obtiene 0.
+
+Las pruebas están en `tests/test_v3_profesora.py`:
+- la reescritura del aditivo da la misma U que la doble suma en 50 repartos al azar;
+- el voraz es igual a la programación dinámica en 100 instancias aditivas al azar;
+- el óptimo de competencia coincide con una enumeración propia;
+- el voraz de competencia se detiene cuando ninguna unidad aporta.
 
 ### Referencias de la variante V3
 

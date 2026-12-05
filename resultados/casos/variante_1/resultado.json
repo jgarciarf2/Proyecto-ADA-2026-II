@@ -1,0 +1,331 @@
+{
+ "entrada": {
+  "caso": "variante_1",
+  "parametros": {
+   "variante": "costos_participacion",
+   "numero_nodos": 10,
+   "presupuesto_participacion_W": 12,
+   "f": "cardinalidad de la unión de cubre"
+  },
+  "nodos": [
+   {
+    "id": "N01",
+    "costo_participacion": 2,
+    "cubre": [
+     "e1",
+     "e2",
+     "e3"
+    ]
+   },
+   {
+    "id": "N02",
+    "costo_participacion": 3,
+    "cubre": [
+     "e2",
+     "e4",
+     "e5"
+    ]
+   },
+   {
+    "id": "N03",
+    "costo_participacion": 4,
+    "cubre": [
+     "e5",
+     "e6",
+     "e7"
+    ]
+   },
+   {
+    "id": "N04",
+    "costo_participacion": 1,
+    "cubre": [
+     "e1"
+    ]
+   },
+   {
+    "id": "N05",
+    "costo_participacion": 5,
+    "cubre": [
+     "e7",
+     "e8",
+     "e9",
+     "e10"
+    ]
+   },
+   {
+    "id": "N06",
+    "costo_participacion": 3,
+    "cubre": [
+     "e3",
+     "e8"
+    ]
+   },
+   {
+    "id": "N07",
+    "costo_participacion": 6,
+    "cubre": [
+     "e4",
+     "e9",
+     "e11"
+    ]
+   },
+   {
+    "id": "N08",
+    "costo_participacion": 2,
+    "cubre": [
+     "e6",
+     "e11",
+     "e12"
+    ]
+   },
+   {
+    "id": "N09",
+    "costo_participacion": 4,
+    "cubre": [
+     "e10",
+     "e12"
+    ]
+   },
+   {
+    "id": "N10",
+    "costo_participacion": 5,
+    "cubre": [
+     "e1",
+     "e5",
+     "e9",
+     "e12"
+    ]
+   }
+  ],
+  "nombre": "variante_1"
+ },
+ "resultado": {
+  "formato": "red",
+  "caso": "variante_1",
+  "seleccion": "voraz por ganancia",
+  "N": 10,
+  "T": 1,
+  "k": 10,
+  "B": 0,
+  "P": 12,
+  "rondas": [
+   {
+    "ronda": 1,
+    "candidatos": [
+     "N01",
+     "N02",
+     "N03",
+     "N04",
+     "N05",
+     "N06",
+     "N07",
+     "N08",
+     "N09",
+     "N10"
+    ],
+    "seleccion": [
+     "N05",
+     "N01",
+     "N08",
+     "N02"
+    ],
+    "costo_participacion": 12,
+    "utilidad_conjunta": 12.0,
+    "optimo": {
+     "valor": 12.0,
+     "seleccion": [
+      "N01",
+      "N02",
+      "N05",
+      "N08"
+     ],
+     "metodo": "fuerza bruta"
+    },
+    "reparto": [
+     {
+      "nodo": "N05",
+      "unidades": 0,
+      "utilidad": 0.0,
+      "ultima_ganancia": null,
+      "restante_antes": 1
+     },
+     {
+      "nodo": "N01",
+      "unidades": 0,
+      "utilidad": 0.0,
+      "ultima_ganancia": null,
+      "restante_antes": 1
+     },
+     {
+      "nodo": "N08",
+      "unidades": 0,
+      "utilidad": 0.0,
+      "ultima_ganancia": null,
+      "restante_antes": 1
+     },
+     {
+      "nodo": "N02",
+      "unidades": 0,
+      "utilidad": 0.0,
+      "ultima_ganancia": null,
+      "restante_antes": 1
+     }
+    ],
+    "utilidad_reparto": 0.0,
+    "verificaciones": [
+     {
+      "restriccion": "ronda 1: |S| <= k",
+      "cumple": true,
+      "detalle": "|S| = 4, k = 10"
+     },
+     {
+      "restriccion": "ronda 1: sin nodos repetidos",
+      "cumple": true,
+      "detalle": "0 repetidos"
+     },
+     {
+      "restriccion": "ronda 1: nodos validos (0..N-1)",
+      "cumple": true,
+      "detalle": "N = 10"
+     },
+     {
+      "restriccion": "ronda 1: costo de participacion <= P",
+      "cumple": true,
+      "detalle": "costo = 12, P = 12"
+     },
+     {
+      "restriccion": "ronda 1: sum x_i <= B",
+      "cumple": true,
+      "detalle": "sum x_i = 0, B = 0"
+     },
+     {
+      "restriccion": "ronda 1: x_i entero >= 0",
+      "cumple": true,
+      "detalle": "todos validos"
+     },
+     {
+      "restriccion": "ronda 1: x_i <= presupuesto restante",
+      "cumple": true,
+      "detalle": "ningún nodo pasa su presupuesto restante"
+     },
+     {
+      "restriccion": "ronda 1: f(S) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 12.000000, recalculado = 12.000000"
+     },
+     {
+      "restriccion": "ronda 1: U(x) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 0.000000, recalculado = 0.000000"
+     }
+    ],
+    "cumple_todo": true,
+    "tiempo_s": {
+     "seleccion": 4.739989526569843e-05,
+     "reparto": 1.2699980288743973e-05,
+     "total": 6.0099875554442406e-05
+    },
+    "traza_seleccion": [
+     {
+      "paso": 1,
+      "nodo": "N05",
+      "ganancia_marginal": 4.0,
+      "utilidad_acumulada": 4.0,
+      "candidatos_evaluados": 10,
+      "costo_acumulado": 5
+     },
+     {
+      "paso": 2,
+      "nodo": "N01",
+      "ganancia_marginal": 3.0,
+      "utilidad_acumulada": 7.0,
+      "candidatos_evaluados": 9,
+      "costo_acumulado": 7
+     },
+     {
+      "paso": 3,
+      "nodo": "N08",
+      "ganancia_marginal": 3.0,
+      "utilidad_acumulada": 10.0,
+      "candidatos_evaluados": 7,
+      "costo_acumulado": 9
+     },
+     {
+      "paso": 4,
+      "nodo": "N02",
+      "ganancia_marginal": 2.0,
+      "utilidad_acumulada": 12.0,
+      "candidatos_evaluados": 3,
+      "costo_acumulado": 12
+     }
+    ],
+    "traza_reparto": []
+   }
+  ],
+  "utilidad_conjunta_total": 12.0,
+  "utilidad_reparto_total": 0.0,
+  "presupuesto_usado": [
+   {
+    "nodo": "N01",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N02",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N03",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N04",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N05",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N06",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N07",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N08",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N09",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N10",
+    "usado": 0,
+    "tope": 0
+   }
+  ],
+  "verificacion_global": [],
+  "cumple_todo": true,
+  "tiempo_s": {
+   "total": 6.0099875554442406e-05
+  },
+  "supuestos": [
+   "f(S) = número de elementos distintos en la unión de 'cubre' de los nodos de S",
+   "Σ cᵢ ≤ W = 12, sin cupo de participantes",
+   "una sola selección: el caso no trae reparto de ruido"
+  ],
+  "variante": "V1"
+ }
+}

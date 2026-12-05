@@ -18,3 +18,20 @@ def ganancia_marginal(i, cubiertos, conjuntos, pesos):
     Recorre los d elementos de D_i con búsqueda O(1) en un set: tau = O(d).
     """
     return sum(pesos[e] for e in conjuntos[i] if e not in cubiertos)
+
+
+class EstadoCobertura:
+    """
+    Estado para voraz_general (y para los algoritmos A y B de la V1): guarda los
+    elementos que ya cubre S. ganancia(i) cuesta O(|D_i|) y agregar(j), O(|D_j|).
+    """
+
+    def __init__(self, conjuntos, pesos):
+        self.conjuntos, self.pesos = conjuntos, pesos
+        self.cubiertos = set()
+
+    def ganancia(self, i):
+        return float(ganancia_marginal(i, self.cubiertos, self.conjuntos, self.pesos))
+
+    def agregar(self, j):
+        self.cubiertos |= self.conjuntos[j]
