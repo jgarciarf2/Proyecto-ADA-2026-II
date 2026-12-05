@@ -524,17 +524,17 @@ El nodo 1 vale poco por sí mismo, pero está conectado con fuerza a los otros d
 | Reparto x | Entradas efectivas y | U_α(x) |
 |---|---|---|
 | (1, 0, 0) | (1; 0,5; 0,5) | ln 2 + 4 ln 1,5 = **2,3150** |
-| (0, 1, 0) | (0,5; 1; 0,25) | ln 1,5 + 2 ln 2 + 2 ln 1,25 = 2,2381 |
+| (0, 1, 0) | (0,5; 1; 0,25) | ln 1,5 + 2 ln 2 + 2 ln 1,25 = 2,2380 |
 | (2, 0, 0) | (2; 1; 1) | ln 3 + 4 ln 2 = **3,8712** |
 | (1, 1, 0) | (1,5; 1,5; 0,75) | ln 2,5 + 2 ln 2,5 + 2 ln 1,75 = 3,8681 |
 | (0, 1, 1) | (1; 1,25; 1,25) | ln 2 + 4 ln 2,25 = **3,9369** |
 
-La primera unidad del voraz (aunque use las ganancias reales Δⱼ, con el efecto de vecinos) va al nodo 1, porque de ahí sale la mejor ganancia individual: 2,3150 contra 2,2381. Con la segunda unidad compara (2, 0, 0), que da 3,8712, contra (1, 1, 0) y (1, 0, 1), que dan 3,8681, y elige (2, 0, 0). Pero el óptimo es (0, 1, 1), con 3,9369: los nodos 2 y 3 juntos ya cubren al nodo 1 a través de sus aristas. El voraz obtiene el 98,3 % del óptimo y **no es óptimo**.
+La primera unidad del voraz (aunque use las ganancias reales Δⱼ, con el efecto de vecinos) va al nodo 1, porque de ahí sale la mejor ganancia individual: 2,3150 contra 2,2380. Con la segunda unidad compara (2, 0, 0), que da 3,8712, contra (1, 1, 0) y (1, 0, 1), que dan 3,8681, y elige (2, 0, 0). Pero el óptimo es (0, 1, 1), con 3,9369: los nodos 2 y 3 juntos ya cubren al nodo 1 a través de sus aristas. El voraz obtiene el 98,3 % del óptimo y **no es óptimo**.
 
 Dos observaciones salen de este mismo ejemplo:
 
 - **El fallo viene de comprometerse temprano.** La unidad dada al nodo 1 era la mejor cuando el reparto estaba vacío, y el voraz nunca la devuelve. En la Parte 1 eso no importaba, porque la ganancia de los demás nodos no dependía de esa decisión.
-- **La búsqueda local por transferencias tampoco lo arregla.** Desde (2, 0, 0), mover una unidad del nodo 1 a otro lleva a (1, 1, 0) o (1, 0, 1), que valen 3,8681, menos que 3,8712. El reparto del voraz es un óptimo local para transferencias de una unidad y no es el global. En la Parte 1 (funciones separables y cóncavas) un óptimo local de este tipo siempre es global; la V3 pierde esa propiedad.
+- **La búsqueda local por transferencias tampoco lo arregla.** Desde (2, 0, 0), mover una unidad del nodo 1 a otro lleva a (1, 1, 0) o (1, 0, 1), que valen 3,8681, menos que 3,8712. El reparto del voraz es un óptimo local para transferencias de una unidad y no es el global. En la Parte 1 (funciones separables y cóncavas), entre los repartos con el mismo total de unidades, un reparto que ninguna transferencia de una unidad mejora es óptimo: es el argumento de intercambio del Teorema 1. La V3 pierde esa propiedad.
 
 ### V3.5 Alternativas consideradas
 
@@ -543,10 +543,12 @@ Dos observaciones salen de este mismo ejemplo:
 | Voraz de la Parte 1 "ciego" | Repartir ignorando a los vecinos (como si α = 0) y evaluar con U_α | O(k′ + B log k′) | Ninguna para α > 0 | Línea base para medir cuánto se pierde |
 | **Voraz V3 perezoso** | Unidad por unidad, con la ganancia real Δⱼ, y montículo con reevaluación perezosa | O(k′d + B·k′·(d + log k′)) en el peor caso; O(k′ + B log k′) con α = 0 | **(1 − 1/e)** (Teorema V3.1) | **Algoritmo principal** |
 | Voraz V3 ingenuo | Igual, pero recalcula las k′ ganancias en cada unidad | O(B·k′·(1 + d)) | (1 − 1/e) | Mismo resultado; es más simple pero no aprovecha que con pocos vecinos casi nada cambia |
-| Voraz + búsqueda local | Después del voraz, transferir unidades de un nodo a otro mientras mejore | O(k′²(1 + d)) por pasada, número de pasadas no acotado a priori | La del voraz, nada más | Mejora opcional (sección V3.10) |
+| Voraz + búsqueda local | Después del voraz, transferir unidades de un nodo a otro mientras mejore | O(k′²(1 + d)) por pasada si cada transferencia se evalúa de forma incremental (solo cambian y en los vecinos de los dos nodos); número de pasadas no acotado a priori | La del voraz, nada más | Mejora opcional (sección V3.10) |
 | Programación dinámica de la Parte 1 | mejor_i[b] = máx_t mejor_{i−1}[b − t] + uᵢ(t) | — | — | **No aplica**: la recurrencia necesita que uᵢ dependa solo de t |
 | Enumeración exacta | Probar todos los repartos con Σ xᵢ = mín(B, Σ rᵢ) | O(C(B + k′ − 1, k′ − 1)·k′·(1 + d)) | Exacto | Óptimo de referencia en instancias pequeñas (sección V3.9) |
-| Relajación continua | Resolver con x real, que es un programa cóncavo (Lema V3.1), por ejemplo con Frank-Wolfe (Jaggi, 2013) | Iterativo; cada iteración cuesta O(k′(1 + d)) | Da una cota superior del óptimo | Medir la brecha en instancias grandes, donde enumerar es imposible |
+| Relajación continua | Resolver con x real, que es un programa cóncavo (Lema V3.1), por ejemplo con Frank-Wolfe (Jaggi, 2013) | Iterativo; cada iteración cuesta O(k′(1 + d)) por el gradiente más O(k′ log k′) por el paso lineal, que ordena los gradientes | Da una cota superior del óptimo, por la brecha dual (ver abajo) | Medir la brecha en instancias grandes, donde enumerar es imposible |
+
+Sobre la relajación continua: la cota superior no es el valor U_α(x) del punto que va encontrando Frank-Wolfe, que siempre queda por debajo del óptimo continuo. Sale de su **brecha dual**, brecha(x) = máx_s ∇U_α(x)·(s − x) sobre los repartos reales factibles s. Por concavidad (Lema V3.1), U_α(x) + brecha(x) ≥ óptimo continuo ≥ óptimo entero, porque todo reparto entero también es un reparto real factible (Jaggi, 2013). Así, el cociente entre lo que logra el voraz y esa cota es una cota inferior de la calidad real.
 
 Sobre la programación dinámica: si el grafo entre participantes fuera un camino, sí se podría hacer una recurrencia que guarde también las unidades de los dos nodos anteriores, en O(k′·B⁴). Pero el grafo del caso de la profesora es completo (las 105 aristas de 15 nodos), así que no sirve en nuestro caso.
 
@@ -626,10 +628,10 @@ Sean k′ = |S| y d el grado máximo dentro de S. Leer, comparar y evaluar un lo
 | 12-13 | Actualizar x e y | B | O(1 + d) cada vez |
 | 14 | Recalcular la ganancia de j e insertarla | B | O(1 + d + log k′) cada vez |
 
-Rₜ es el número de nodos que se reevalúan en la unidad t. Un nodo reevaluado queda con su valor al día, y si vuelve a salir en la misma unidad se acepta, así que 1 ≤ Rₜ ≤ k′. Sumando:
+Rₜ es el número de veces que se ejecutan las líneas 6-7 en la unidad t. Un nodo que se reevalúa y se reinserta (línea 10) queda con su valor al día; si vuelve a salir en la misma unidad, la línea 7 lo evalúa otra vez y la línea 8 lo acepta, porque su valor es exacto y los demás son cotas superiores. Entonces cada nodo se reinserta a lo sumo una vez por unidad, H tiene a lo sumo k′ elementos y puede haber una extracción más, la del nodo que se acepta: 1 ≤ Rₜ ≤ k′ + 1. El +1 no cambia el orden. Sumando:
 
 $$
-T_{V3}(k', d, B) = O\bigl(k'(1 + d)\bigr) + \sum_{t=1}^{B} O\bigl(R_t\,(d + \log k')\bigr) \;\le\; O\bigl(k' d + B\, k' (d + \log k')\bigr)
+T_{V3}(k', d, B) = O\bigl(k'(1 + d)\bigr) + \sum_{t=1}^{B} O\bigl(R_t\,(1 + d + \log k')\bigr) \;\le\; O\bigl(k' d + B\, (k' + 1) (1 + d + \log k')\bigr) = O\bigl(k' d + B\, k' (d + \log k')\bigr)
 $$
 
 - **Peor caso** (grafo completo entre participantes, d = k′ − 1): O(B·k′²). En el caso de la profesora (k′ = 5, B = 30) son del orden de 750 operaciones por ronda, el mismo orden que la selección, O(N²k) = 1 125.
@@ -657,13 +659,31 @@ $$
 T_{\text{exacto}}(k', d, B) = O\!\left(\binom{B + k' - 1}{k' - 1} \cdot k' (1 + d)\right)
 $$
 
-Para B fijo es exponencial en k′, porque el coeficiente binomial es al menos ((B + k′ − 1)/(k′ − 1))^(k′ − 1). En el caso de la profesora (k′ = 5, B = 30) son C(34, 4) = 46 376 repartos, y en Python tarda alrededor de 1 s por ronda. Sirve como juez en las pruebas y en el caso de la profesora, pero no como algoritmo de producción.
+**Cuánto crece.** Sea R(m, k′) = C(m + k′ − 1, k′ − 1) = C(m + k′ − 1, m) la cota anterior. Depende de cuál de los dos parámetros crece:
+
+- **k′ fijo, B crece.** R = Θ(m^(k′ − 1)): crece como un polinomio de grado k′ − 1 en el *valor* de B. Como el valor de B es exponencial en su número de bits, el algoritmo es pseudo-polinomial, igual que el voraz de la Parte 1, pero con un exponente que sube con k′.
+- **B fijo, k′ crece.** R = C(m + k′ − 1, m) ≤ (m + k′)^m: es un polinomio de grado m ≤ B en k′, así que con B fijo la enumeración **no** es exponencial en k′. Por ejemplo, con B = 2 son 15, 55, 210, 820 y 3 240 repartos para k′ = 5, 10, 20, 40 y 80.
+- **Los dos crecen juntos.** Con B = k′ (y saldos que no restringen):
+
+$$
+\binom{2k' - 1}{k' - 1} = \prod_{i=1}^{k'-1} \frac{k' + i}{i} \;\ge\; 2^{\,k' - 1}
+$$
+
+  porque cada factor (k′ + i)/i vale al menos 2 cuando i ≤ k′ − 1. Ahí el número de repartos es exponencial en k′.
+
+En resumen, la enumeración es práctica solo cuando k′ o B son pequeños. En el caso de la profesora (k′ = 5, B = 30) son C(34, 4) = 46 376 repartos, y el prototipo de la sección V3.10, que evalúa cada reparto desde cero, tarda entre 0,2 y 1,4 s por ronda según la máquina y su carga (lo medimos en dos máquinas y en varias corridas). Sirve como juez en las pruebas y en el caso de la profesora, pero no como algoritmo de producción.
 
 No sabemos si el reparto de la V3 es NP-difícil, y no lo afirmamos. Para lo que pide la variante no hace falta: el voraz tiene garantía demostrada y la enumeración da el óptimo donde hay que compararlo.
 
 ### V3.10 Evidencia exploratoria
 
-Antes de implementar, comparamos las alternativas con un prototipo, `experimentos/exploracion_v3.py`, que reproduce todas las tablas de esta sección y el ejemplo de la sección V3.4 con `python -m experimentos.exploracion_v3` (unos 35 s). **Estos números son exploratorios**: el prototipo escribe los algoritmos de la forma más directa posible, sin el voraz perezoso. La implementación oficial y sus experimentos son parte del issue #15.
+Antes de implementar, comparamos las alternativas con un prototipo, `experimentos/exploracion_v3.py`. Con `python -m experimentos.exploracion_v3` (alrededor de 1 min) reproduce:
+
+- el ejemplo de la sección V3.4: los cinco repartos de la tabla, el voraz, el óptimo y el óptimo local de la búsqueda local;
+- la búsqueda de contraejemplos con 2 nodos (al final de esta sección);
+- las dos tablas de esta sección.
+
+**Estos números son exploratorios**: el prototipo escribe los algoritmos de la forma más directa posible, sin el voraz perezoso, y es una segunda versión del algoritmo. El README pide una sola versión de cada algoritmo, así que cuando exista `ada/variantes/vecinos.py` (issue #15) el prototipo debe usarlo o quitarse.
 
 **Instancias aleatorias.** 600 instancias por valor de α: 200 para cada k′ ∈ {3, 4, 5}. Coeficientes aᵢ ∈ [5, 13] como en el generador de casos de la profesora, pesos wᵢⱼ ∈ {0,05; 0,10; …; 0,85}, densidad del grafo 0,3, 0,6 o 1, B ∈ [4, 14] y saldos rᵢ ∈ [2, 10]. La razón es U_α del algoritmo dividida por el óptimo de la enumeración exacta.
 
@@ -683,6 +703,8 @@ Lo que muestra la tabla:
 - La búsqueda local acerca el porcentaje de instancias óptimas al 98-100 %, pero no siempre llega al óptimo.
 
 En una búsqueda dirigida, con 3 000 instancias diseñadas para que el voraz quede mal (coeficientes muy distintos, pesos 1/4, 1/2 o 1 y α hasta 4), la peor razón fue 0,931.
+
+**Con 2 nodos no encontramos contraejemplos.** En la grilla de 1 200 instancias con a₁, a₂ ∈ {1, …, 10}, w ∈ {0,5; 1}, α ∈ {0,5; 1} y B ∈ {2, 3, 4}, y en 20 000 instancias al azar (a hasta 20, w ∈ (0, 1], α hasta 10, B y saldos hasta 25), el voraz siempre obtuvo el óptimo. No lo hemos demostrado, así que no lo afirmamos como propiedad; por eso el contraejemplo de la sección V3.4 usa 3 nodos, el tamaño más pequeño en el que encontramos uno.
 
 **Caso de la profesora.** Tomamos la ronda 1 del caso de 15 nodos con su selección real, S = {N11, N14, N09, N15, N13}, con a = (7,6; 10,1; 9,9; 9,5; 8,3), saldos rᵢ = 18 y B = 30, y la evaluamos con U_α:
 
@@ -710,6 +732,7 @@ El issue #15 implementa esta sección y el #33 genera la evidencia por caso:
 - `ada/variantes/vecinos.py` con VORAZ-VECINOS, su T(n) en el docstring, y una traza de cada unidad que muestre a qué nodo se le dio, su ganancia y cómo cambió la entrada efectiva de sus vecinos.
 - Pruebas: que con α = 0 dé lo mismo que `voraz_heap`; que se respeten Σ xᵢ ≤ B y xᵢ ≤ rᵢ; contra la enumeración exacta en instancias pequeñas, incluido el ejemplo de la sección V3.4; y que la razón nunca baje de 1 − (1 − 1/B)^B.
 - Experimentos: tiempo al variar k′ y d con al menos 5 tamaños, contra la función de la sección V3.8; y calidad al variar α, como en la sección V3.10, usando la relajación continua como cota superior para las instancias grandes.
+- Que `experimentos/exploracion_v3.py` use las funciones de `ada/variantes/vecinos.py` en lugar de sus propias versiones, o que se quite, para que haya una sola versión del algoritmo.
 
 ### Referencias de la variante V3
 

@@ -6,13 +6,18 @@ implementación oficial; esa va en ada/variantes/vecinos.py (issue #15), con su 
 voraz perezoso, pruebas y experimentos. Aquí los algoritmos se escriben de la forma más
 directa posible (cada ganancia recalcula U completa) para que sean fáciles de revisar.
 
+Es una segunda versión del algoritmo, y el README pide una sola: cuando exista
+ada/variantes/vecinos.py, este archivo debe usar sus funciones o quitarse.
+
 Modelo:  y_i = x_i + alpha * sum_{j != i} w_ij x_j ;   U(x) = sum_i a_i ln(1 + y_i)
 Restricciones: sum x_i <= B, 0 <= x_i <= r_i, enteros.
 
-Compara, contra el óptimo por enumeración:
-  - voraz "ciego" de la Parte 1 (ignora a los vecinos)
-  - voraz por unidades con la ganancia real (voraz V3)
-  - voraz V3 + búsqueda local por transferencias de una unidad
+Reproduce, en este orden:
+  - el contraejemplo de la sección V3.4 (triángulo con alpha = 1/2 y B = 2)
+  - la búsqueda de contraejemplos con 2 nodos (grilla y 20 000 instancias al azar)
+  - la tabla de instancias aleatorias de la sección V3.10, que compara contra el óptimo
+    por enumeración el voraz "ciego" de la Parte 1, el voraz V3 y el voraz V3 + búsqueda local
+  - la tabla del caso de la profesora y la búsqueda dirigida del peor caso
 
 Ejecutar desde la raíz:  python -m experimentos.exploracion_v3
 """
@@ -103,8 +108,43 @@ def instancia(rng, k, densidad=1.0):
     return a, W
 
 
+def contraejemplo_triangulo():
+    """
+    Sección V3.4: tres nodos en un triángulo (w12 = w13 = 1, w23 = 1/2), a = (1, 2, 2),
+    alpha = 1/2, B = 2 y saldos que no restringen. Imprime los cinco repartos de la tabla,
+    el voraz, el óptimo y lo que hace la búsqueda local desde el reparto del voraz.
+    """
+    a, W, alpha, r, B = [1, 2, 2], [[0, 1, 1], [1, 0, 0.5], [1, 0.5, 0]], 0.5, [2, 2, 2], 2
+    print("Sección V3.4: contraejemplo del triángulo")
+    for x in [(1, 0, 0), (0, 1, 0), (2, 0, 0), (1, 1, 0), (0, 1, 1)]:
+        print(f"  x = {x}  y = {tuple(y_de(x, W, alpha))}  U = {U(x, a, W, alpha):.4f}")
+    xg, vg = voraz(a, W, alpha, r, B)
+    xo, vo = exacto(a, W, alpha, r, B)
+    xl, vl, pasos = busqueda_local(xg, a, W, alpha, r)
+    print(f"  voraz {xg} = {vg:.4f} | óptimo {xo} = {vo:.4f} | razón {vg / vo:.4f}")
+    print(f"  búsqueda local desde el voraz: {xl} = {vl:.4f} ({pasos} transferencias)")
+    assert xg == [2, 0, 0] and xo == [0, 1, 1] and xl == [2, 0, 0]
+
+
+def contraejemplos_dos_nodos(instancias=20000):
+    """
+    Sección V3.10: con 2 nodos no encontramos contraejemplos. Revisa la grilla de
+    buscar_contraejemplo y además instancias al azar. Devuelve la peor razón voraz/óptimo.
+    """
+    rng = random.Random(1)
+    peor = 1.0
+    for _ in range(instancias):
+        a = [rng.uniform(0.1, 20), rng.uniform(0.1, 20)]
+        w = rng.uniform(0.01, 1)
+        alpha = rng.choice([0.1, 0.5, 1, 2, 4, 10])
+        B, r = rng.randint(1, 25), [rng.randint(1, 25), rng.randint(1, 25)]
+        W = [[0, w], [w, 0]]
+        peor = min(peor, voraz(a, W, alpha, r, B)[1] / exacto(a, W, alpha, r, B)[1])
+    return peor
+
+
 def buscar_contraejemplo():
-    """Contraejemplo pequeño con números redondos."""
+    """Grilla de 1 200 instancias de 2 nodos con números redondos (no encuentra ninguno)."""
     mejores = []
     for a1, a2 in itertools.product(range(1, 11), repeat=2):
         for w in (0.5, 1.0):
@@ -183,10 +223,12 @@ def peor_caso_dirigido():
 
 
 if __name__ == "__main__":
+    contraejemplo_triangulo()
     ce = buscar_contraejemplo()
-    print("contraejemplos k=2:", len(ce))
+    print("2 nodos, grilla de 1 200 instancias: contraejemplos =", len(ce))
     for t in ce[:8]:
         print(t)
+    print(f"2 nodos, 20 000 instancias al azar: peor razón voraz/óptimo = {contraejemplos_dos_nodos():.12f}")
     experimento_calidad()
     caso_profesora()
     peor_caso_dirigido()
