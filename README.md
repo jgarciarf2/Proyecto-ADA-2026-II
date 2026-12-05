@@ -38,7 +38,7 @@ En la sustentación grupal cada uno debe poder explicar **sin notas** la reducci
 | 9-10 | Experimentos | ✅ Partes 1 y 2, V1, V2 y V3 |
 | 11 | Entrega final y sustentación | ⬜ |
 
-**Estado del repositorio:** la solución base y las tres variantes están implementadas, con evidencia por caso en `resultados/casos/`. V2 incluye experimentos de tiempo al variar N y T, y calidad al variar p, en `resultados/variantes/v2/`. V3 (efecto de vecinos) está formalizada en `docs/03_variantes.md` (modelo, contraejemplo al voraz de la Parte 1, cota (1 − 1/e) y T(n)) e implementada en `ada/variantes/vecinos.py`, con experimentos en `resultados/variantes/v3/` y evidencia por caso en `resultados/casos/*__V3_a<α>/` (#33). Los tres casos de variantes de la profesora (`casos/profesora/variante_*.json`) también se resuelven; en V3, las fórmulas de h y γ son supuestos sin confirmar (pregunta 5 de §5). La auditoría final requiere integrar los resultados al informe.
+**Estado del repositorio:** la solución base y las tres variantes están implementadas, con evidencia por caso en `resultados/casos/`. V2 incluye experimentos de tiempo al variar N y T, y calidad al variar p, en `resultados/variantes/v2/`. V3 (efecto de vecinos) está formalizada en `docs/03_variantes.md` (modelo, contraejemplo al voraz de la Parte 1, cota (1 − 1/e) y T(n)) e implementada en `ada/variantes/vecinos.py`, con experimentos en `resultados/variantes/v3/` y evidencia por caso en `resultados/casos/*__V3_a<α>/` (#33). Los tres casos de variantes de la profesora (`casos/profesora/variante_*.json`) también se resuelven; en V3, las fórmulas de h y γ son supuestos sin confirmar (pregunta 5 de §5). El informe técnico final que integra todo está en `docs/informe_final.md` (issue #18).
 
 ---
 
@@ -134,6 +134,7 @@ Proyecto-ADA-2026-II/
 │   ├── formulacion.md            ← formulación completa de la primera entrega (modelo, demostraciones, reducciones, T(n))
 │   ├── manual_tecnico.md         ← manual técnico: arquitectura, UML, formatos, ejecución, pruebas, limitaciones
 │   ├── 03_variantes.md           ← teoría y evidencia de V1 (costos), V2 (fallas) y V3 (vecinos)
+│   ├── informe_final.md          ← informe técnico final: base y variantes, reducciones, T(n), cotas y validación
 │   ├── figuras/                  ← diagramas del documento (python -m experimentos.figuras_informe)
 │   └── entrega-1/                ← PDF entregados: informe (formulación) y manual técnico
 └── entregables/                  ← informe, manual y evidencias en PDF/Word (NO se sube al repo)
@@ -171,7 +172,7 @@ Proyecto-ADA-2026-II/
 | 4 | Variante 3 (vecinos): formalizar el efecto de los vecinos y ver si se conserva la concavidad | ✅ Formalización en `docs/03_variantes.md` (#14); implementación, pruebas y experimentos en `ada/variantes/vecinos.py` y `resultados/variantes/v3/` (#15); evidencia por caso en `resultados/casos/*__V3_*` (#33) |
 | 5 | ~~Reorganizar carpetas según la §3~~ ✅ hecho | — | |
 | 6 | Experimentos de las variantes (mínimo 5 tamaños de n) | Semanas 9-10 | |
-| 7 | Informe técnico final | Semana 11 | Todos |
+| 7 | Informe técnico final | Semana 11 | Todos · borrador en `docs/informe_final.md` (#18), falta pasarlo al formato de entrega |
 | 8 | Ensayar la sustentación: reducción y T(n) sin notas | Semana 11 | Todos |
 
 ### Ideas iniciales para las variantes
