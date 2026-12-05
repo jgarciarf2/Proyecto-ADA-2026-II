@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from ada.casos import CasoInvalido
+from ada.casos_v3 import es_archivo_v3, subcasos
 from app.estilos import aviso, encabezado, nota
 from app.vista_resultado import mostrar
 from experimentos.casos import CARPETA_EJEMPLOS, ejecutar_caso, fila_resumen, guardar_evidencia
@@ -84,6 +85,7 @@ def cargar_caso():
         aviso("Sube un archivo o elige un ejemplo para ver el resultado.")
         return
 
+    texto = _elegir_subcaso(texto, nombre)
     datos, res = _resolver_seguro(texto, nombre, con_optimo, SELECCION_UI[etiqueta])
     if res is None:
         return
@@ -94,6 +96,21 @@ def cargar_caso():
         destino = os.path.join(CARPETA_EVIDENCIAS, res["caso"])
         guardar_evidencia(datos, res, destino)
         st.success(f"Guardado en resultados/casos/{res['caso']}/")
+
+
+def _elegir_subcaso(texto, nombre):
+    """El archivo de V3 trae dos subcasos (aditivo y competencia): se elige cuál resolver."""
+    try:
+        datos = json.loads(texto)
+    except json.JSONDecodeError:
+        return texto                            # el error se muestra al resolver
+    if not es_archivo_v3(datos):
+        return texto
+    datos.setdefault("caso", nombre)
+    opciones = {sub["caso"].rsplit("__", 1)[1]: sub for sub in subcasos(datos)}
+    elegido = st.segmented_control("Subcaso de V3", list(opciones), default="aditivo",
+                                   format_func=str.capitalize, key="subcaso-v3") or "aditivo"
+    return json.dumps(opciones[elegido])
 
 
 # ---------------------------------------------------------------------------

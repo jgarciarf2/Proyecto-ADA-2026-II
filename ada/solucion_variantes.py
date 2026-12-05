@@ -8,6 +8,7 @@ algoritmos y verificaciones de la solución base; solo cambian los datos que rec
   V2: resolver_caso_red_v2 con las fallas fijadas del caso, f = cobertura, sin costos y el
       reparto con la utilidad en tabla de cada nodo (voraz de la Parte 1, óptimo porque las
       tablas son cóncavas).
+  V3: ada/solucion_v3.py (subcasos aditivo y competencia, con el efecto de los vecinos).
 
 El resultado tiene la forma de los casos de la profesora ("formato": "red"), así que la
 evidencia, el resumen y la consola son los mismos.
@@ -42,6 +43,11 @@ def _reparto_tablas(caso, S, restante, s):
 
 def resolver_caso_variante(caso, con_optimo=True, seleccion="ganancia"):
     """Devuelve el resultado serializable del caso, con la variante y sus supuestos."""
+    if caso.variante == "V3":
+        if seleccion != "ganancia":
+            raise ValueError("en V3 participan todos los nodos: los algoritmos A y B son de la variante V1")
+        from ada.solucion_v3 import resolver_caso_v3
+        return resolver_caso_v3(caso, con_optimo)
     if caso.variante == "V1":
         s = Supuestos(conjunta=COBERTURA, exigir_cupo=False, exigir_tope=False)
         res = resolver_caso_red(caso, con_optimo, seleccion, supuestos=s, repartidor=_reparto_tablas)

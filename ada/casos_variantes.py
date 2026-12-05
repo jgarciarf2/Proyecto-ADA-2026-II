@@ -6,8 +6,9 @@ distintos cubren los nodos de S) y, en V2, las utilidades del reparto vienen en 
   V1 ("costos_participacion"): una ronda, sin cupo k y sin reparto; Σ cᵢ <= W.
   V2 ("rondas_con_fallas"):    T rondas, cupo k, B por ronda, tope total por nodo y los
                                nodos caídos de cada ronda fijados en el caso.
-  V3 (claves "aditivo" y "competencia"): todavía no se resuelve, porque falta confirmar
-                               cómo entran h y gamma en la utilidad.
+  V3 ("grafo_aditivo", "grafo_competencia"): una ronda, participan todos y se reparte el
+                               ruido con el efecto de los vecinos (ada/casos_v3.py). El
+                               archivo trae los dos subcasos juntos: se separan con subcasos().
 
 Leer un caso cuesta O(N + Σ |cubreᵢ| + Σ |tablaᵢ|).
 """
@@ -15,8 +16,10 @@ from dataclasses import dataclass
 
 from ada.casos import CasoInvalido
 from ada.casos_red import _entero, _lista_de_objetos, _numero
+from ada.casos_v3 import es_archivo_v3, leer_caso_v3
 
-VARIANTES = {"costos_participacion": "V1", "rondas_con_fallas": "V2"}
+VARIANTES = {"costos_participacion": "V1", "rondas_con_fallas": "V2",
+             "grafo_aditivo": "V3", "grafo_competencia": "V3"}
 
 
 @dataclass
@@ -26,7 +29,7 @@ class CasoCobertura:
     conjunta recibe (a, W): aquí a son los conjuntos que cubre cada nodo y W sus pesos (1).
     """
     nombre: str
-    variante: str            # "V1" o "V2"
+    variante: str            # "V1", "V2" o "V3"
     ids: list
     conjuntos: list          # conjuntos[i] = frozenset de los elementos que cubre el nodo i
     pesos: dict              # peso de cada elemento (1: f es la cardinalidad de la unión)
@@ -38,6 +41,10 @@ class CasoCobertura:
     k: int
     B: int
     P: int
+    vecinos: list = None     # V3: vecinos[i] = índices de los vecinos de i
+    h: list = None           # V3 aditivo: tabla del bono a los vecinos
+    gamma: float = 0.0       # V3: intensidad del efecto de los vecinos
+    modo: str = ""           # V3: "aditivo" o "competencia"
 
     @property
     def N(self):
@@ -57,7 +64,7 @@ def es_formato_variante(datos):
     if not isinstance(datos, dict):
         return False
     p = datos.get("parametros")
-    return (isinstance(p, dict) and p.get("variante") in VARIANTES) or ("aditivo" in datos and "competencia" in datos)
+    return (isinstance(p, dict) and p.get("variante") in VARIANTES) or es_archivo_v3(datos)
 
 
 def _parametro(p, campo, minimo=0):
@@ -67,9 +74,9 @@ def _parametro(p, campo, minimo=0):
     return v
 
 
-def _nodos(datos, N, con_tabla):
-    """Valida ids distintos, 'cubre' y, en V2, el tope y la tabla de utilidad. O(N + Σ |cubre| + Σ |tabla|)."""
-    nodos = _lista_de_objetos(datos, "nodos", "{id, cubre, ...}")
+def _nodos(datos, N, con_tabla, con_cubre=True):
+    """Valida ids distintos, 'cubre' (no en V3) y, en V2 y V3, el tope y la tabla. O(N + Σ |cubre| + Σ |tabla|)."""
+    nodos = _lista_de_objetos(datos, "nodos", "{id, cubre, ...}" if con_cubre else "{id, utilidad, ...}")
     if len(nodos) != N:
         raise CasoInvalido(f"numero_nodos = {N} pero hay {len(nodos)} nodos")
     ids = [n.get("id") for n in nodos]
@@ -77,7 +84,7 @@ def _nodos(datos, N, con_tabla):
         raise CasoInvalido("todos los nodos necesitan un 'id' distinto (texto o entero)")
     conjuntos, tablas, topes = [], [], []
     for n in nodos:
-        cubre = n.get("cubre")
+        cubre = n.get("cubre") if con_cubre else []
         if not (isinstance(cubre, list) and all(isinstance(e, (str, int)) for e in cubre)):
             raise CasoInvalido(f"nodo {n['id']}: 'cubre' debe ser una lista de elementos")
         conjuntos.append(frozenset(cubre))
@@ -97,14 +104,16 @@ def _nodos(datos, N, con_tabla):
 
 def leer_caso_variante(datos, nombre="caso"):
     """Valida el diccionario y lo convierte en CasoCobertura."""
-    if "aditivo" in datos and "competencia" in datos:
-        raise CasoInvalido("variante 3 (aditivo y competencia): falta confirmar con la profesora cómo "
-                           "entran h y gamma en la utilidad; todavía no se resuelve")
+    if es_archivo_v3(datos):
+        raise CasoInvalido("el archivo de V3 trae dos subcasos (aditivo y competencia): sepáralos con "
+                           "ada.casos_v3.subcasos y resuelve cada uno")
     p = datos["parametros"]
     nombre = datos.get("caso", datos.get("nombre", nombre))
     if not isinstance(nombre, str) or "/" in nombre or "\\" in nombre:
         raise CasoInvalido("el nombre del caso debe ser un texto sin '/' ni '\\'")
     variante = VARIANTES[p["variante"]]
+    if variante == "V3":
+        return leer_caso_v3(datos, nombre, _parametro, _nodos, CasoCobertura)
     N = _parametro(p, "numero_nodos", 1)
     ids, conjuntos, tablas, topes = _nodos(datos, N, con_tabla=(variante == "V2"))
     pesos = {e: 1 for c in conjuntos for e in c}

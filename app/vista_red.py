@@ -12,7 +12,7 @@ from ada import config
 from ada.casos_red import leer_caso_red
 from ada.casos_variantes import es_formato_variante, leer_caso_variante
 from app import graficas
-from app.vista_cobertura import datos_cobertura, panel_cobertura, utilidad_nodo
+from app.vista_cobertura import datos_cobertura, panel_cobertura, reparto_v3, utilidad_nodo
 from app.estilos import AZUL, ROJO, VERDE, aviso, chips_verificacion, metricas, nota
 
 
@@ -30,12 +30,13 @@ def mostrar_red(entrada, res, clave):
     con_opt = sum(1 for r in rondas if r["optimo"])
 
     st.markdown(f"#### {res['caso']}")
-    sin_costos = es_cobertura and res.get("variante") == "V2"
+    sin_costos = es_cobertura and res.get("variante") in ("V2", "V3")
     solo_seleccion = es_cobertura and res.get("variante") == "V1"      # V1 de la profesora: sin reparto
     nota(f"N = {res['N']} nodos · {res['T']} rondas · k = {res['k']} por ronda · B = {res['B']} por ronda · "
          + ("sin costos de participación" if sin_costos else f"presupuesto de participación P = {res['P']} por ronda")
          + f" · selección: {res.get('seleccion', 'voraz por ganancia')}")
-    es_v3 = res.get("variante") == "V3"
+    es_v3 = res.get("variante") == "V3" and not es_cobertura      # V3 del modelo con α
+    v3_tabla = es_cobertura and res.get("variante") == "V3"         # V3 de la profesora (aditivo o competencia)
     if es_cobertura:
         aviso(f"<b>{res['variante']} · caso de variante de la profesora</b>. " + "; ".join(res["supuestos"]) + ".")
     elif res.get("variante") == "V2":
@@ -53,7 +54,8 @@ def mostrar_red(entrada, res, clave):
         (("capas", "Costo de participación", f"{rondas[0]['costo_participacion']:g} / {res['P']}",
           "Σ cᵢ ≤ W<br>el caso no reparte ruido (B = 0)", AZUL) if solo_seleccion else
          ("capas", f"Utilidad del reparto ({res['T']} rondas)", _f(res["utilidad_reparto_total"]),
-          (_subtitulo_v3(rondas) if es_v3 else f"B = {res['B']} por ronda<br>reparto óptimo (voraz exacto)"), AZUL)),
+          (_subtitulo_v3(rondas) if es_v3 else _subtitulo_v3_tabla(rondas[0]) if v3_tabla
+           else f"B = {res['B']} por ronda<br>reparto óptimo (voraz exacto)"), AZUL)),
         ("reloj", "Tiempo de la solución", f"{_f(res['tiempo_s']['total'] * 1e3)} ms",
          (f"{res['T']} rondas<br>fallas + selección + reparto" if res.get("variante") == "V2"
           else f"{res['T']} rondas<br>selección + reparto"), "#0f172a"),
@@ -70,7 +72,7 @@ def mostrar_red(entrada, res, clave):
         "Óptimo f(S)": round(r["optimo"]["valor"], 3) if r["optimo"] else "—",
         "U(x)": round(r["utilidad_reparto"], 3),
         **({"Óptimo U(x)": round(r["optimo_reparto"]["valor"], 3) if r["optimo_reparto"] else "—",
-            "U sin ver vecinos": round(r["reparto_sin_vecinos"]["valor"], 3)} if es_v3 else {}),
+            "U sin ver vecinos": round(r["reparto_sin_vecinos"]["valor"], 3)} if es_v3 or v3_tabla else {}),
         "Presupuesto repartido": f"{sum(f['unidades'] for f in r['reparto'])} / {res['B']}",
         **({"Nodos caídos": ", ".join(map(str, r.get("caidos", []))) or "ninguno"}
            if res.get("variante") == "V2" else {}),
@@ -94,7 +96,10 @@ def mostrar_red(entrada, res, clave):
         izq, der = st.columns([1, 1.15], gap="large")
         with izq:
             st.markdown("**¿Cómo eligió el voraz?**")
-            if res.get("variante") == "V2" and es_cobertura:
+            if v3_tabla:
+                nota("En V3 participan todos los nodos con saldo: cada uno aporta 1 a f(S) = |S| y la "
+                     "decisión que importa es el reparto (pestaña Reparto).")
+            elif res.get("variante") == "V2" and es_cobertura:
                 nota("Barras: lo que aportó cada nodo al entrar. Naranja: utilidad acumulada. Verde: óptimo de "
                      f"esta ronda. Sin costos, solo con |S| ≤ {res['k']}, el voraz garantiza (1 − 1/e) del óptimo "
                      "de cada ronda entre los nodos disponibles; no se afirma contra una política global.")
@@ -126,6 +131,8 @@ def mostrar_red(entrada, res, clave):
     with tab_rep:
         if es_v3:
             _reparto_v3(r, res, clave)
+        elif v3_tabla:
+            reparto_v3(caso, r)
         else:
             _reparto_base(caso, r, clave, es_cobertura)
 
@@ -210,6 +217,13 @@ def _subtitulo_v3(rondas):
     if con_opt:
         return f"igual al óptimo en {iguales} de {len(con_opt)} rondas<br>voraz con vecinos, cota 1 − 1/e"
     return "voraz con vecinos, cota 1 − 1/e<br>óptimo no calculado (demasiados repartos)"
+
+
+def _subtitulo_v3_tabla(r):
+    opt = r.get("optimo_reparto")
+    if not opt:
+        return "voraz por unidades<br>óptimo no calculado"
+    return f"óptimo = {opt['valor']:g}<br>sin ver vecinos = {r['reparto_sin_vecinos']['valor']:g}"
 
 
 def _reparto_v3(r, res, clave):

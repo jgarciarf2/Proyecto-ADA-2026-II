@@ -78,10 +78,13 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 | ada/variantes/costos.py | Variante V1: algoritmos A y B con costos de participación y k_max |
 | ada/variantes/rondas.py | Variante V2: generación reproducible de fallas y ejecución por rondas |
 | ada/variantes/vecinos.py | Variante V3: reparto con efecto de vecinos (voraz perezoso, exacto, cota continua) |
+| ada/variantes/vecinos_tabla.py | V3 del caso de la profesora: tablas aditivas, voraz y exacto de competencia |
 | ada/casos_red.py | Lector, validador y generador del formato de la profesora |
 | ada/solucion_red.py | Solución base por rondas; el reparto se puede cambiar con el parámetro repartidor (V3) |
 | ada/casos_variantes.py | Lector y validador de los casos de variantes de la profesora (variante_1 y variante_2) |
 | ada/solucion_variantes.py | Resuelve esos casos con los algoritmos de V1 y V2, con f de cobertura y utilidades en tabla |
+| ada/casos_v3.py | Separa el archivo variante_3 en sus subcasos (aditivo y competencia) y los lee |
+| ada/solucion_v3.py | Resuelve un subcaso de V3 de la profesora con resolver_caso_red y un repartidor propio |
 | ada/config.py | Supuestos: utilidades y restricciones que se aplican |
 | ada/verificacion.py | Verificación de restricciones |
 | ada/utilidades.py | Funciones de utilidad cóncavas |
@@ -326,7 +329,7 @@ La profesora envió tres casos de prueba, `casos/profesora/variante_1.json`, `va
 
 - **V1** (`costos_participacion`): `resolver_caso_red` con la utilidad conjunta `COBERTURA`, sin cupo (k = N) y P = W. Es una sola selección y no hay reparto (B = 0). La selección puede ser el voraz por ganancia o los algoritmos A y B, con la fila de garantía y el óptimo por fuerza bruta. En el caso, los tres obtienen el óptimo: 12 elementos con costo 12 = W.
 - **V2** (`rondas_con_fallas`): `resolver_caso_red_v2` con las fallas fijadas del caso, f de cobertura, sin costos y el reparto con `UtilidadTabla` de cada nodo y tope en su saldo. Las tablas se validan crecientes y cóncavas, así que el voraz de la Parte 1 sigue siendo óptimo. En el caso, cada ronda elige el mejor grupo posible y reparte de forma óptima: f = 30, 14 y 7, U = 30, 232 y 127. A y B no se aceptan, porque el caso no tiene costos.
-- **V3** (`aditivo` y `competencia`): no se resuelve. El caso trae una tabla h y un parámetro γ, pero no la fórmula que los usa; el programa lo rechaza con un mensaje que lo dice.
+- **V3** (`grafo_aditivo` y `grafo_competencia`): el archivo trae los dos subcasos juntos; `ada/casos_v3.py` los separa (`subcasos`) y cada uno se resuelve aparte con `ada/solucion_v3.py`. Participan todos los nodos (f(S) = |S|) y solo se decide el reparto. Como el caso no trae la fórmula de h y γ, se usan dos supuestos (docs/03_variantes.md §V3.14). En el aditivo, U = Σⱼ [uⱼ(xⱼ) + γ·grado(j)·h(xⱼ)] es separable y cóncava, así que el voraz de la Parte 1 es óptimo: se compara con `exacto_dp` y da 118. En competencia, yᵢ = máx(0, xᵢ − γ·Σ xⱼ), y el voraz por unidades (16) se compara con el óptimo por enumeración (18). En los dos se guarda también el reparto de la Parte 1 que no ve a los vecinos (116 y 0).
 
 Costo: `O(T · (N·k·d + B log k))` con d = máx |cubreᵢ|, más la fuerza bruta si se pide el óptimo.
 
@@ -465,14 +468,15 @@ Si el caso no cumple una regla, leer_caso_red lanza CasoInvalido y el programa m
 
 ### 8.4 Casos de variantes de la profesora
 
-Se reconocen por `parametros.variante` o, en V3, por las claves `aditivo` y `competencia`. El nombre del caso va en `caso`.
+Se reconocen por `parametros.variante` o, en V3, por las claves `aditivo` y `competencia`, que traen un subcaso cada una. El nombre del caso va en `caso`; los subcasos se llaman `<caso>__aditivo` y `<caso>__competencia`.
 
 | Variante | Parámetros | Por nodo | Otros bloques |
 |---|---|---|---|
 | `costos_participacion` (V1) | numero_nodos, presupuesto_participacion_W, f (opcional: "cardinalidad de la unión de cubre") | id, costo_participacion, cubre | — |
 | `rondas_con_fallas` (V2) | numero_nodos, numero_rondas, cupo_participantes_por_ronda_k, presupuesto_ruido_B | id, presupuesto_total_nodo, utilidad (tabla que empieza en 0, creciente y cóncava), cubre | fallas: {modo: "fijadas", por_ronda: [[ids caídos], …]}, una lista por ronda |
+| `grafo_aditivo` / `grafo_competencia` (V3, dentro de `aditivo` y `competencia`) | numero_nodos, presupuesto_ruido_B, gamma (≥ 0) | id, presupuesto_total_nodo, utilidad (tabla) | grafo: [{u, v}, …] sin pesos; h (solo aditivo): tabla que empieza en 0, creciente y cóncava |
 
-Mensajes de error propios de este formato: `'cubre' debe ser una lista de elementos`, `la utilidad debe ser creciente y cóncava`, `fallas.por_ronda tiene M rondas y numero_rondas = T`, `fallas de la ronda t: deben ser ids de nodos existentes`, `este caso de V2 no tiene costos: los algoritmos A y B son de la variante V1` y, para V3, `falta confirmar con la profesora cómo entran h y gamma en la utilidad`.
+Mensajes de error propios de este formato: `'cubre' debe ser una lista de elementos`, `la utilidad debe ser creciente y cóncava`, `fallas.por_ronda tiene M rondas y numero_rondas = T`, `fallas de la ronda t: deben ser ids de nodos existentes`, `este caso de V2 no tiene costos: los algoritmos A y B son de la variante V1` y, para V3, `el archivo de V3 trae dos subcasos`, `'h' debe ser creciente y cóncava`, `arista …: u y v deben ser ids distintos de nodos existentes` y `parametros.gamma debe ser un número >= 0`.
 
 ### 8.5 Formato provisional
 
@@ -561,6 +565,7 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 | python -m experimentos.casos casos/profesora --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7 | Evidencia V2 en `nombre__V2_p0p2_s7/`, sin sobrescribir otros escenarios | 1 s |
 | python -m experimentos.casos casos/profesora --variante V2 --seleccion A --probabilidad-falla 0.2 | V1 y V2 combinadas, en `nombre__A__V2_p0p2_s0/` | 1 s |
 | python -m experimentos.casos casos/profesora/variante_1.json --seleccion B | Caso V1 de la profesora con el algoritmo B, en `variante_1__B/` (variante_2 se corre sin --seleccion) | 1 s |
+| python -m experimentos.casos casos/profesora/variante_3.json | Los dos subcasos de V3, en `variante_3__aditivo/` y `variante_3__competencia/` | 1 s |
 | python -m experimentos.figuras_informe (o figuras_variantes) | Figuras del documento de formulación (o de las variantes) | 10 s |
 | python -m experimentos.figuras_manual | Diagramas UML de este manual | 5 s |
 | streamlit run app/principal.py | Abre la interfaz visual en el navegador | — |
@@ -612,7 +617,8 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_rondas.py | 7 | V2: reproducción de fallas, casos p = 0 y p = 1, ronda intermedia con todos caídos, selección solo de nodos disponibles y presupuestos dentro de sus topes |
 | tests/test_config.py | 9 | Otra utilidad de reparto y conjunta, quitar restricciones, otros nombres de campos y V2 combinada con A y B |
 | tests/test_csv.py | 2 | Que los CSV se escriban en UTF-8 con BOM, con tildes y símbolos, y con encabezado aunque no haya filas |
-| tests/test_variantes_profesora.py | 14 | Casos variante_1 y variante_2: el estado de cobertura, el óptimo de V1 con el voraz, A y B contra una enumeración propia, la fila de garantía, las fallas fijadas y los valores de V2 por ronda, A y B rechazados en V2, 4 entradas inválidas, el aviso de V3 y que el V2 con probabilidad no cambia |
+| tests/test_variantes_profesora.py | 14 | Casos variante_1 y variante_2: el estado de cobertura, el óptimo de V1 con el voraz, A y B contra una enumeración propia, la fila de garantía, las fallas fijadas y los valores de V2 por ronda, A y B rechazados en V2, 4 entradas inválidas, la separación de V3 en subcasos y que el V2 con probabilidad no cambia |
+| tests/test_v3_profesora.py | 10 | variante_3: el aditivo da 118 = programación dinámica y 116 sin ver vecinos, la reescritura separable igual a la doble suma, voraz = DP en 100 instancias aditivas al azar, competencia 16 contra el óptimo 18 y 0 sin ver vecinos, el exacto contra una enumeración propia, el voraz se detiene si nada aporta, la interpolación de tablas y 3 entradas inválidas |
 | tests/test_vecinos.py | 17 | V3: igual a la Parte 1 con α = 0 o sin aristas, restricciones, exacto contra un juez que prueba todo, cota del Teorema V3.1, reevaluación perezosa contra el voraz que recalcula todo, contraejemplo de la sección V3.4, Lema V3.2, cota continua, generador, el caso de la profesora y los supuestos de ada/config.py (√x y sin tope) |
 
 ### 12.2 Casos propios
@@ -690,7 +696,7 @@ Se escribe un estado con dos métodos, ganancia(i) y agregar(j), y una función 
 - **Costo del algoritmo B.** Es O(N⁵·k): la solución por rondas solo lo acepta con N ≤ 50, y el modo demo, con N ≤ 32.
 - **Rondas miopes.** Cada ronda se resuelve por separado, sin reservar presupuesto para las siguientes.
 - **Fallas simplificadas.** V2 supone fallas independientes, con la misma probabilidad, que duran una ronda y se conocen antes de seleccionar.
-- **Caso V3 de la profesora.** `variante_3.json` no se resuelve: falta la fórmula de h y γ, y su subcaso de competencia es un efecto negativo que nuestro modelo de V3 no cubre.
+- **Caso V3 de la profesora.** Las fórmulas de h y γ de `variante_3.json` son supuestos nuestros, porque el caso no las trae. En competencia, el voraz no tiene garantía, y el óptimo por enumeración solo se calcula con a lo sumo 200 000 repartos.
 - **Efecto de vecinos (V3).** Solo se modela α ≥ 0 (los vecinos ayudan); con α < 0 la utilidad puede quedar sin definir y se pierde la garantía. El efecto actúa solo entre los participantes de la ronda y la selección no lo tiene en cuenta. El óptimo de referencia solo se calcula con a lo sumo 200 000 repartos por ronda (50 000 en el modo demo).
 - **Óptimo de referencia limitado.** La fuerza bruta solo se calcula con a lo sumo 200 000 grupos por revisar.
 - **Costo de la selección.** Cada evaluación de la ganancia recorre los N nodos, así que la selección cuesta O(N²·k). Con miles de nodos y un grafo completo sería lenta; con grafos dispersos se podría recorrer solo a los vecinos.

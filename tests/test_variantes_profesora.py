@@ -1,4 +1,4 @@
-"""Casos de variantes de la profesora (casos/profesora/variante_*.json): V1 y V2 con cobertura."""
+"""Casos de variantes de la profesora (casos/profesora/variante_*.json): V1 y V2 con cobertura; V3 en test_v3_profesora.py."""
 import copy
 import json
 import os
@@ -7,6 +7,7 @@ from itertools import combinations
 import pytest
 
 from ada.casos import CasoInvalido
+from ada.casos_v3 import subcasos
 from ada.casos_variantes import es_formato_variante, leer_caso_variante
 from ada.parte2.cobertura import EstadoCobertura, f
 from ada.solucion_variantes import resolver_caso_variante
@@ -80,11 +81,12 @@ def test_v2_valida_la_entrada(cambio, mensaje):
         leer_caso_variante(datos)
 
 
-def test_v3_avisa_que_falta_la_formula():
+def test_v3_el_archivo_completo_se_separa_en_subcasos():
     datos = _datos("variante_3")
     assert es_formato_variante(datos)
-    with pytest.raises(CasoInvalido, match="h y gamma"):
+    with pytest.raises(CasoInvalido, match="dos subcasos"):
         leer_caso_variante(datos)
+    assert [s["caso"] for s in subcasos(datos)] == ["variante_3__aditivo", "variante_3__competencia"]
 
 
 def test_ejecutar_caso_reconoce_la_variante_del_archivo():
