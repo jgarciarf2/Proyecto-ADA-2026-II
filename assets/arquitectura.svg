@@ -23,7 +23,7 @@
 
     <rect x="870.5" y="20.5" width="389" height="79" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
     <text x="892" y="54" class="m">tests/</text>
-    <text x="892" y="80" class="s">146 pruebas de correctitud (pytest)</text>
+    <text x="892" y="80" class="s">pruebas de correctitud con pytest</text>
 
     <rect x="20.5" y="140.5" width="1239" height="79" rx="12" fill="#EEF4FF" stroke="#2563EB"/>
     <text x="42" y="174" class="m">ada/</text>
