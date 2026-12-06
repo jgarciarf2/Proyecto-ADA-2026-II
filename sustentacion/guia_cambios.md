@@ -2,6 +2,8 @@
 
 La profesora entrega casos, los ejecutamos ahí mismo y puede pedir cambios. Todo se corre desde la raíz del proyecto.
 
+Para practicar la parte individual, con ejercicios y su resultado esperado, ver [practica_individual.md](practica_individual.md).
+
 ## 0. Antes de entrar (con internet)
 
 ```bash
