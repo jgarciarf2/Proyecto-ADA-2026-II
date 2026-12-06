@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="330" viewBox="0 0 1280 330" role="img" aria-labelledby="t d">
+  <title id="t">Arquitectura del repositorio</title>
+  <desc id="d">app, experimentos y tests usan el núcleo ada, que solo calcula. experimentos y app leen casos y escriben resultados.</desc>
+  <style>
+    .f { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 17px; font-weight: 600; fill: #0F172A; }
+    .s { font-size: 13.5px; fill: #475569; }
+  </style>
+  <defs>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <g class="f">
+    <rect x="20.5" y="20.5" width="389" height="79" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="42" y="54" class="m">app/</text>
+    <text x="42" y="80" class="s">interfaz Streamlit: solo presenta</text>
+
+    <rect x="445.5" y="20.5" width="389" height="79" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="467" y="54" class="m">experimentos/</text>
+    <text x="467" y="80" class="s">consola: casos, medición y gráficas</text>
+
+    <rect x="870.5" y="20.5" width="389" height="79" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="892" y="54" class="m">tests/</text>
+    <text x="892" y="80" class="s">146 pruebas de correctitud (pytest)</text>
+
+    <rect x="20.5" y="140.5" width="1239" height="79" rx="12" fill="#EEF4FF" stroke="#2563EB"/>
+    <text x="42" y="174" class="m">ada/</text>
+    <text x="42" y="200" class="s">núcleo: parte1 (reparto) · parte2 (selección) · variantes (V1, V2, V3) · verificación · lectores de casos</text>
+    <text x="1238" y="174" class="s" text-anchor="end">no imprime, no grafica, no escribe archivos</text>
+
+    <rect x="20.5" y="250.5" width="604" height="59" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="5 4"/>
+    <text x="42" y="286" class="m">casos/</text>
+    <text x="130" y="286" class="s">entradas JSON: profesora, propios y ejemplos</text>
+
+    <rect x="655.5" y="250.5" width="604" height="59" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-dasharray="5 4"/>
+    <text x="677" y="286" class="m">resultados/</text>
+    <text x="808" y="286" class="s">CSV, gráficas y evidencia de cada caso</text>
+  </g>
+
+  <g stroke="#64748B" stroke-width="1.6" marker-end="url(#p)">
+    <line x1="215" y1="102" x2="215" y2="136"/>
+    <line x1="640" y1="102" x2="640" y2="136"/>
+    <line x1="1065" y1="102" x2="1065" y2="136"/>
+  </g>
+</svg>
