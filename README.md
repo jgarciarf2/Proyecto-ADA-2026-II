@@ -178,6 +178,25 @@ python -m experimentos.casos casos/profesora/variante_3.json      # V3 de la pro
 
 Cada caso crea `resultados/casos/<nombre>/` con `resultado.json`, `traza_seleccion.csv`, `traza_reparto.csv`, `reparto.csv` y `verificacion.csv`, y actualiza `resultados/casos/resumen.csv`. Las variantes agregan un sufijo a la carpeta (`__A`, `__V2_p0p2_s7`, `__V3_a0p5`) para no sobrescribir la evidencia base. La interfaz genera exactamente la misma evidencia con el botón **Guardar como evidencia**.
 
+### Ejecutar datos externos y entregar los logs
+
+Para resolver una carpeta de casos recibida (por ejemplo, los datos de la sustentación):
+
+```bash
+python -m experimentos.casos ruta/a/los/datos/
+```
+
+Cada ejecución deja dos registros, además de lo que se ve en la consola:
+
+| Archivo | Contenido |
+|---|---|
+| `resultados/casos/logs/log_<fecha>_<hora>.txt` | Fecha, comando, opciones, versión del código (commit) y toda la salida de la ejecución |
+| `resultados/casos/<nombre>/log.txt` | El mismo encabezado y solo las líneas de ese caso, junto a su evidencia |
+
+Si un archivo está mal escrito o no es válido, el error queda en el log y la ejecución sigue con los demás casos.
+
+Los dos logs también se ven en la interfaz, en la página **Evidencias**: la pestaña **Logs de ejecución** lista cada ejecución (la más reciente primero), y el detalle de cada caso termina con su `log.txt`. Los dos se pueden descargar. Guardar un caso desde **Cargar caso** también escribe su `log.txt`.
+
 ---
 
 ## 7. Experimentos

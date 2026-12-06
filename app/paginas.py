@@ -12,6 +12,7 @@ import streamlit as st
 from ada.casos import CasoInvalido
 from ada.casos_v3 import es_archivo_v3, subcasos
 from app.estilos import aviso, encabezado, nota
+from app.vista_log import guardar_log_desde_interfaz, log_del_caso, logs_de_ejecucion
 from app.vista_resultado import mostrar
 from experimentos.casos import CARPETA_EJEMPLOS, ejecutar_caso, fila_resumen, guardar_evidencia
 from experimentos.comun import RAIZ
@@ -95,6 +96,8 @@ def cargar_caso():
     if st.button("Guardar como evidencia", type="primary"):
         destino = os.path.join(CARPETA_EVIDENCIAS, res["caso"])
         guardar_evidencia(datos, res, destino)
+        guardar_log_desde_interfaz(destino, res, archivo.name if archivo is not None else f"{nombre}.json",
+                                   {"seleccion": SELECCION_UI[etiqueta], "con_optimo": con_optimo})
         st.success(f"Guardado en resultados/casos/{res['caso']}/")
 
 
@@ -146,6 +149,15 @@ def evidencias():
                              "para ver el detalle.", "carpeta")
     aviso("Para generar o actualizar la evidencia de una carpeta de casos, desde la raíz del proyecto:<br>"
           "<code>python -m experimentos.casos casos/profesora</code>", icono="terminal")
+    casos, logs = st.tabs(["Casos", "Logs de ejecución"])
+    with logs:
+        logs_de_ejecucion(os.path.join(CARPETA_EVIDENCIAS, "logs"))
+    with casos:
+        _tabla_evidencias()
+
+
+def _tabla_evidencias():
+    """Tabla de casos guardados y, al elegir uno, su detalle y su log."""
     marca = max((os.path.getmtime(p) for p in glob.glob(os.path.join(CARPETA_EVIDENCIAS, "*", "resultado.json"))),
                 default=0)
     filas, todos = _leer_evidencias(marca)
@@ -161,6 +173,8 @@ def evidencias():
     contenido = todos[filas[filas_sel[0]]["Caso"]]
     st.divider()
     mostrar(contenido["entrada"], contenido["resultado"], clave="evid")
+    caso = contenido["resultado"]["caso"]
+    log_del_caso(os.path.join(CARPETA_EVIDENCIAS, caso), caso, "evid")
 
 
 # ---------------------------------------------------------------------------

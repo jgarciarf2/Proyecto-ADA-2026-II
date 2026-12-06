@@ -20,6 +20,8 @@ Salida en resultados/casos/<nombre>/:
     resultado.json, traza_seleccion.csv, traza_reparto.csv, reparto.csv
     y, en los casos de la profesora, verificacion.csv. Los CSV llevan una columna "ronda".
     Con V2 se agrega disponibilidad.csv; con V3, reparto_v3.csv (voraz, óptimo y sin ver vecinos).
+Cada carpeta lleva también log.txt con lo que se imprimió para ese caso, y toda la ejecución
+queda en resultados/casos/logs/log_<fecha>_<hora>.txt (comando, opciones, versión y salida).
 Además, un resumen de todos los casos en resultados/casos/resumen.csv. Con --seleccion A o B la
 evidencia va a resultados/casos/<nombre>__A/ (o __B/), para no pisar la de la solución base.
 """
@@ -27,6 +29,8 @@ import argparse
 import glob
 import json
 import os
+import sys
+import traceback
 
 from ada.casos import leer_caso, optimo_si_es_factible, resultado_a_dict
 from ada.casos_red import es_formato_red, leer_caso_red
@@ -40,6 +44,7 @@ from ada.casos_v3 import subcasos
 from experimentos.comun import carpeta_salida
 from experimentos.ejemplos import CARPETA_EJEMPLOS, generar_ejemplos
 from experimentos.evidencia import actualizar_resumen, fila_resumen, guardar_evidencia
+from experimentos.registro import capturar, encabezado, guardar_log_caso, log_general
 
 
 def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
@@ -101,14 +106,35 @@ def _mostrar_rondas(res):
                 print(f"        NO CUMPLE {v['restriccion']}: {v['detalle']}")
 
 
-def _procesar(datos, a, base, filas, archivo):
-    """Resuelve un caso, guarda su evidencia y lo muestra en la consola."""
+def mostrar_resumen(res):
+    """Imprime la línea del caso y sus rondas: es lo que va a la consola y a los logs (también desde la interfaz)."""
+    f = fila_resumen(res)
+    print(f"  {f['caso']:<18} N={f['N']:>5} k={f['k']:>3} B={f['B']:>6}  f(S)={f['f(S)']:>10.3f}  "
+          f"U(x)={f['U(x)']:>9.3f}  t={f['t_total_ms']:>9.3f} ms  "
+          f"{'cumple' if f['cumple_restricciones'] else 'NO CUMPLE'}")
+    _mostrar_rondas(res)
+
+
+def _procesar(datos, a, base, filas, archivo, cabecera):
+    """Resuelve un caso, guarda su evidencia y su log.txt, y lo muestra en la consola."""
+    with capturar() as bufer:
+        carpeta = _resolver_y_mostrar(datos, a, base, filas, archivo)
+    if carpeta:
+        guardar_log_caso(carpeta, cabecera, archivo, bufer.getvalue())
+
+
+def _resolver_y_mostrar(datos, a, base, filas, archivo):
+    """Resuelve el caso, guarda la evidencia e imprime el resumen. Devuelve la carpeta, o None si falló."""
     try:
         res = ejecutar_caso(datos, con_optimo=not a.sin_optimo, seleccion=a.seleccion, variante=a.variante,
                             probabilidad_falla=a.probabilidad_falla, semilla_fallas=a.semilla_fallas, alpha=a.alpha)
     except ValueError as e:     # caso inválido o, por ejemplo, el algoritmo B con N > 50
         print(f"  {archivo}: no se pudo resolver: {e}")
-        return
+        return None
+    except Exception as e:      # error inesperado: queda en el log y se sigue con los demás casos
+        print(f"  {archivo}: error inesperado ({type(e).__name__}): {e}")
+        traceback.print_exc(file=sys.stdout)
+        return None
     if a.seleccion != "ganancia" and res.get("formato") == "red":
         res["caso"] = f"{res['caso']}__{a.seleccion}"
     if a.variante == "V2" and "probabilidad_falla" in res:      # no en V2 con fallas fijadas
@@ -117,13 +143,29 @@ def _procesar(datos, a, base, filas, archivo):
     if a.variante == "V3" and "alpha" in res:                    # no en el caso V3 de la profesora (usa γ)
         a_etiqueta = f"{a.alpha:g}".replace(".", "p")
         res["caso"] = f"{res['caso']}__V3_a{a_etiqueta}"
-    guardar_evidencia(datos, res, os.path.join(base, res["caso"]))
+    carpeta = os.path.join(base, res["caso"])
+    guardar_evidencia(datos, res, carpeta)
     filas.append(fila_resumen(res))
-    f = filas[-1]
-    print(f"  {f['caso']:<18} N={f['N']:>5} k={f['k']:>3} B={f['B']:>6}  f(S)={f['f(S)']:>10.3f}  "
-          f"U(x)={f['U(x)']:>9.3f}  t={f['t_total_ms']:>9.3f} ms  "
-          f"{'cumple' if f['cumple_restricciones'] else 'NO CUMPLE'}")
-    _mostrar_rondas(res)
+    mostrar_resumen(res)
+    return carpeta
+
+
+def _ejecutar(a, base, filas, cabecera):
+    """Lee cada archivo, resuelve sus casos (con su log.txt) y rehace el resumen."""
+    for archivo in _archivos(a.rutas):
+        try:            # JSON mal escrito o mala codificación son ValueError: se avisa y se sigue
+            with open(archivo, encoding="utf-8-sig") as fh:
+                datos = json.load(fh)
+            if isinstance(datos, dict):
+                datos.setdefault("nombre", os.path.splitext(os.path.basename(archivo))[0])
+        except (ValueError, OSError) as e:     # JSON mal escrito, mala codificación o archivo inexistente
+            print(f"  {os.path.basename(archivo)}: no se pudo leer: {e}")
+            continue
+        for sub in subcasos(datos):             # el archivo de V3 trae dos subcasos
+            _procesar(sub, a, base, filas, os.path.basename(archivo), cabecera)
+    if filas:
+        todas = actualizar_resumen(base)
+        print(f"\nEvidencia de {len(filas)} casos en {base} (resumen.csv con {todas} casos guardados)")
 
 
 if __name__ == "__main__":
@@ -146,18 +188,7 @@ if __name__ == "__main__":
         generar_ejemplos()
     else:
         base = carpeta_salida("casos")
-        filas = []
-        for archivo in _archivos(a.rutas):
-            try:            # JSON mal escrito o mala codificación son ValueError: se avisa y se sigue
-                with open(archivo, encoding="utf-8-sig") as fh:
-                    datos = json.load(fh)
-                if isinstance(datos, dict):
-                    datos.setdefault("nombre", os.path.splitext(os.path.basename(archivo))[0])
-            except ValueError as e:     # JSON mal escrito o mala codificación
-                print(f"  {os.path.basename(archivo)}: no se pudo leer: {e}")
-                continue
-            for sub in subcasos(datos):             # el archivo de V3 trae dos subcasos
-                _procesar(sub, a, base, filas, os.path.basename(archivo))
-        if filas:
-            todas = actualizar_resumen(base)
-            print(f"\nEvidencia de {len(filas)} casos en {base} (resumen.csv con {todas} casos guardados)")
+        cabecera = encabezado("python -m experimentos.casos " + " ".join(sys.argv[1:]), vars(a))
+        with log_general(base, cabecera) as ruta_log:
+            _ejecutar(a, base, [], cabecera)
+        print(f"Log de la ejecución: {os.path.relpath(ruta_log)}")
