@@ -149,7 +149,7 @@ Proyecto-ADA-2026-II/
 ├── tests/                 pruebas de correctitud con pytest
 ├── casos/                 entradas: profesora/, propios/ y ejemplos/
 ├── resultados/            CSV, gráficas y evidencia de cada caso
-├── docs/                  formulación, variantes y manual técnico
+├── docs/                  formulación, variantes, manual técnico e informe final
 └── assets/                imágenes de este README
 ```
 
@@ -243,6 +243,7 @@ Las 146 pruebas comprueban, entre otras cosas:
 |---|---|
 | [docs/formulacion.md](docs/formulacion.md) | Modelo formal, demostraciones, reducciones de NP-dureza y T(n) de cada algoritmo |
 | [docs/03_variantes.md](docs/03_variantes.md) | Teoría y evidencia de V1 (costos), V2 (fallas) y V3 (vecinos) |
+| [docs/informe_final.md](docs/informe_final.md) | Informe técnico final: solución base y variantes, reducciones, T(n), cotas, validación experimental y casos de la profesora |
 | [docs/manual_tecnico.md](docs/manual_tecnico.md) | Arquitectura, UML, formatos de entrada y salida, pruebas y limitaciones |
 | [docs/entrega-1/](docs/entrega-1/) | PDF de la primera entrega |
 
