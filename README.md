@@ -147,7 +147,7 @@ Proyecto-ADA-2026-II/
 ├── experimentos/          ejecución de casos, mediciones de tiempo y gráficas
 ├── app/                   interfaz web en Streamlit
 ├── tests/                 pruebas de correctitud con pytest
-├── casos/                 entradas: profesora/, propios/ y ejemplos/
+├── casos/                 entradas: profesora/, propios/, control/ y ejemplos/
 ├── resultados/            CSV, gráficas y evidencia de cada caso
 ├── docs/                  formulación, variantes, manual técnico e informe final
 └── assets/                imágenes de este README
@@ -196,6 +196,17 @@ Cada ejecución deja dos registros, además de lo que se ve en la consola:
 Si un archivo está mal escrito o no es válido, el error queda en el log y la ejecución sigue con los demás casos.
 
 Los dos logs también se ven en la interfaz, en la página **Evidencias**: la pestaña **Logs de ejecución** lista cada ejecución (la más reciente primero), y el detalle de cada caso termina con su `log.txt`. Los dos se pueden descargar. Guardar un caso desde **Cargar caso** también escribe su `log.txt`.
+
+### Casos de control de la segunda entrega
+
+Los controles de la guía están en `casos/control/`. Cada comando deja el resultado, el tiempo, las trazas y el log en `resultados/casos/<control>/`, y `tests/test_control.py` comprueba que los números sean los de la guía.
+
+| Variante | Comando | Resultado esperado |
+|---|---|---|
+| V1 · costos distintos | `python -m experimentos.casos casos/control/control_v1_razon_vs_mejor_nodo.json --seleccion A` | Voraz por razón solo: {N01} con 1. Mejor nodo: {N02} con 9. El algoritmo A entrega {N02} con 9, igual al óptimo; garantía (1 − 1/e)/2 |
+| V3 · competencia | `python -m experimentos.casos casos/control/control_v3_competencia.json` | Voraz (2, 0) con utilidad 7; óptimo (0, 2) con utilidad 9 |
+
+Pendiente: el control de V2 con gasto uniforme y concentrado (#55) y la heurística de competencia que llega a 9 (#56).
 
 ---
 

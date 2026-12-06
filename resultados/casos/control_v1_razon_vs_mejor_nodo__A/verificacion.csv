@@ -1,0 +1,11 @@
+﻿restriccion,cumple,detalle
+ronda 1: |S| <= k,True,"|S| = 1, k = 2"
+ronda 1: sin nodos repetidos,True,0 repetidos
+ronda 1: nodos validos (0..N-1),True,N = 2
+ronda 1: costo de participacion <= P,True,"costo = 10, P = 10"
+ronda 1: sum x_i <= B,True,"sum x_i = 0, B = 0"
+ronda 1: x_i entero >= 0,True,todos validos
+ronda 1: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 1: f(S) coincide al recalcular,True,"reportado = 9.000000, recalculado = 9.000000"
+ronda 1: U(x) coincide al recalcular,True,"reportado = 0.000000, recalculado = 0.000000"
+ronda 1: garantía V1 (f(S) ≥ cota · OPT),True,régimen solo presupuesto (k = 2 ≥ kₘₐₓ(P) = 1); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 1.0000

@@ -1,0 +1,14 @@
+{
+  "caso": "control_v1_razon_vs_mejor_nodo",
+  "descripcion": "Caso de control de la variante 1 (costos distintos): el voraz por utilidad/costo solo toma N01 (razón 1) y ya no le cabe N02, así que se queda en 1; el mejor nodo individual, N02, da 9. El algoritmo A entrega el mejor de los dos (9), con garantía (1 - 1/e)/2 de Khuller, Moss y Naor (1999). El óptimo es 9.",
+  "parametros": {
+    "variante": "costos_participacion",
+    "numero_nodos": 2,
+    "presupuesto_participacion_W": 10,
+    "f": "cardinalidad de la unión de cubre"
+  },
+  "nodos": [
+    {"id": "N01", "costo_participacion": 1, "cubre": ["e1"]},
+    {"id": "N02", "costo_participacion": 10, "cubre": ["e2", "e3", "e4", "e5", "e6", "e7", "e8", "e9", "e10"]}
+  ]
+}

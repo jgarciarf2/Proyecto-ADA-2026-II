@@ -1,0 +1,11 @@
+Fecha:    2026-12-06 13:58:12
+Comando:  python -m experimentos.casos casos/control/control_v1_razon_vs_mejor_nodo.json --seleccion A
+Opciones: alpha=0.5, probabilidad_falla=0.0, seleccion=A, semilla_fallas=0, sin_optimo=False, variante=base
+Versión:  cc1ea85+cambios
+Python:   3.14.2 (Windows)
+------------------------------------------------------------------------
+Archivo:  control_v1_razon_vs_mejor_nodo.json
+
+  control_v1_razon_vs_mejor_nodo__A N=    2 k=  2 B=     0  f(S)=     9.000  U(x)=    0.000  t=    0.070 ms  cumple
+      ronda 1: S = [N02]  reparto: N02=0
+        A: voraz por razón = 1.0000 ['N01']  mejor nodo = 9.0000 ['N02']
