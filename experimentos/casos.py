@@ -43,6 +43,7 @@ from ada.variantes.vecinos import resolver_caso_red_v3
 from ada.casos_v3 import subcasos
 from experimentos.comun import carpeta_salida
 from experimentos.ejemplos import CARPETA_EJEMPLOS, generar_ejemplos
+from experimentos.consola import mostrar_resumen
 from experimentos.evidencia import actualizar_resumen, fila_resumen, guardar_evidencia
 from experimentos.registro import capturar, encabezado, guardar_log_caso, log_general
 
@@ -85,34 +86,6 @@ def _archivos(rutas):
     for r in rutas:
         archivos += sorted(glob.glob(os.path.join(r, "*.json"))) if os.path.isdir(r) else [r]
     return archivos
-
-
-def _mostrar_rondas(res):
-    """Selección y reparto de cada ronda en la consola, para leerlos sin abrir los archivos."""
-    if res.get("formato") != "red":
-        return
-    for r in res["rondas"]:
-        elegidos = ", ".join(map(str, r["seleccion"])) or "nadie"
-        reparto = ", ".join(f"{x['nodo']}={x['unidades']}" for x in r["reparto"]) or "nada"
-        caidos = f"  caídos: {', '.join(map(str, r['caidos'])) or 'ninguno'}" if "caidos" in r else ""
-        print(f"      ronda {r['ronda']}: S = [{elegidos}]  reparto: {reparto}{caidos}")
-        if "reparto_sin_vecinos" in r:
-            opt = r.get("optimo_reparto")
-            texto_opt = f"{opt['valor']:.4f}" if opt else "no calculado"
-            print(f"        V3: U voraz = {r['utilidad_reparto']:.4f}  óptimo = {texto_opt}  "
-                  f"sin ver vecinos = {r['reparto_sin_vecinos']['valor']:.4f}")
-        for v in r["verificaciones"]:
-            if not v["cumple"]:
-                print(f"        NO CUMPLE {v['restriccion']}: {v['detalle']}")
-
-
-def mostrar_resumen(res):
-    """Imprime la línea del caso y sus rondas: es lo que va a la consola y a los logs (también desde la interfaz)."""
-    f = fila_resumen(res)
-    print(f"  {f['caso']:<18} N={f['N']:>5} k={f['k']:>3} B={f['B']:>6}  f(S)={f['f(S)']:>10.3f}  "
-          f"U(x)={f['U(x)']:>9.3f}  t={f['t_total_ms']:>9.3f} ms  "
-          f"{'cumple' if f['cumple_restricciones'] else 'NO CUMPLE'}")
-    _mostrar_rondas(res)
 
 
 def _procesar(datos, a, base, filas, archivo, cabecera):

@@ -19,3 +19,6 @@ CLAUDE.md
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Casos recibidos en la sustentación (se ejecutan, no se versionan)
+casos/vivo/

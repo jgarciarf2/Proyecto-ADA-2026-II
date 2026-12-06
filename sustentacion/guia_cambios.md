@@ -6,7 +6,8 @@ La profesora entrega casos, los ejecutamos ahí mismo y puede pedir cambios. Tod
 
 ```bash
 git pull
-python3 -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+.venv\Scripts\activate                  # Windows (Linux o macOS: source .venv/bin/activate)
 pip install -r requirements.txt -r requirements-app.txt
 python -m pytest
 ```
@@ -24,7 +25,7 @@ python -m experimentos.casos casos/vivo --variante V2 --seleccion A --probabilid
 python -m experimentos.casos casos/vivo --variante V3 --alpha 0.5         # V3 (efecto de vecinos; α = 0 es la base)
 ```
 
-La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y el reparto. La evidencia queda en `resultados/casos/<nombre>/` (con A, B, V2 o V3 el nombre lleva un sufijo). `<nombre>` es el campo `nombre` del JSON o, si no tiene, el nombre del archivo.
+La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y el reparto. Si un archivo viene mal escrito o no es válido, se avisa y se sigue con los demás. La evidencia queda en `resultados/casos/<nombre>/` (con A, B, V2 o V3 el nombre lleva un sufijo). `<nombre>` es el campo `nombre` del JSON o, si no tiene, el nombre del archivo.
 
 | Archivo | Qué mostrar |
 |---|---|
@@ -35,6 +36,15 @@ La consola muestra f(S), U(x), tiempo, si cumple y, por ronda, la selección y e
 | `disponibilidad.csv` | V2: caídos, disponibles y elegidos |
 | `reparto_v3.csv` | V3: por ronda, voraz contra óptimo y contra el reparto que no ve a los vecinos |
 | `resultado.json` | Todo, con tiempos en segundos y supuestos |
+
+**Logs para entregar** (sustentación grupal: "ejecutar con datos nuestros y mandar los logs y los resultados"):
+
+| Archivo | Contenido |
+|---|---|
+| `resultados/casos/logs/log_<fecha>_<hora>.txt` | Fecha, comando, opciones, versión del código (commit) y toda la salida de la ejecución. **Este es el que se manda.** |
+| `resultados/casos/<nombre>/log.txt` | Lo mismo, solo para ese caso, junto a su evidencia |
+
+También se ven y se descargan en la interfaz (`streamlit run app/principal.py`): página **Evidencias**, pestaña **Logs de ejecución**. Para mandar los resultados, comprimir `resultados/casos/<nombre>/` de cada caso junto con el log.
 
 En V3, `traza_reparto.csv` muestra en `efecto_vecinos` cuánto subió la entrada de cada vecino con cada unidad, y `verificacion.csv` trae la garantía del Teorema V3.1 por ronda. V3 respeta lo que se cambie en Config: con `UtilidadRaiz` usa aᵢ·√yᵢ y sin tope el saldo no limita.
 
@@ -76,6 +86,9 @@ Varias pruebas fijan los supuestos por defecto. Si el cambio pedido modifica una
 | `test_variantes.py` | V1 |
 | `test_rondas.py` | V2 |
 | `test_config.py` | Los cambios de la tabla anterior |
+| `test_vecinos.py`, `test_v3_profesora.py` | V3 (modelo con α y caso de la profesora) |
+| `test_variantes_profesora.py` | Casos `variante_1` y `variante_2` de la profesora |
+| `test_registro.py` | Logs de la ejecución |
 | `test_ronda.py`, `test_casos.py`, `test_csv.py` | Formato provisional y archivos de salida |
 
 ## 4. Qué decir de la garantía después de un cambio
@@ -89,7 +102,8 @@ Varias pruebas fijan los supuestos por defecto. Si el cambio pedido modifica una
 Generar un caso que nadie haya visto (cambiar la semilla):
 
 ```bash
-python -c "import json; from ada.casos_red import caso_red_sintetico as c; json.dump(c('ensayo', N=15, T=3, k=5, B=30, P=24, semilla=99), open('casos/vivo/ensayo.json','w'), indent=1)"
+python -c "import json, os; from ada.casos_red import caso_red_sintetico as c; os.makedirs('casos/vivo', exist_ok=True); json.dump(c('ensayo', N=15, T=3, k=5, B=30, P=24, semilla=99), open('casos/vivo/ensayo.json', 'w'), indent=1)"
+python -m experimentos.casos casos/vivo
 ```
 
 | Integrante | Caso (semilla) | Cambios pedidos | Tiempo | Pasó pytest |
