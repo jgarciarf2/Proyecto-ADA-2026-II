@@ -6,7 +6,7 @@ Las figuras se generan con `python -m experimentos.figuras_informe` y `python -m
 
 ## 1. Propósito y alcance
 
-Este manual explica cómo está construida la solución del Proyecto Red (parte base y variantes V1 y V2; V3 está pendiente) y cómo se usa. Está pensado para que alguien que no escribió el código pueda instalarlo, ejecutarlo con cualquier caso de prueba, entender qué hace cada parte, interpretar los resultados y modificarlo sin romperlo.
+Este manual explica cómo está construida la solución del Proyecto Red (parte base y variantes V1, V2 y V3) y cómo se usa. Está pensado para que alguien que no escribió el código pueda instalarlo, ejecutarlo con cualquier caso de prueba, entender qué hace cada parte, interpretar los resultados y modificarlo sin romperlo.
 
 Cubre la instalación, la arquitectura, el modelo de clases, el flujo de ejecución, la implementación de cada algoritmo (con su correspondencia con el documento de formulación), la referencia de las funciones públicas, los formatos de entrada y salida, la ejecución paso a paso, la interfaz visual, las pruebas y los casos propios, la reproducibilidad, cómo extender el código, sus limitaciones y la solución de problemas frecuentes.
 
@@ -92,6 +92,8 @@ Las pruebas (tests/) verifican el núcleo, y los datos (casos/) y la salida (res
 | ada/modelo.py, ada/generadores.py | Clases de datos e instancias sintéticas con semilla fija |
 | experimentos/casos.py | Ejecuta casos desde la consola |
 | experimentos/evidencia.py | Escribe resultado.json, los CSV y el resumen |
+| experimentos/consola.py | Lo que se imprime de cada caso (resumen y rondas); lo usan la consola, los logs y la interfaz |
+| experimentos/registro.py | Logs: copia la salida al log general de la ejecución y al log.txt de cada caso |
 | experimentos/ejemplos.py | Genera los casos de ejemplo y propios |
 | experimentos/tabla_v1.py | Junta la evidencia de un caso con el voraz por ganancia, A y B en una tabla |
 | experimentos/parte1.py, parte2.py, influencia.py, variantes.py, vecinos.py | Miden tiempos contra la teoría y verifican las cotas |
@@ -399,6 +401,8 @@ Las funciones que evalúan la utilidad reciben g, la forma de la utilidad (por d
 | actualizar_resumen(base) | Rehace resumen.csv con todos los casos guardados |
 | generar_ejemplos(), generar_propios() | Crean los casos de casos/ejemplos y casos/propios |
 | caso_con_nodos_aislados(nombre, aislados, **args) | caso_red_sintetico sin las aristas de los nodos dados (caso propio de V3) |
+| mostrar_resumen(res) (experimentos/consola.py) | Imprime la línea del caso y, por ronda, la selección, el reparto y lo que no se cumpla |
+| encabezado(comando, opciones), log_general(base, cabecera), capturar(), guardar_log_caso(...) (experimentos/registro.py) | Arman el encabezado del log (fecha, comando, opciones, commit), copian lo impreso al log general y escriben el log.txt de cada caso |
 
 ## 8. Formato de entrada
 
@@ -496,8 +500,11 @@ Por cada caso se crea la carpeta resultados/casos/<nombre del caso>/:
 | traza_reparto.csv | Una fila por unidad de ruido entregada, en todas las rondas |
 | reparto.csv | Una fila por participante y ronda |
 | verificacion.csv | Una fila por restricción revisada |
+| disponibilidad.csv | Solo V2: caídos, disponibles y elegidos por nodo y ronda |
+| reparto_v3.csv | Solo V3: por ronda, voraz contra óptimo y contra el reparto que no ve a los vecinos |
+| log.txt | Encabezado (fecha, comando, opciones y commit) y lo que se imprimió para ese caso |
 
-Además, resultados/casos/resumen.csv tiene una fila por cada caso guardado en la carpeta, no solo por los de la última ejecución.
+Además, resultados/casos/resumen.csv tiene una fila por cada caso guardado en la carpeta, no solo por los de la última ejecución, y cada ejecución deja su log general en resultados/casos/logs/log_<fecha>_<hora>.txt, con toda la salida. Si un archivo está mal escrito o un caso no es válido, el error queda en el log y la ejecución sigue con los demás.
 
 Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `__V2_p0p2_s7`. Así pueden conservarse evidencias de distintas fallas y semillas del mismo caso. La evidencia versionada incluye el caso de la profesora con p = 0 y p = 0.2, los 10 casos propios con p = 0.2, un caso propio con p = 0.8 y otro que produce una ronda intermedia con todos caídos.
 
@@ -595,7 +602,7 @@ Evidencia de 1 casos en ...\resultados\casos (resumen.csv con 15 casos guardados
 Se abre con streamlit run app/principal.py y queda disponible en http://localhost:8501. Tiene cuatro secciones en la barra lateral:
 
 - **Cargar caso:** se sube un JSON o se elige uno guardado (primero los de la profesora y luego los de ejemplo), y se elige el algoritmo de selección: el voraz por ganancia de la solución base o los algoritmos A y B de la variante V1. El caso se resuelve en el momento y se puede guardar como evidencia con el mismo resultado que da la línea de comandos.
-- **Evidencias:** tabla con todos los casos de resultados/casos; al seleccionar una fila se ve su detalle.
+- **Evidencias:** dos pestañas. En Casos, la tabla con todos los casos de resultados/casos; al seleccionar una fila se ve su detalle y, al final, su log.txt. En Logs de ejecución, los logs de resultados/casos/logs, el más reciente primero, para leerlos y descargarlos. Guardar un caso desde Cargar caso también escribe su log.txt.
 - **Modo demo:** casos sintéticos con el modelo de la profesora y controles para N, T, k, P, B, densidad y semilla. Indica si el cupo restringe, compara los algoritmos base/V1 contra el óptimo, permite simular V2 con probabilidad de falla y semilla reproducible, y con la casilla "V3: efecto de vecinos" resuelve el caso con el reparto de la V3 para el α elegido. En la vista de V3 el resumen por ronda agrega el óptimo del reparto y el valor del reparto sin ver vecinos, y la pestaña Reparto muestra las unidades propias y el aporte de los vecinos en lugar del nivel de agua, porque U_α no es separable. El óptimo de V3 se calcula si hay a lo sumo 50 000 repartos por ronda.
 - **Experimentos:** las gráficas de tiempo medido contra la teoría y de calidad, en seis pestañas: Parte 1, Parte 2 con cobertura, Parte 2 con influencia y variantes V1, V2 y V3.
 
@@ -628,6 +635,7 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_csv.py | 2 | Que los CSV se escriban en UTF-8 con BOM, con tildes y símbolos, y con encabezado aunque no haya filas |
 | tests/test_variantes_profesora.py | 14 | Casos variante_1 y variante_2: el estado de cobertura, el óptimo de V1 con el voraz, A y B contra una enumeración propia, la fila de garantía, las fallas fijadas y los valores de V2 por ronda, A y B rechazados en V2, 4 entradas inválidas, la separación de V3 en subcasos y que el V2 con probabilidad no cambia |
 | tests/test_v3_profesora.py | 10 | variante_3: el aditivo da 118 = programación dinámica y 116 sin ver vecinos, la reescritura separable igual a la doble suma, voraz = DP en 100 instancias aditivas al azar, competencia 16 contra el óptimo 18 y 0 sin ver vecinos, el exacto contra una enumeración propia, el voraz se detiene si nada aporta, la interpolación de tablas y 3 entradas inválidas |
+| tests/test_registro.py | 1 | Log general y log.txt por caso con un caso válido y un JSON mal escrito: el error queda registrado, el caso válido se resuelve y la consola sigue mostrando lo mismo |
 | tests/test_vecinos.py | 23 | V3: igual a la Parte 1 con α = 0 o sin aristas, restricciones, exacto contra un juez que prueba todo, cota del Teorema V3.1, reevaluación perezosa contra el voraz que recalcula todo, contraejemplo de la sección V3.4, Lema V3.2, cota continua, generador, el caso de la profesora, los supuestos de ada/config.py (√x y sin tope) y la evidencia por caso (garantía por ronda, nodos aislados, sin aristas, CSV de V3) |
 
 ### 12.2 Casos propios

@@ -1593,7 +1593,7 @@ Comprobamos la implementación en cuatro niveles. Todos los casos se generan con
 
 **Casos propios.** Además del caso de la profesora usamos doce casos propios en su mismo formato: tamaños de 6 a 150 nodos, costos que dejan elegir menos de k nodos, nodos que agotan su presupuesto, un grafo sin aristas, presupuesto B = 0, rondas en las que ningún costo cabe en P, presupuestos totales distintos, una ronda de V2 en la que todos los nodos caen y un caso de V3 con nodos sin vecinos. Todos cumplen las restricciones con la base y con cada variante, igual que los tres casos de variantes de la profesora (sección 14.7). La evidencia de cada ejecución (resultado, tiempos, traza de la selección, traza del reparto y verificaciones) está en el repositorio: 78 carpetas, una por caso y variante.
 
-**Pruebas automáticas.** Son 146 y corren en unos 10 segundos:
+**Pruebas automáticas.** Son 147 y corren en unos 10 segundos:
 
 | Archivo | Pruebas | Qué cubre |
 |---|---:|---|
@@ -1609,6 +1609,7 @@ Comprobamos la implementación en cuatro niveles. Todos los casos se generan con
 | test_csv.py | 2 | Codificación de los archivos de evidencia |
 | test_variantes_profesora.py | 14 | Casos variante_1 y variante_2: óptimo de V1 con el voraz, A y B contra una enumeración, garantía, fallas fijadas y valores por ronda |
 | test_v3_profesora.py | 10 | Caso variante_3: aditivo igual a la programación dinámica, reescritura separable, competencia contra el óptimo |
+| test_registro.py | 1 | Logs de la ejecución: un caso válido y un JSON mal escrito; el error queda registrado y el caso válido se resuelve |
 
 ## 16. Limitaciones y decisiones abiertas
 
@@ -1658,7 +1659,7 @@ Todo se ejecuta desde la raíz del repositorio, con Python 3.10 o superior y las
 
 | Comando | Qué reproduce | Sección |
 |---|---|---|
-| `python -m pytest` | Las 146 pruebas automáticas | 15 |
+| `python -m pytest` | Las 147 pruebas automáticas | 15 |
 | `python -m experimentos.parte1` | Tiempos, conteo y caché de la Parte 1 | 13.2 |
 | `python -m experimentos.influencia` | Voraz de influencia y cota (1 − 1/e) | 13.3, 13.5 |
 | `python -m experimentos.parte2` | Fuerza bruta contra el voraz y su T(n) | 13.4 |

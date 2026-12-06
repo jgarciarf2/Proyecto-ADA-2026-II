@@ -65,7 +65,7 @@ pip install -r requirements-app.txt   # interfaz web
 python -m pytest
 ```
 
-Debe terminar con `146 passed` en pocos segundos.
+Debe terminar con `147 passed` en pocos segundos.
 
 **5. Abrir la interfaz**
 
@@ -244,7 +244,7 @@ Los casos de variantes (`variante_1/2/3.json`) agregan `parametros.variante`, la
 python -m pytest
 ```
 
-Las 146 pruebas comprueban, entre otras cosas:
+Las 147 pruebas comprueban, entre otras cosas:
 
 - que el voraz del reparto coincida con la programación dinámica en 300 instancias;
 - la monotonía y la submodularidad de f, y la cota `1 − 1/e` del voraz;
