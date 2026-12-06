@@ -26,18 +26,18 @@ SELECCION_UI = {"Voraz por ganancia (solución base)": "ganancia", "Algoritmo A 
 
 
 @st.cache_data(show_spinner=False)
-def _resolver(texto_json, con_optimo, seleccion="ganancia"):
+def _resolver(texto_json, con_optimo, seleccion="ganancia", heuristica_v3=False):
     """Se cachea por el texto del caso: volver a una página no repite el cálculo."""
     datos = json.loads(texto_json)
-    return datos, ejecutar_caso(datos, con_optimo=con_optimo, seleccion=seleccion)
+    return datos, ejecutar_caso(datos, con_optimo=con_optimo, seleccion=seleccion, heuristica_v3=heuristica_v3)
 
 
-def _resolver_seguro(texto, nombre, con_optimo, seleccion="ganancia"):
+def _resolver_seguro(texto, nombre, con_optimo, seleccion="ganancia", heuristica_v3=False):
     try:
         datos = json.loads(texto)
         if isinstance(datos, dict):
             datos.setdefault("nombre", nombre)
-        return _resolver(json.dumps(datos, sort_keys=True), con_optimo, seleccion)
+        return _resolver(json.dumps(datos, sort_keys=True), con_optimo, seleccion, heuristica_v3)
     except json.JSONDecodeError as e:
         st.error(f"El archivo no es un JSON válido: {e}")
     except CasoInvalido as e:
@@ -86,10 +86,12 @@ def cargar_caso():
         aviso("Sube un archivo o elige un ejemplo para ver el resultado.")
         return
 
-    texto = _elegir_subcaso(texto, nombre)
-    datos, res = _resolver_seguro(texto, nombre, con_optimo, SELECCION_UI[etiqueta])
+    texto, heuristica = _elegir_subcaso(texto, nombre)
+    datos, res = _resolver_seguro(texto, nombre, con_optimo, SELECCION_UI[etiqueta], heuristica)
     if res is None:
         return
+    if res.get("reparto_v3") == "heurística":       # como en la consola: no pisa la evidencia del voraz
+        res["caso"] = f"{res['caso']}__heuristica"
     st.divider()
     mostrar(datos, res, clave="cargar")
     st.divider()
@@ -97,23 +99,35 @@ def cargar_caso():
         destino = os.path.join(CARPETA_EVIDENCIAS, res["caso"])
         guardar_evidencia(datos, res, destino)
         guardar_log_desde_interfaz(destino, res, archivo.name if archivo is not None else f"{nombre}.json",
-                                   {"seleccion": SELECCION_UI[etiqueta], "con_optimo": con_optimo})
+                                   {"seleccion": SELECCION_UI[etiqueta], "con_optimo": con_optimo,
+                                    **({"heuristica_v3": True} if heuristica else {})})
         st.success(f"Guardado en resultados/casos/{res['caso']}/")
 
 
 def _elegir_subcaso(texto, nombre):
-    """El archivo de V3 trae dos subcasos (aditivo y competencia): se elige cuál resolver."""
+    """
+    El archivo de V3 trae dos subcasos (aditivo y competencia): se elige cuál resolver y, en
+    competencia, si el reparto usa el voraz o la heurística (§V3.16). Devuelve (texto, heurística).
+    """
     try:
         datos = json.loads(texto)
     except json.JSONDecodeError:
-        return texto                            # el error se muestra al resolver
+        return texto, False                     # el error se muestra al resolver
     if not es_archivo_v3(datos):
-        return texto
+        return texto, False
     datos.setdefault("caso", nombre)
     opciones = {sub["caso"].rsplit("__", 1)[1]: sub for sub in subcasos(datos)}
-    elegido = st.segmented_control("Subcaso de V3", list(opciones), default="aditivo",
-                                   format_func=str.capitalize, key="subcaso-v3") or "aditivo"
-    return json.dumps(opciones[elegido])
+    izq, der = st.columns([1, 1.4], gap="large", vertical_alignment="bottom")
+    with izq:
+        elegido = st.segmented_control("Subcaso de V3", list(opciones), default="aditivo",
+                                       format_func=str.capitalize, key="subcaso-v3") or "aditivo"
+    heuristica = False
+    if elegido == "competencia":
+        with der:
+            heuristica = st.toggle("Usar la heurística (voraz o todo a un nodo)", value=False, key="heuristica-v3",
+                                   help="El mejor entre el voraz por unidades y dar todo el presupuesto a un solo "
+                                        "nodo (docs/03_variantes.md §V3.16). Apagado: el voraz solo.")
+    return json.dumps(opciones[elegido]), heuristica
 
 
 # ---------------------------------------------------------------------------

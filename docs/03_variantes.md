@@ -1071,6 +1071,15 @@ Lectura de la tabla:
 
 Con eso ajusta t ≈ c₁·G₁ + c₂·G₂ por mínimos cuadrados relativos. Los resultados quedan en `competencia_variaN` y `competencia_variaB` (CSV y PNG).
 
+| Barrido | Tiempos medidos | Cociente medido/predicho |
+|---|---|---|
+| N = 100, 150, 200, 300, 400 (B = 100) | 51 a 355 ms | 0,80 a 1,29 |
+| B = 40, 80, 120, 160, 200 (N = 200) | 80 a 281 ms | 0,94 a 1,12 |
+
+El ajuste da c₁ ≈ 1,1 µs por término de ganancia del voraz y c₂ ≈ 0,17 µs por término de los repartos concentrados, con R² = 0,951. El tiempo crece linealmente en B, como predice el primer término. Al variar N lo dominan los dos términos, que con d fijo son de orden B·N y N². Los cocientes se alejan de 1 como máximo un 29 %, en N = 200, sin una tendencia que indique un término que falte en T(n).
+
+Las mediciones de menos de unos 100 ms dependen mucho del estado de energía del portátil. Por eso los tamaños se eligieron para que cada medición dure más, y el experimento se debe correr con el equipo conectado a la corriente.
+
 **Uso.** La heurística es opcional; por defecto se mantiene el voraz y la evidencia actual no cambia.
 
 ```bash

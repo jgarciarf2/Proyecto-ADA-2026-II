@@ -38,7 +38,9 @@ def mostrar_red(entrada, res, clave):
     es_v3 = res.get("variante") == "V3" and not es_cobertura      # V3 del modelo con α
     v3_tabla = es_cobertura and res.get("variante") == "V3"         # V3 de la profesora (aditivo o competencia)
     if es_cobertura:
-        aviso(f"<b>{res['variante']} · caso de variante de la profesora</b>. " + "; ".join(res["supuestos"]) + ".")
+        aviso(f"<b>{res['variante']} · caso de variante de la profesora</b>"
+              + (" · <b>reparto con la heurística</b>" if res.get("reparto_v3") == "heurística" else "")
+              + ". " + "; ".join(res["supuestos"]) + ".")
     elif res.get("variante") == "V2":
         aviso(f"<b>V2 · probabilidad de falla p = {res['probabilidad_falla']:.2f}</b>. "
               + "; ".join(res["supuestos"]) + ".")
@@ -73,6 +75,7 @@ def mostrar_red(entrada, res, clave):
         "U(x)": round(r["utilidad_reparto"], 3),
         **({"Óptimo U(x)": round(r["optimo_reparto"]["valor"], 3) if r["optimo_reparto"] else "—",
             "U sin ver vecinos": round(r["reparto_sin_vecinos"]["valor"], 3)} if es_v3 or v3_tabla else {}),
+        **({"U voraz solo": round(r["voraz_reparto"]["valor"], 3)} if "voraz_reparto" in r else {}),
         "Presupuesto repartido": f"{sum(f['unidades'] for f in r['reparto'])} / {res['B']}",
         **({"Nodos caídos": ", ".join(map(str, r.get("caidos", []))) or "ninguno"}
            if res.get("variante") == "V2" else {}),
