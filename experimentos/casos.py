@@ -15,6 +15,8 @@ Uso:
     (V3 también admite --seleccion A o B; la carpeta queda <nombre>__V3_a0p5)
     python -m experimentos.casos casos/profesora/variante_1.json --seleccion B   # casos de variantes
     (los casos con "parametros.variante" ya dicen su variante: V1 con costos, V2 con fallas fijadas)
+    python -m experimentos.casos casos/profesora/variante_3.json --heuristica-v3   # competencia con la heurística
+    (solo cambia el subcaso de competencia; la carpeta queda <nombre>__heuristica)
 
 Salida en resultados/casos/<nombre>/:
     resultado.json, traza_seleccion.csv, traza_reparto.csv, reparto.csv
@@ -49,7 +51,7 @@ from experimentos.registro import capturar, encabezado, guardar_log_caso, log_ge
 
 
 def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
-                  probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5):
+                  probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5, heuristica_v3=False):
     """
     Resuelve un caso (diccionario) y devuelve el resultado serializable.
     Reconoce los dos formatos: el de la profesora (con "parametros" y "grafo") y el provisional.
@@ -57,13 +59,14 @@ def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
     (variante V1; también se puede combinar con V2 o V3). alpha es la fuerza del efecto en V3
     (modelo de docs/03_variantes.md §V3.2).
     Los casos de variantes de la profesora traen su variante en el archivo; con ellos solo
-    cuentan con_optimo y seleccion (A y B, solo en V1); alpha no se usa.
+    cuentan con_optimo y seleccion (A y B, solo en V1); alpha no se usa. heuristica_v3 cambia el
+    reparto del subcaso de competencia de V3 por la heurística de docs/03_variantes.md §V3.16.
     """
     if es_formato_variante(datos):
         caso = leer_caso_variante(datos, datos.get("nombre", "caso"))
         if variante not in ("base", caso.variante):
             raise ValueError(f"el caso es de la variante {caso.variante}: no se puede resolver como {variante}")
-        return resolver_caso_variante(caso, con_optimo, seleccion)
+        return resolver_caso_variante(caso, con_optimo, seleccion, heuristica_v3)
     if es_formato_red(datos):
         caso = leer_caso_red(datos, datos.get("nombre", "caso"))
         if variante == "V2":
@@ -100,7 +103,8 @@ def _resolver_y_mostrar(datos, a, base, filas, archivo):
     """Resuelve el caso, guarda la evidencia e imprime el resumen. Devuelve la carpeta, o None si falló."""
     try:
         res = ejecutar_caso(datos, con_optimo=not a.sin_optimo, seleccion=a.seleccion, variante=a.variante,
-                            probabilidad_falla=a.probabilidad_falla, semilla_fallas=a.semilla_fallas, alpha=a.alpha)
+                            probabilidad_falla=a.probabilidad_falla, semilla_fallas=a.semilla_fallas, alpha=a.alpha,
+                            heuristica_v3=getattr(a, "heuristica_v3", False))     # opción nueva: falta en Namespace viejos
     except ValueError as e:     # caso inválido o, por ejemplo, el algoritmo B con N > 50
         print(f"  {archivo}: no se pudo resolver: {e}")
         return None
@@ -116,6 +120,8 @@ def _resolver_y_mostrar(datos, a, base, filas, archivo):
     if a.variante == "V3" and "alpha" in res:                    # no en el caso V3 de la profesora (usa γ)
         a_etiqueta = f"{a.alpha:g}".replace(".", "p")
         res["caso"] = f"{res['caso']}__V3_a{a_etiqueta}"
+    if res.get("reparto_v3") == "heurística":                    # no pisa la evidencia del voraz
+        res["caso"] = f"{res['caso']}__heuristica"
     carpeta = os.path.join(base, res["caso"])
     guardar_evidencia(datos, res, carpeta)
     filas.append(fila_resumen(res))
@@ -155,6 +161,8 @@ if __name__ == "__main__":
                    help="semilla reproducible para generar las fallas de V2")
     p.add_argument("--alpha", type=float, default=0.5,
                    help="fuerza del efecto de los vecinos en V3 (alpha >= 0; con 0 es la solución base)")
+    p.add_argument("--heuristica-v3", action="store_true",
+                   help="V3 de la profesora, subcaso de competencia: el mejor entre el voraz y todo a un nodo")
     p.add_argument("--generar-ejemplos", action="store_true", help="crear casos/ejemplos/ (formato provisional) y casos/propios/ (formato de la profesora)")
     a = p.parse_args()
     if a.generar_ejemplos:

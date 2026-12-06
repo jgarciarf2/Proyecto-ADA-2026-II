@@ -1,0 +1,10 @@
+﻿restriccion,cumple,detalle
+ronda 1: |S| <= k,True,"|S| = 10, k = 10"
+ronda 1: sin nodos repetidos,True,0 repetidos
+ronda 1: nodos validos (0..N-1),True,N = 10
+ronda 1: sum x_i <= B,True,"sum x_i = 2, B = 2"
+ronda 1: x_i entero >= 0,True,todos validos
+ronda 1: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 1: f(S) coincide al recalcular,True,"reportado = 10.000000, recalculado = 10.000000"
+ronda 1: U(x) coincide al recalcular,True,"reportado = 18.000000, recalculado = 18.000000"
+presupuesto total por nodo,True,"máximo usado = 2, tope = 3"

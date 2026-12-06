@@ -41,13 +41,16 @@ def _reparto_tablas(caso, S, restante, s):
             "por_nodo": [{"utilidad": u(xi)} for u, xi in zip(utilidades, x)], "ronda": {}}
 
 
-def resolver_caso_variante(caso, con_optimo=True, seleccion="ganancia"):
-    """Devuelve el resultado serializable del caso, con la variante y sus supuestos."""
+def resolver_caso_variante(caso, con_optimo=True, seleccion="ganancia", heuristica_v3=False):
+    """
+    Devuelve el resultado serializable del caso, con la variante y sus supuestos.
+    heuristica_v3 (solo V3, subcaso de competencia) usa la heurística de §V3.16 en vez del voraz.
+    """
     if caso.variante == "V3":
         if seleccion != "ganancia":
             raise ValueError("en V3 participan todos los nodos: los algoritmos A y B son de la variante V1")
         from ada.solucion_v3 import resolver_caso_v3
-        return resolver_caso_v3(caso, con_optimo)
+        return resolver_caso_v3(caso, con_optimo, heuristica_v3)
     if caso.variante == "V1":
         s = Supuestos(conjunta=COBERTURA, exigir_cupo=False, exigir_tope=False)
         res = resolver_caso_red(caso, con_optimo, seleccion, supuestos=s, repartidor=_reparto_tablas)
