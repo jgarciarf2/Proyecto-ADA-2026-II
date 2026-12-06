@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="200" viewBox="0 0 1280 200" role="img" aria-labelledby="t d">
+  <title id="t">Cómo ejecutar en cuatro pasos</title>
+  <desc id="d">1 clonar el repositorio, 2 crear y activar el entorno virtual, 3 instalar dependencias, 4 abrir la interfaz o correr las pruebas.</desc>
+  <style>
+    .f { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .m { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; fill: #0F172A; }
+  </style>
+
+  <g transform="translate(20,20)">
+    <rect x="0.5" y="0.5" width="299" height="159" rx="12" fill="#FFFFFF" stroke="#E3E8EF"/>
+    <circle cx="34" cy="36" r="16" fill="#2563EB"/>
+    <text x="34" y="41.5" class="f" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+    <text x="62" y="42" class="f" font-size="18" font-weight="600" fill="#0F172A">Clonar</text>
+    <text x="18" y="74" class="f" font-size="13.5" fill="#64748B">Descarga el código</text>
+    <rect x="14" y="88" width="272" height="56" rx="8" fill="#F1F5F9"/>
+    <text x="26" y="111" class="m">git clone &lt;url-del-repo&gt;</text>
+    <text x="26" y="133" class="m">cd Proyecto-ADA-2026-II</text>
+  </g>
+  <path d="M327 100 l7 0 m-4 -5 l5 5 l-5 5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(340,20)">
+    <rect x="0.5" y="0.5" width="299" height="159" rx="12" fill="#FFFFFF" stroke="#E3E8EF"/>
+    <circle cx="34" cy="36" r="16" fill="#2563EB"/>
+    <text x="34" y="41.5" class="f" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+    <text x="62" y="42" class="f" font-size="18" font-weight="600" fill="#0F172A">Entorno virtual</text>
+    <text x="18" y="74" class="f" font-size="13.5" fill="#64748B">Aísla las dependencias del proyecto</text>
+    <rect x="14" y="88" width="272" height="56" rx="8" fill="#F1F5F9"/>
+    <text x="26" y="111" class="m">python -m venv .venv</text>
+    <text x="26" y="133" class="m">.venv\Scripts\activate</text>
+  </g>
+  <path d="M647 100 l7 0 m-4 -5 l5 5 l-5 5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(660,20)">
+    <rect x="0.5" y="0.5" width="299" height="159" rx="12" fill="#FFFFFF" stroke="#E3E8EF"/>
+    <circle cx="34" cy="36" r="16" fill="#2563EB"/>
+    <text x="34" y="41.5" class="f" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+    <text x="62" y="42" class="f" font-size="18" font-weight="600" fill="#0F172A">Dependencias</text>
+    <text x="18" y="74" class="f" font-size="13.5" fill="#64748B">Núcleo, pruebas e interfaz</text>
+    <rect x="14" y="88" width="272" height="56" rx="8" fill="#F1F5F9"/>
+    <text x="26" y="111" class="m">pip install -r requirements.txt</text>
+    <text x="26" y="133" class="m">pip install -r requirements-app.txt</text>
+  </g>
+  <path d="M967 100 l7 0 m-4 -5 l5 5 l-5 5" fill="none" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g transform="translate(980,20)">
+    <rect x="0.5" y="0.5" width="279" height="159" rx="12" fill="#EEF4FF" stroke="#2563EB"/>
+    <circle cx="34" cy="36" r="16" fill="#2563EB"/>
+    <text x="34" y="41.5" class="f" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+    <text x="62" y="42" class="f" font-size="18" font-weight="600" fill="#0F172A">Ejecutar</text>
+    <text x="18" y="74" class="f" font-size="13.5" fill="#64748B">Interfaz en localhost:8501</text>
+    <rect x="14" y="88" width="252" height="56" rx="8" fill="#FFFFFF"/>
+    <text x="26" y="111" class="m">streamlit run app/principal.py</text>
+    <text x="26" y="133" class="m">python -m pytest</text>
+  </g>
+</svg>
