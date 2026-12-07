@@ -1,0 +1,10 @@
+﻿ronda,nodo,disponible,fallo,candidato_con_saldo,elegido
+1,N01,False,True,False,False
+1,N02,False,True,False,False
+1,N03,False,True,False,False
+2,N01,True,False,True,True
+2,N02,True,False,True,False
+2,N03,True,False,True,True
+3,N01,True,False,True,True
+3,N02,False,True,False,False
+3,N03,True,False,True,True

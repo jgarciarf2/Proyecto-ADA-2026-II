@@ -1,0 +1,16 @@
+Fecha:    2026-12-07 09:48:49
+Comando:  python -m experimentos.casos casos/control/control_v2_politicas.json --variante V2 --probabilidad-falla 0.5 --semilla-fallas 41 --regla 1 --politica concentrado
+Opciones: alpha=0.5, heuristica_v3=False, politica=concentrado, probabilidad_falla=0.5, regla=1, seleccion=ganancia, semilla_fallas=41, sin_optimo=False, variante=V2
+Versión:  3242bd0
+Python:   3.14.2 (Windows)
+------------------------------------------------------------------------
+  control_v2_politicas__V2_concentrado_q0p5_s41__regla1 N=    3 k=  2 B=    12  f(S)=    42.400  U(x)=   40.206  t=    0.107 ms  cumple
+      ronda 1: S = [nadie]  reparto: nada  caídos: N01, N02, N03
+        presupuesto: asignado 6 (base 6 + arrastre 0), gastado 0, arrastrado 6
+      ronda 2: S = [N01, N03]  reparto: N01=6, N03=4  caídos: ninguno
+        regla 1: sale N02, entra N03: f(S) 19.800 -> 21.200
+        presupuesto: asignado 10 (base 4 + arrastre 6), gastado 10, arrastrado 0
+      ronda 3: S = [N01, N03]  reparto: N01=1, N03=1  caídos: N02
+        presupuesto: asignado 2 (base 2 + arrastre 0), gastado 2, arrastrado 0
+
+Evidencia de 1 casos en D:\Universidad\2026-2\Algoritmos\Proyecto-ADA-2026-II\resultados\casos (resumen.csv con 88 casos guardados)

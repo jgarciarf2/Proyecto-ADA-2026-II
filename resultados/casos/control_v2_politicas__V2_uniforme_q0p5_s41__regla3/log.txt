@@ -1,0 +1,17 @@
+Fecha:    2026-12-07 09:48:54
+Comando:  python -m experimentos.casos casos/control/control_v2_politicas.json --variante V2 --probabilidad-falla 0.5 --semilla-fallas 41 --regla 3 --politica uniforme
+Opciones: alpha=0.5, heuristica_v3=False, politica=uniforme, probabilidad_falla=0.5, regla=3, seleccion=ganancia, semilla_fallas=41, sin_optimo=False, variante=V2
+Versión:  3242bd0
+Python:   3.14.2 (Windows)
+------------------------------------------------------------------------
+Archivo:  control_v2_politicas.json
+
+  control_v2_politicas__V2_uniforme_q0p5_s41__regla3 N=    3 k=  2 B=     6  f(S)=    28.000  U(x)=   27.081  t=    0.078 ms  cumple
+    regla 3: primera mitad ['N01']  f(S) = 28.000  U(x) = 27.081  <- se devuelve
+    regla 3: segunda mitad ['N02', 'N03']  f(S) = 27.400  U(x) = 21.972
+      ronda 1: S = [nadie]  reparto: nada  caídos: N01, N02, N03
+        presupuesto: asignado 2 (base 2 + arrastre 0), gastado 0, arrastrado 2
+      ronda 2: S = [N01]  reparto: N01=4  caídos: ninguno
+        presupuesto: asignado 4 (base 2 + arrastre 2), gastado 4, arrastrado 0
+      ronda 3: S = [N01]  reparto: N01=2  caídos: N02
+        presupuesto: asignado 2 (base 2 + arrastre 0), gastado 2, arrastrado 0

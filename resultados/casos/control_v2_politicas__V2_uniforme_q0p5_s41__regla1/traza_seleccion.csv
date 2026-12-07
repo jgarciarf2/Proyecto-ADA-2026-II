@@ -1,0 +1,5 @@
+﻿ronda,paso,nodo,ganancia_marginal,utilidad_acumulada,candidatos_evaluados,costo_acumulado
+2,1,N01,14.0,14.0,2,3
+2,2,N03,7.2,21.2,1,8
+3,1,N01,14.0,14.0,2,3
+3,2,N03,7.2,21.2,1,8
