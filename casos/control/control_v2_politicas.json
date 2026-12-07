@@ -1,0 +1,20 @@
+{
+  "nombre": "control_v2_politicas",
+  "descripcion": "Caso de control de la variante 2 (fallas y políticas de gasto): 3 nodos, T = 3 rondas, B = 12 de presupuesto total, fallas con q = 0,5 y semilla 41. En la ronda 1 caen los tres nodos, así que nadie gasta y todo pasa a la ronda 2. Uniforme: bases 4, 4, 4 (asignado 0+4, 8, 4). Concentrado: bases 6, 4, 2 (la ronda 2 recibe 4 + 6 = 10). Se corre con --variante V2 --probabilidad-falla 0.5 --semilla-fallas 41 --politica uniforme (o concentrado).",
+  "parametros": {
+    "numero_nodos": 3,
+    "numero_rondas": 3,
+    "cupo_participantes_por_ronda_k": 2,
+    "presupuesto_ruido_por_ronda_B": 12,
+    "presupuesto_costos_participacion_por_ronda": 10
+  },
+  "grafo": [
+    {"u": "N01", "v": "N02", "peso_influencia": 0.5},
+    {"u": "N02", "v": "N03", "peso_influencia": 0.3}
+  ],
+  "nodos": [
+    {"id": "N01", "coeficiente_utilidad": 10, "presupuesto_total_nodo": 12, "costo_participacion": 3},
+    {"id": "N02", "coeficiente_utilidad": 8, "presupuesto_total_nodo": 12, "costo_participacion": 4},
+    {"id": "N03", "coeficiente_utilidad": 6, "presupuesto_total_nodo": 12, "costo_participacion": 5}
+  ]
+}

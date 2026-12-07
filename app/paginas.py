@@ -10,34 +10,41 @@ import pandas as pd
 import streamlit as st
 
 from ada.casos import CasoInvalido
+from ada.casos_red import es_formato_red
 from ada.casos_v3 import es_archivo_v3, subcasos
+from ada.casos_variantes import es_formato_variante
 from app.estilos import aviso, encabezado, nota
 from app.vista_log import guardar_log_desde_interfaz, log_del_caso, logs_de_ejecucion
 from app.vista_resultado import mostrar
-from experimentos.casos import CARPETA_EJEMPLOS, ejecutar_caso, fila_resumen, guardar_evidencia
+from experimentos.casos import CARPETA_EJEMPLOS, ejecutar_caso, fila_resumen, guardar_evidencia, nombre_evidencia
 from experimentos.comun import RAIZ
 
 CARPETA_EVIDENCIAS = os.path.join(RAIZ, "resultados", "casos")
 CARPETA_PROFESORA = os.path.join(RAIZ, "casos", "profesora")
+CARPETA_CONTROL = os.path.join(RAIZ, "casos", "control")
 
 
 SELECCION_UI = {"Voraz por ganancia (solución base)": "ganancia", "Algoritmo A · V1 (razón + mejor nodo)": "A",
                 "Algoritmo B · V1 (enumeración parcial)": "B"}
+VARIANTE_UI = {"Base": "base", "V2 · fallas": "V2", "V3 · vecinos": "V3"}
+POLITICA_UI = {"B en cada ronda (sin política)": None, "Uniforme: B es el total, ⌊B/T⌋ por ronda": "uniforme",
+               "Concentrado: B es el total, más en las primeras rondas": "concentrado"}
 
 
 @st.cache_data(show_spinner=False)
-def _resolver(texto_json, con_optimo, seleccion="ganancia"):
-    """Se cachea por el texto del caso: volver a una página no repite el cálculo."""
+def _resolver(texto_json, con_optimo, seleccion="ganancia", opciones_json="{}"):
+    """Se cachea por el texto del caso y las opciones: volver a una página no repite el cálculo."""
     datos = json.loads(texto_json)
-    return datos, ejecutar_caso(datos, con_optimo=con_optimo, seleccion=seleccion)
+    return datos, ejecutar_caso(datos, con_optimo=con_optimo, seleccion=seleccion, **json.loads(opciones_json))
 
 
-def _resolver_seguro(texto, nombre, con_optimo, seleccion="ganancia"):
+def _resolver_seguro(texto, nombre, con_optimo, seleccion="ganancia", opciones=None):
     try:
         datos = json.loads(texto)
         if isinstance(datos, dict):
             datos.setdefault("nombre", nombre)
-        return _resolver(json.dumps(datos, sort_keys=True), con_optimo, seleccion)
+        return _resolver(json.dumps(datos, sort_keys=True), con_optimo, seleccion,
+                         json.dumps(opciones or {}, sort_keys=True))
     except json.JSONDecodeError as e:
         st.error(f"El archivo no es un JSON válido: {e}")
     except CasoInvalido as e:
@@ -53,8 +60,9 @@ def _resolver_seguro(texto, nombre, con_optimo, seleccion="ganancia"):
 def cargar_caso():
     encabezado("Cargar caso", "Sube un caso en JSON o elige uno guardado. Se resuelve en el momento con el "
                               "algoritmo de selección que elijas y el reparto óptimo.", "archivo")
-    # primero los casos de la profesora, después los ejemplos sintéticos
+    # primero los casos de la profesora, luego los de control de la guía y después los ejemplos sintéticos
     rutas = (sorted(glob.glob(os.path.join(CARPETA_PROFESORA, "*.json")))
+             + sorted(glob.glob(os.path.join(CARPETA_CONTROL, "*.json")))
              + sorted(glob.glob(os.path.join(CARPETA_EJEMPLOS, "*.json"))))
     etiquetas = {f"{os.path.basename(os.path.dirname(r))} / {os.path.splitext(os.path.basename(r))[0]}": r
                  for r in rutas}
@@ -87,18 +95,64 @@ def cargar_caso():
         return
 
     texto = _elegir_subcaso(texto, nombre)
-    datos, res = _resolver_seguro(texto, nombre, con_optimo, SELECCION_UI[etiqueta])
+    opciones = _opciones_variante(texto)
+    datos, res = _resolver_seguro(texto, nombre, con_optimo, SELECCION_UI[etiqueta], opciones)
     if res is None:
         return
     st.divider()
     mostrar(datos, res, clave="cargar")
     st.divider()
     if st.button("Guardar como evidencia", type="primary"):
-        destino = os.path.join(CARPETA_EVIDENCIAS, res["caso"])
-        guardar_evidencia(datos, res, destino)
-        guardar_log_desde_interfaz(destino, res, archivo.name if archivo is not None else f"{nombre}.json",
-                                   {"seleccion": SELECCION_UI[etiqueta], "con_optimo": con_optimo})
-        st.success(f"Guardado en resultados/casos/{res['caso']}/")
+        carpeta = nombre_evidencia(res, SELECCION_UI[etiqueta], opciones.get("variante", "base"),
+                                   opciones.get("probabilidad_falla", 0.0), opciones.get("semilla_fallas", 0),
+                                   opciones.get("alpha", 0.5))       # el mismo nombre que en la consola
+        destino = os.path.join(CARPETA_EVIDENCIAS, carpeta)
+        guardar_evidencia(datos, {**res, "caso": carpeta}, destino)
+        guardar_log_desde_interfaz(destino, {**res, "caso": carpeta},
+                                   archivo.name if archivo is not None else f"{nombre}.json",
+                                   {"seleccion": SELECCION_UI[etiqueta], "con_optimo": con_optimo, **opciones})
+        st.success(f"Guardado en resultados/casos/{carpeta}/")
+
+
+def _opciones_variante(texto):
+    """
+    Controles de V2 y V3 para el caso elegido; solo aparecen cuando aplican. Devuelve los
+    argumentos extra de ejecutar_caso (vacío = solución base, como antes).
+    """
+    try:
+        datos = json.loads(texto)
+    except json.JSONDecodeError:
+        return {}                               # el error se muestra al resolver
+    if not isinstance(datos, dict):
+        return {}
+    if es_formato_variante(datos):
+        if datos.get("parametros", {}).get("variante") != "grafo_competencia":
+            return {}
+        usar = st.toggle("Usar la heurística (mejor entre el voraz y todo a un solo nodo)", value=False,
+                         key="heuristica-v3", help="Solo en competencia de V3 (docs/03_variantes.md §V3.16). "
+                                                   "No tiene garantía, pero nunca da menos que el voraz.")
+        return {"heuristica_v3": True} if usar else {}
+    if not es_formato_red(datos):
+        return {}
+    variante = VARIANTE_UI[st.segmented_control("Variante", list(VARIANTE_UI), default="Base",
+                                                key="variante-cargar") or "Base"]
+    if variante == "V2":
+        c1, c2 = st.columns(2, gap="large")
+        with c1:
+            q = st.slider("Probabilidad de falla (q)", 0.0, 1.0, 0.2, step=0.05, key="q-cargar")
+        with c2:
+            semilla = st.number_input("Semilla de las fallas", 0, 10_000, 7, step=1, key="semilla-cargar")
+        politica = POLITICA_UI[st.selectbox(
+            "Política de gasto", list(POLITICA_UI), key="politica-cargar",
+            help="Con una política, B es el presupuesto total de las T rondas y lo que una ronda no "
+                 "gasta pasa a la siguiente (docs/03_variantes.md §V2.8).")]
+        return {"variante": "V2", "probabilidad_falla": float(q), "semilla_fallas": int(semilla),
+                **({"politica": politica} if politica else {})}
+    if variante == "V3":
+        alpha = st.slider("Fuerza del efecto de los vecinos (α)", 0.0, 1.0, 0.5, step=0.05, key="alpha-cargar",
+                          help="yᵢ = xᵢ + α·Σⱼ wᵢⱼ·xⱼ; con α = 0 es la solución base.")
+        return {"variante": "V3", "alpha": float(alpha)}
+    return {}
 
 
 def _elegir_subcaso(texto, nombre):

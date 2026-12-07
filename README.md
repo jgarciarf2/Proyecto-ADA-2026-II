@@ -173,10 +173,12 @@ python -m experimentos.casos casos/profesora/variante_3.json      # V3 de la pro
 | `--seleccion {ganancia,A,B}` | Algoritmo de selección (por defecto, voraz por ganancia) |
 | `--variante {base,V2,V3}` | Solución base, con fallas (V2) o con efecto de vecinos (V3) |
 | `--probabilidad-falla p` · `--semilla-fallas s` | Fallas reproducibles de V2 |
+| `--politica {uniforme,concentrado}` | V2: B pasa a ser el presupuesto total de las T rondas; lo que una ronda no gasta pasa a la siguiente |
+| `--heuristica-v3` | Competencia de V3: el mejor entre el voraz y todo el presupuesto a un solo nodo |
 | `--alpha α` | Fuerza del efecto de vecinos en V3 (con 0 es la solución base) |
 | `--sin-optimo` | No calcula el óptimo por fuerza bruta |
 
-Cada caso crea `resultados/casos/<nombre>/` con `resultado.json`, `traza_seleccion.csv`, `traza_reparto.csv`, `reparto.csv` y `verificacion.csv`, y actualiza `resultados/casos/resumen.csv`. Las variantes agregan un sufijo a la carpeta (`__A`, `__V2_p0p2_s7`, `__V3_a0p5`) para no sobrescribir la evidencia base. La interfaz genera exactamente la misma evidencia con el botón **Guardar como evidencia**.
+Cada caso crea `resultados/casos/<nombre>/` con `resultado.json`, `traza_seleccion.csv`, `traza_reparto.csv`, `reparto.csv` y `verificacion.csv`, y actualiza `resultados/casos/resumen.csv`. Las variantes agregan un sufijo a la carpeta (`__A`, `__V2_p0p2_s7`, `__V2_uniforme_q0p2_s7`, `__V3_a0p5`, `__heuristica`) para no sobrescribir la evidencia base. La interfaz genera exactamente la misma evidencia, en la misma carpeta, con el botón **Guardar como evidencia**: en **Cargar caso** se elige la variante (Base, V2 con q, semilla y política, o V3 con α) y, en competencia de V3, si se usa la heurística.
 
 ### Ejecutar datos externos y entregar los logs
 
@@ -199,14 +201,17 @@ Los dos logs también se ven en la interfaz, en la página **Evidencias**: la pe
 
 ### Casos de control de la segunda entrega
 
-Los controles de la guía están en `casos/control/`. Cada comando deja el resultado, el tiempo, las trazas y el log en `resultados/casos/<control>/`, y `tests/test_control.py` comprueba que los números sean los de la guía.
+Los controles de la guía están en `casos/control/`. Cada comando deja el resultado, el tiempo, las trazas y el log en `resultados/casos/<control>/`, y `tests/test_control.py` comprueba que los números sean los de la guía (V1 y V3) y los calculados a mano (V2).
 
 | Variante | Comando | Resultado esperado |
 |---|---|---|
 | V1 · costos distintos | `python -m experimentos.casos casos/control/control_v1_razon_vs_mejor_nodo.json --seleccion A` | Voraz por razón solo: {N01} con 1. Mejor nodo: {N02} con 9. El algoritmo A entrega {N02} con 9, igual al óptimo; garantía (1 − 1/e)/2 |
+| V2 · gasto uniforme | `python -m experimentos.casos casos/control/control_v2_politicas.json --variante V2 --probabilidad-falla 0.5 --semilla-fallas 41 --politica uniforme` | En la ronda 1 caen los 3 nodos: no se gasta nada y los 4 asignados pasan a la ronda 2. Asignado por ronda 4, 8, 4; gasta los 12. f = 41, U = 47,030 |
+| V2 · gasto concentrado | la misma línea con `--politica concentrado` | Bases 6, 4, 2: la ronda 2 recibe 4 + 6 = 10. Misma selección (f = 41) y U = 43,425: como u es cóncava, repartir parejo entre rondas rinde más |
 | V3 · competencia | `python -m experimentos.casos casos/control/control_v3_competencia.json` | Voraz (2, 0) con utilidad 7; óptimo (0, 2) con utilidad 9 |
+| V3 · heurística | la misma línea con `--heuristica-v3` | (0, 2) con utilidad 9 = óptimo: gana "todo a B" sobre el voraz (7) |
 
-Pendiente: el control de V2 con gasto uniforme y concentrado (#55) y la heurística de competencia que llega a 9 (#56).
+Los mismos controles están en la interfaz: **Cargar caso**, grupo `control`. En la ronda 2 del control de V2 el voraz elige {N02, N01} (19,8) y el óptimo es {N01, N03} (21,2): es la falla del voraz por ganancia con costos que resuelve la V1.
 
 ---
 

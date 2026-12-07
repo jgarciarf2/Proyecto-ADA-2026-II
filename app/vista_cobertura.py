@@ -57,14 +57,19 @@ def reparto_v3(caso, r):
         explica = ("Con competencia, U deja de ser separable y cóncava: el voraz por unidades no tiene garantía. "
                    "Dar ruido a dos vecinos puede anularlos.")
     texto_opt = f"el óptimo ({opt['metodo']}) vale {opt['valor']:g}" if opt else "el óptimo no se calculó"
-    nota(f"{explica} El voraz logra U = {r['utilidad_reparto']:g}, {texto_opt} y el reparto de la Parte 1 que no "
-         f"ve a los vecinos lograría {sin['valor']:g}.")
+    heur = r.get("heuristica")                 # competencia con la heurística (§V3.16)
+    quien = (f"La heurística ({heur['gana']}) logra U = {r['utilidad_reparto']:g} y el voraz solo lograría "
+             f"{r['voraz_reparto']['valor']:g}" if heur else f"El voraz logra U = {r['utilidad_reparto']:g}")
+    nota(f"{explica} {quien}, {texto_opt} y el reparto de la Parte 1 que no ve a los vecinos lograría "
+         f"{sin['valor']:g}.")
     efecto = "efecto_vecinos" if caso.modo == "aditivo" else "entrada_efectiva"
     st.dataframe(pd.DataFrame([{
         "Nodo": f["nodo"], "Unidades xᵢ": f["unidades"],
         **({"Bono de vecinos γ·Σh(xⱼ)": round(f[efecto], 3)} if caso.modo == "aditivo"
            else {"Entrada efectiva yᵢ": round(f[efecto], 3)}),
-        "Utilidad uᵢ": round(f["utilidad"], 3), "Sin ver vecinos": sin["reparto"].get(str(f["nodo"]), 0),
+        "Utilidad uᵢ": round(f["utilidad"], 3),
+        **({"Voraz solo": r["voraz_reparto"]["reparto"].get(str(f["nodo"]), 0)} if heur else {}),
+        "Sin ver vecinos": sin["reparto"].get(str(f["nodo"]), 0),
         **({"Óptimo": opt["reparto"].get(str(f["nodo"]), 0)} if opt else {})} for f in r["reparto"]]),
         hide_index=True, width="stretch")
 
