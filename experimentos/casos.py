@@ -11,6 +11,8 @@ Uso:
     python -m experimentos.casos casos/profesora/ --seleccion A   # selección con el algoritmo A o B de la V1
     python -m experimentos.casos casos/profesora/ --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
     (V2 admite además --seleccion A o B; la carpeta queda <nombre>__A__V2_...)
+    python -m experimentos.casos casos/profesora/entrada_G2_red_15_nodos.json --variante V2 --politica uniforme --probabilidad-falla 0.2
+    (--politica uniforme o concentrado: B pasa a ser el total de las T rondas; la carpeta queda <nombre>__V2_uniforme_q0p2_s0)
     python -m experimentos.casos casos/profesora/entrada_G2_red_15_nodos.json --variante V3 --alpha 0.5    # efecto de vecinos
     (V3 también admite --seleccion A o B; la carpeta queda <nombre>__V3_a0p5)
     python -m experimentos.casos casos/profesora/variante_1.json --seleccion B   # casos de variantes
@@ -51,7 +53,7 @@ from experimentos.registro import capturar, encabezado, guardar_log_caso, log_ge
 
 
 def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
-                  probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5, heuristica_v3=False):
+                  probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5, heuristica_v3=False, politica=None):
     """
     Resuelve un caso (diccionario) y devuelve el resultado serializable.
     Reconoce los dos formatos: el de la profesora (con "parametros" y "grafo") y el provisional.
@@ -61,7 +63,11 @@ def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
     Los casos de variantes de la profesora traen su variante en el archivo; con ellos solo
     cuentan con_optimo y seleccion (A y B, solo en V1); alpha no se usa. heuristica_v3 cambia el
     reparto del subcaso de competencia de V3 por la heurística de docs/03_variantes.md §V3.16.
+    politica ("uniforme" o "concentrado") solo aplica a V2 con un caso de red: B pasa a ser el
+    presupuesto total de las T rondas (docs/03_variantes.md §V2.8).
     """
+    if politica and (variante != "V2" or es_formato_variante(datos) or not es_formato_red(datos)):
+        raise ValueError("politica solo se puede usar con --variante V2 y un caso en el formato de red")
     if es_formato_variante(datos):
         caso = leer_caso_variante(datos, datos.get("nombre", "caso"))
         if variante not in ("base", caso.variante):
@@ -70,7 +76,8 @@ def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
     if es_formato_red(datos):
         caso = leer_caso_red(datos, datos.get("nombre", "caso"))
         if variante == "V2":
-            return resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas, con_optimo, seleccion)
+            return resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas, con_optimo, seleccion,
+                                        politica=politica)
         if variante == "V3":
             return resolver_caso_red_v3(caso, alpha, con_optimo, seleccion)
         if variante != "base":
@@ -104,7 +111,8 @@ def _resolver_y_mostrar(datos, a, base, filas, archivo):
     try:
         res = ejecutar_caso(datos, con_optimo=not a.sin_optimo, seleccion=a.seleccion, variante=a.variante,
                             probabilidad_falla=a.probabilidad_falla, semilla_fallas=a.semilla_fallas, alpha=a.alpha,
-                            heuristica_v3=getattr(a, "heuristica_v3", False))     # opción nueva: falta en Namespace viejos
+                            heuristica_v3=getattr(a, "heuristica_v3", False),    # opciones nuevas: faltan en Namespace viejos
+                            politica=getattr(a, "politica", None))
     except ValueError as e:     # caso inválido o, por ejemplo, el algoritmo B con N > 50
         print(f"  {archivo}: no se pudo resolver: {e}")
         return None
@@ -116,7 +124,10 @@ def _resolver_y_mostrar(datos, a, base, filas, archivo):
         res["caso"] = f"{res['caso']}__{a.seleccion}"
     if a.variante == "V2" and "probabilidad_falla" in res:      # no en V2 con fallas fijadas
         p_etiqueta = f"{a.probabilidad_falla:g}".replace(".", "p")
-        res["caso"] = f"{res['caso']}__V2_p{p_etiqueta}_s{a.semilla_fallas}"
+        if res.get("politica"):
+            res["caso"] = f"{res['caso']}__V2_{res['politica']}_q{p_etiqueta}_s{a.semilla_fallas}"
+        else:
+            res["caso"] = f"{res['caso']}__V2_p{p_etiqueta}_s{a.semilla_fallas}"
     if a.variante == "V3" and "alpha" in res:                    # no en el caso V3 de la profesora (usa γ)
         a_etiqueta = f"{a.alpha:g}".replace(".", "p")
         res["caso"] = f"{res['caso']}__V3_a{a_etiqueta}"
@@ -159,6 +170,8 @@ if __name__ == "__main__":
                    help="probabilidad independiente de falla por nodo y ronda para V2")
     p.add_argument("--semilla-fallas", type=int, default=0,
                    help="semilla reproducible para generar las fallas de V2")
+    p.add_argument("--politica", choices=["uniforme", "concentrado"], default=None,
+                   help="V2: gasto del presupuesto total B entre las rondas, con arrastre de lo no gastado")
     p.add_argument("--alpha", type=float, default=0.5,
                    help="fuerza del efecto de los vecinos en V3 (alpha >= 0; con 0 es la solución base)")
     p.add_argument("--heuristica-v3", action="store_true",

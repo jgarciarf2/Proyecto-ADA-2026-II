@@ -24,6 +24,7 @@ python -m experimentos.casos casos/vivo                                   # solu
 python -m experimentos.casos casos/vivo --seleccion A                     # V1 (A o B; B solo con N ≤ 50)
 python -m experimentos.casos casos/vivo --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7
 python -m experimentos.casos casos/vivo --variante V2 --seleccion A --probabilidad-falla 0.2   # V1 + V2
+python -m experimentos.casos casos/vivo --variante V2 --politica uniforme --probabilidad-falla 0.2   # B = total de las T rondas (o concentrado)
 python -m experimentos.casos casos/vivo --variante V3 --alpha 0.5         # V3 (efecto de vecinos; α = 0 es la base)
 ```
 

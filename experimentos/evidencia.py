@@ -33,6 +33,8 @@ def guardar_evidencia(datos, res, salida):
                     [*[v for r in rondas for v in r["verificaciones"]], *res["verificacion_global"]])
         if res.get("variante") == "V2":
             _guardar_disponibilidad(res, rondas, salida)
+            if res.get("politica"):
+                _guardar_presupuesto(rondas, salida)
         if v3:
             _guardar_reparto_v3(res, rondas, salida)
 
@@ -59,6 +61,13 @@ def _guardar_reparto_v3(res, rondas, salida):
                       **({"U_voraz_solo": r["voraz_reparto"]["valor"], "gana_heuristica": r["heuristica"]["gana"]}
                          if "voraz_reparto" in r else {})})        # solo con --heuristica-v3
     guardar_csv(os.path.join(salida, "reparto_v3.csv"), filas)
+
+
+def _guardar_presupuesto(rondas, salida):
+    """V2 con política: lo asignado, gastado y arrastrado de cada ronda. O(T)."""
+    guardar_csv(os.path.join(salida, "presupuesto_rondas.csv"),
+                [{"ronda": r["ronda"], **r["presupuesto"]} for r in rondas],
+                ["ronda", "base", "arrastre_recibido", "asignado", "gastado", "arrastrado"])
 
 
 def _guardar_disponibilidad(res, rondas, salida):
