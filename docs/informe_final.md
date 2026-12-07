@@ -12,7 +12,7 @@ El proyecto parte de una red de N nodos que entrenan un modelo de forma colabora
 
 Separamos esas dos decisiones en dos problemas de optimización. La **Parte 1** reparte el presupuesto de ruido de una ronda entre los nodos que ya fueron elegidos. La **Parte 2** elige quiénes participan. Los dos tienen rendimientos decrecientes, pero su dificultad es muy distinta: la Parte 1 se resuelve de forma exacta con un algoritmo voraz, mientras que la Parte 2 es NP-difícil y la atacamos con un algoritmo aproximado con garantía demostrable. El enunciado pide además tres variantes obligatorias: **V1**, costos de participación con un presupuesto P; **V2**, rondas en las que algunos nodos fallan; y **V3**, un efecto del presupuesto de cada nodo sobre sus vecinos en el grafo.
 
-Este informe reúne el trabajo de todo el semestre. La primera entrega formalizó la Parte 1 y la Parte 2, probó la NP-dureza de la selección y validó la solución base; aquí se mantiene ese material (secciones 2 a 9) y se agregan las tres variantes, cada una con su formalización, sus algoritmos, su función de eficiencia y su garantía (secciones 10 a 12). La validación experimental de todos los algoritmos está en la sección 13, y la sección 14 aplica la base y las variantes al caso de prueba de 15 nodos y a los tres casos de variantes que entregó la profesora.
+Este informe reúne el trabajo de todo el semestre. La primera entrega formalizó la Parte 1 y la Parte 2, probó la NP-dureza de la selección y validó la solución base; aquí se mantiene ese material (secciones 2 a 9) y se agregan las tres variantes, cada una con su formalización, sus algoritmos, su función de eficiencia y su garantía (secciones 10 a 12). La validación experimental de todos los algoritmos está en la sección 13, y la sección 14 aplica la base y las variantes al caso de prueba de 15 nodos, a los tres casos de variantes que entregó la profesora y a los casos de control de la guía de la segunda entrega. Para esa segunda entrega se agregaron dos piezas: las políticas de gasto del presupuesto total en la V2 (sección 11.7) y una heurística para el subcaso de competencia de la V3 (sección 12.10).
 
 La organización es la siguiente. La sección 2 fija la notación y la sección 3 describe el modelo del sistema y los supuestos. Las secciones 4 y 5 formulan la Parte 1 y la Parte 2, y la sección 6 las une en el problema de T rondas. La sección 7 estudia la complejidad computacional y contiene las reducciones. La sección 8 presenta los algoritmos de la Parte 2, con la deducción paso a paso del exacto y la garantía del aproximado, y la sección 9 el algoritmo completo. Las secciones 10, 11 y 12 desarrollan las variantes V1, V2 y V3. La sección 13 valida experimentalmente las funciones de eficiencia y las cotas, la sección 14 presenta los resultados de los casos de prueba, la sección 15 explica cómo se verificó la implementación, la sección 16 reúne las limitaciones y la sección 17 concluye. El Anexo A dice cómo reproducir cada resultado.
 
@@ -944,6 +944,39 @@ $$
 
 Este óptimo es el de cada ronda con su estado, no el de una política que planee las T rondas juntas, igual que la garantía de la sección 11.5.
 
+### 11.7 Políticas de gasto del presupuesto total
+
+La guía de la segunda entrega pide comparar dos formas de gastar un presupuesto **total** B a lo largo de las T rondas, con fallas de probabilidad q. Hasta aquí B era el presupuesto de *cada* ronda. Con una política, B es el total y la ronda t recibe
+
+$$
+\text{asignado}_t = \text{base}_t + \text{arrastre}_{t-1}, \qquad \text{arrastre}_t = \text{asignado}_t - \text{gastado}_t, \qquad \text{arrastre}_0 = 0.
+$$
+
+El reparto de la ronda usa asignadoₜ en lugar de B; la selección y los topes por nodo no cambian.
+
+| Política | baseₜ | Resto de la división entera |
+|---|---|---|
+| Uniforme | ⌊B/T⌋ | a la última ronda |
+| Concentrado al inicio | ⌊B·(T − t + 1) / (T(T + 1)/2)⌋, con pesos T, T − 1, …, 1 | a la ronda 1 |
+
+En las dos, Σₜ baseₜ = B, y cada ejecución lo verifica junto con dos condiciones más: que lo gastado no pase de B y que cada ronda reciba exactamente lo que la anterior no gastó. Una ronda gasta menos de lo asignado cuando faltan candidatos (fallas o saldos agotados) o cuando los topes de los elegidos no dejan gastar más; eso pasa a la ronda siguiente. Lo que sobra en la última ronda se pierde.
+
+**Por qué el uniforme rinde más cuando no hay fallas.** Si todas las rondas eligen el mismo grupo y los topes por nodo no se alcanzan, la utilidad del reparto de la ronda t es la misma función g de lo que se reparte en ella, y g es cóncava: el voraz de la Parte 1 entrega las unidades en orden de ganancia no creciente, así que el valor óptimo crece con rendimientos decrecientes en el presupuesto. Para una función cóncava, la desigualdad de Jensen da
+
+$$
+\sum_{t=1}^{T} g(b_t) \;\le\; T\, g\!\left(\frac{1}{T}\sum_{t=1}^{T} b_t\right),
+$$
+
+así que, con el mismo total, repartir parejo entre rondas nunca da menos que concentrar. Con fallas la ventaja se reduce: concentrar al inicio gasta más mientras todavía hay nodos disponibles y deja menos presupuesto sin usar. La sección 13.9 lo mide.
+
+**Complejidad.** Sea τ el costo de evaluar una ganancia marginal de la utilidad conjunta; con la influencia sobre el grafo, τ = O(N). Por ronda: generar las fallas y filtrar candidatos cuesta O(N); la selección, a lo sumo k pasos con N candidatos, O(N·k·τ); el reparto con montículo, O(k + bₜ log k), donde bₜ son las unidades que de verdad se entregan; verificar y actualizar los saldos, O(N + k). Cada unidad se entrega una sola vez en toda la ejecución, así que Σₜ bₜ ≤ B y
+
+$$
+T(n) = O\big(T(Nk\tau + N) + B\log k\big) \subseteq O\big(T(Nk\tau + N + B\log N)\big).
+$$
+
+La segunda forma es la cota que pide la guía. Con τ = O(N) queda O(T(N²k + B log k)), el mismo orden que la V2 sin política: el arrastre cuesta O(1) por ronda. La política entra por un parámetro opcional (`politica=None` reproduce la V2 de las secciones anteriores), y su evidencia agrega `presupuesto_rondas.csv` con lo asignado, gastado y arrastrado en cada ronda.
+
 ## 12. Variante V3: efecto de los nodos vecinos
 
 ### 12.1 Planteamiento y elección del modelo
@@ -1191,6 +1224,27 @@ En resumen, la enumeración es práctica solo cuando k′ o B son pequeños. En 
 
 No sabemos si el reparto de la V3 es NP-difícil, y no lo afirmamos. Para lo que pide la variante no hace falta: el voraz tiene garantía demostrada y la enumeración da el óptimo donde hay que compararlo.
 
+### 12.10 Heurística para el subcaso de competencia
+
+El caso V3 de la profesora trae un segundo modelo, de competencia, en el que el ruido de los vecinos le quita entrada a un nodo: yᵢ = máx(0, xᵢ − γ·Σⱼ∈N(i) xⱼ) y U(x) = Σᵢ uᵢ(yᵢ) (se formaliza en la sección 14.7). La guía de la segunda entrega da un caso de control: dos nodos vecinos A y B, γ = 1, B = 2, u_A = (0, 6, 7) y u_B = (0, 5, 9). El voraz da la primera unidad a A, porque 6 > 5. La segunda puede ir a A, con ganancia 7 − 6 = 1, o a B, que anula a los dos (y_A = y_B = 0) y tiene ganancia −6. El voraz se la da a A y termina en **(2, 0) con U = 7**; el óptimo es **(0, 2) con U = 9**. Mover una sola unidad no basta: desde (2, 0) se pasa a (1, 1), que vale 0.
+
+En competencia U no es cóncava en cada coordenada ni submodular: una ganancia puede subir (la segunda unidad de B vale 4, la primera 5 frente a los 6 de A), el voraz mira una unidad a la vez y no ve que dos unidades juntas en B valen más, y entre (2, 0) y (0, 2) todo camino pasa por un reparto peor. Por eso no sirven ni el argumento de intercambio de la Parte 1 ni la cota de la sección 12.7.
+
+**Heurística.** Devuelve la mejor de N + 1 soluciones: el reparto del voraz por unidades y, para cada nodo i, el reparto "todo a i", con mín(B, rᵢ) unidades a i y nada a los demás. Es la misma idea del algoritmo A de la V1 (sección 10.5): el voraz falla cuando conviene concentrar, y concentrar es lo que prueba la segunda opción. Por construcción nunca da menos que el voraz. En el control da máx(7, 9) = 9, el óptimo; en el subcaso de competencia de la profesora da 18, también el óptimo, contra 16 del voraz.
+
+**Función de eficiencia.** Con N nodos, B unidades, |E| aristas y d el grado máximo:
+
+| Paso | Costo |
+|---|---|
+| Voraz por unidades: en cada unidad, N ganancias de costo O(1 + d) | O(B·N·(1 + d)) |
+| N repartos concentrados, cada uno evaluado desde cero | O(N·(N + │E│)) |
+| Traza del concentrado, si gana: B evaluaciones | O(B·(N + │E│)) |
+| **Total** | **O(B·N·(1 + d) + N·(N + │E│))** |
+
+Con B ≥ N el término nuevo es del mismo orden que el voraz, salvo constantes.
+
+**Sin garantía de aproximación.** La heurística puede quedar arbitrariamente lejos del óptimo. En una estrella con un centro de utilidad (0, 3) y k hojas de utilidad (0, 2), con B = k y a lo sumo una unidad por nodo, el voraz le da la unidad al centro y se detiene (cualquier hoja anularía al centro), el mejor concentrado vale 3 y el óptimo le da una unidad a cada hoja, que no son vecinas entre sí, y vale 2k. La razón 3/(2k) tiende a 0. La sección 13.10 mide su calidad en la práctica.
+
 ## 13. Validación experimental
 
 ### 13.1 Metodología
@@ -1424,7 +1478,74 @@ Conclusiones de la V3:
 2. **No ver a los vecinos cuesta hasta un 17 %** de la utilidad con α = 1.
 3. **El voraz deja de ser óptimo** en hasta 21 de 300 instancias (α = 0,75), como anticipa el contraejemplo de la sección 12.4. La búsqueda local recupera casi todas, pero el voraz solo ya deja una brecha menor al 1 %, así que queda como opcional.
 
-### 13.9 Resumen de la validación
+### 13.9 Variante V2: políticas de gasto
+
+**Calidad.** Caso sintético con N = 15, T = 5, k = 6, B = 60 en total y presupuesto total por nodo 12, con las mismas 40 semillas para las dos políticas (`python -m experimentos.politicas`):
+
+| q | U uniforme | U concentrado | Sin gastar (uniforme / concentrado) |
+|---|---:|---:|---:|
+| 0 | 339,5 | 322,1 | 0 / 0 |
+| 0,2 | 330,5 | 313,9 | 0 / 0 |
+| 0,4 | 325,8 | 309,6 | 0 / 0 |
+| 0,6 | 300,1 | 286,3 | 0 / 0 |
+| 0,8 | 221,2 | 214,7 | 2,0 / 0,6 |
+| 0,9 | 144,0 | 143,5 | 7,6 / 4,6 |
+
+La utilidad conjunta f es casi la misma con las dos políticas, porque la selección no depende de cuánto ruido hay. La diferencia está en U: con q bajo el uniforme rinde cerca de un 5 % más, como predice la desigualdad de Jensen de la sección 11.7. Con q alto el concentrado deja menos presupuesto sin gastar y la ventaja del uniforme casi desaparece (Figura 26). Es un resultado de estas instancias y de la utilidad aᵢ·ln(1 + x); no se afirma para otras.
+
+![Figura 26](../resultados/variantes/v2/politicas_calidad.png)
+
+*Figura 26. V2 con políticas de gasto: utilidad del reparto al variar q, uniforme contra concentrado (40 semillas pareadas).*
+
+**Tiempo.** Con 5 repeticiones por punto, el cociente entre el tiempo y T·(N²k + N + B log₂ N) se mantiene entre 2,8·10⁻⁸ y 3,0·10⁻⁸ s al variar T de 1 a 16 con N = 60: el tiempo es lineal en T (Figura 28). Al variar N de 20 a 80 con T = 4 el cociente baja de 4,6·10⁻⁸ a 2,5·10⁻⁸ y se aplana desde N = 60 (Figura 27): con N pequeño pesan los costos fijos de cada evaluación, igual que en la sección 13.7.
+
+| N (T = 4) | 20 | 30 | 40 | 50 | 60 | 80 |
+|---|---:|---:|---:|---:|---:|---:|
+| Tiempo (ms) | 0,45 | 0,77 | 1,23 | 1,79 | 2,27 | 3,88 |
+
+![Figura 27](../resultados/variantes/v2/politicas_variaN.png)
+
+*Figura 27. V2 con políticas: tiempo al variar N con T = 4, contra su T(n).*
+
+![Figura 28](../resultados/variantes/v2/politicas_variaT.png)
+
+*Figura 28. V2 con políticas: tiempo al variar T con N = 60.*
+
+### 13.10 Heurística de competencia (V3)
+
+**Calidad.** 500 instancias pequeñas por cada γ, con N de 2 a 6, B de 1 a 6, tablas cóncavas y un grafo al azar, comparadas con el óptimo por enumeración (`python -m experimentos.competencia`):
+
+| γ | Voraz: media | Voraz: peor | Voraz: óptimas | Heurística: media | Heurística: peor | Heurística: óptimas |
+|---|---:|---:|---:|---:|---:|---:|
+| 0,5 | 0,949 | 0,385 | 365 de 500 | 0,961 | 0,509 | 382 de 500 |
+| 1 | 0,958 | 0,385 | 388 de 500 | 0,970 | 0,509 | 413 de 500 |
+| 2 | 0,958 | 0,385 | 388 de 500 | 0,970 | 0,509 | 413 de 500 |
+
+La heurística siempre mejora o empata: sube la media cerca de un punto, llega al óptimo en 17 a 25 instancias más y sube el peor caso de 0,385 a 0,509 (Figura 29). Sigue sin garantía: en el peor caso de la muestra (6 nodos muy conectados, γ = 0,5, B = 6) queda en la mitad del óptimo. γ = 1 y γ = 2 dan lo mismo porque, con unidades enteras, desde γ = 1 una sola unidad de un vecino ya anula la primera unidad propia.
+
+![Figura 29](../resultados/variantes/v3/competencia_calidad.png)
+
+*Figura 29. Heurística de competencia contra el voraz, como fracción del óptimo por enumeración.*
+
+**Tiempo.** Se cuenta lo que el algoritmo hace: G₁ = (u + 1)·(N + 2│E│), con u las unidades que alcanzó a dar el voraz, y G₂ = N·(N + 2│E│), los repartos concentrados. Ajustando t ≈ c₁·G₁ + c₂·G₂ con los 10 puntos se obtiene c₁ = 1,10·10⁻⁶ s, c₂ = 1,74·10⁻⁷ s y R² = 0,951, y el cociente medido/predicho queda entre 0,80 y 1,29 (Figuras 30 y 31).
+
+| N (B = 100, grado 4) | 100 | 150 | 200 | 300 | 400 |
+|---|---:|---:|---:|---:|---:|
+| Tiempo (ms) | 51 | 119 | 188 | 227 | 355 |
+
+| B (N = 200, grado 4) | 40 | 80 | 120 | 160 | 200 |
+|---|---:|---:|---:|---:|---:|
+| Tiempo (ms) | 80 | 116 | 170 | 238 | 281 |
+
+![Figura 30](../resultados/variantes/v3/competencia_variaN.png)
+
+*Figura 30. Heurística de competencia: tiempo al variar N con B = 100.*
+
+![Figura 31](../resultados/variantes/v3/competencia_variaB.png)
+
+*Figura 31. Heurística de competencia: tiempo al variar B con N = 200.*
+
+### 13.11 Resumen de la validación
 
 | Algoritmo | T(n) deducida | Validación del tiempo | Calidad contra el exacto |
 |---|---|---|---|
@@ -1435,6 +1556,8 @@ Conclusiones de la V3:
 | V1: algoritmo B | O(N⁵·k) | Medido/predicho entre 0,91 y 1,29 | Peor razón 0,990 con solo presupuesto (cota 0,632) |
 | V2: rondas con fallas | O(T·(N²k + B log k)) | Lineal en T; en N, con dos constantes, medido/predicho entre 0,84 y 1,09 | Óptimo por ronda en el caso de la profesora (sección 14.6) |
 | V3: voraz perezoso | O(k′d + B·k′·(d + log k′)) | Con dos constantes, R² = 0,9945 | Peor razón 0,990 (cota 0,632) |
+| V2 con políticas de gasto | O(T(Nkτ + N + B log N)) | Lineal en T (cociente entre 2,8 y 3,0·10⁻⁸); en N se aplana desde N = 60 | Uniforme ≈ 5 % sobre concentrado con q bajo |
+| V3 competencia: heurística | O(B·N·(1 + d) + N·(N + │E│)) | Con dos constantes, R² = 0,951 | Peor razón 0,509 (sin garantía); nunca menos que el voraz |
 
 En todos los barridos hay al menos 5 tamaños, y en ninguna de las instancias comparadas con su algoritmo exacto un algoritmo quedó por debajo de su cota demostrada. Las únicas instancias en que un voraz bajó de 1 − 1/e son 5 de la Parte 2 con límite de costos (sección 13.5), donde esa cota no aplica.
 
@@ -1456,11 +1579,11 @@ En las tres rondas el voraz eligió los mismos cinco nodos, y ese grupo coincide
 
 ### 14.3 Por qué se eligen esos nodos
 
-La Figura 26 muestra, para cada participante, el peso de influencia sobre cada nodo, y en la última fila la probabilidad de que cada nodo quede influido por el grupo. Con estos cinco participantes todos los nodos quedan influidos con probabilidad de al menos 0,93, así que casi todo el valor posible de la red queda cubierto.
+La Figura 32 muestra, para cada participante, el peso de influencia sobre cada nodo, y en la última fila la probabilidad de que cada nodo quede influido por el grupo. Con estos cinco participantes todos los nodos quedan influidos con probabilidad de al menos 0,93, así que casi todo el valor posible de la red queda cubierto.
 
-![Figura 26](figuras/fig09_caso15_influencia.png)
+![Figura 32](figuras/fig09_caso15_influencia.png)
 
-*Figura 26. Influencia de los participantes de la ronda 1 sobre cada nodo; la última fila es la probabilidad de quedar influido.*
+*Figura 32. Influencia de los participantes de la ronda 1 sobre cada nodo; la última fila es la probabilidad de quedar influido.*
 
 ### 14.4 Traza de la selección
 
@@ -1472,11 +1595,11 @@ La Figura 26 muestra, para cada participante, el peso de influencia sobre cada n
 | 4 | N15 | 5,53 | 143,23 | 12 | 16 |
 | 5 | N13 | 2,35 | 145,58 | 11 | 23 |
 
-Las ganancias bajan en cada paso, que es lo que predice el Lema 4. N11 entra primero porque todas las aristas que llegan a él pesan 0,8: su ganancia inicial es su propio a = 7,6 más la influencia sobre los otros catorce nodos. Los siguientes aportan cada vez menos porque la mayor parte de la red ya quedó influida. La Figura 27 muestra la misma traza.
+Las ganancias bajan en cada paso, que es lo que predice el Lema 4. N11 entra primero porque todas las aristas que llegan a él pesan 0,8: su ganancia inicial es su propio a = 7,6 más la influencia sobre los otros catorce nodos. Los siguientes aportan cada vez menos porque la mayor parte de la red ya quedó influida. La Figura 33 muestra la misma traza.
 
-![Figura 27](figuras/fig07_caso15_seleccion.png)
+![Figura 33](figuras/fig07_caso15_seleccion.png)
 
-*Figura 27. Traza del voraz de selección en cada ronda: ganancia de cada paso, utilidad acumulada y óptimo.*
+*Figura 33. Traza del voraz de selección en cada ronda: ganancia de cada paso, utilidad acumulada y óptimo.*
 
 ### 14.5 Reparto del presupuesto
 
@@ -1488,11 +1611,11 @@ Las ganancias bajan en cada paso, que es lo que predice el Lema 4. N11 entra pri
 | N15 | 6 | 6 | 6 | 18 |
 | N13 | 5 | 5 | 8 | 18 |
 
-En las dos primeras rondas el reparto es igual. En la tercera actúa el tope: a N14 y N09 solo les quedaban 4 unidades cada uno, así que el voraz les dio esas 4 (sus ganancias siguientes pasaron a valer 0, Lema 2) y entregó el resto a N11 y N13, que tenían las siguientes mejores ganancias. Por eso U(x) baja de 88,56 a 85,61 en la última ronda. Al final los cinco participantes gastaron exactamente su presupuesto total, como muestra la Figura 28.
+En las dos primeras rondas el reparto es igual. En la tercera actúa el tope: a N14 y N09 solo les quedaban 4 unidades cada uno, así que el voraz les dio esas 4 (sus ganancias siguientes pasaron a valer 0, Lema 2) y entregó el resto a N11 y N13, que tenían las siguientes mejores ganancias. Por eso U(x) baja de 88,56 a 85,61 en la última ronda. Al final los cinco participantes gastaron exactamente su presupuesto total, como muestra la Figura 34.
 
-![Figura 28](figuras/fig08_caso15_presupuesto.png)
+![Figura 34](figuras/fig08_caso15_presupuesto.png)
 
-*Figura 28. Presupuesto de ruido usado por cada nodo en las tres rondas, con el tope Rᵢ = 18.*
+*Figura 34. Presupuesto de ruido usado por cada nodo en las tres rondas, con el tope Rᵢ = 18.*
 
 ### 14.6 El mismo caso con las variantes
 
@@ -1505,6 +1628,8 @@ La tabla siguiente resume el caso de 15 nodos con cada algoritmo y variante. "f(
 | V1: algoritmo B | 435,75 | 0,998 | 249,38 | 31 de 31 | 56,74 |
 | V2: p = 0 (semilla 7) | 436,74 | 1,000 | 262,74 | 31 de 31 | 0,59 |
 | V2: p = 0,2 (semilla 7) | 431,77 | 1,000 | 282,79 | 31 de 31 | 0,56 |
+| V2: p = 0,2, B = 30 en total, uniforme | 431,77 | 1,000 | 159,61 | 34 de 34 | 0,25 |
+| V2: p = 0,2, B = 30 en total, concentrado | 431,77 | 1,000 | 156,28 | 34 de 34 | 0,25 |
 | V3: α = 0 | 436,74 | 1,000 | 262,74 | 31 de 31 | 1,46 |
 | V3: α = 0,5 | 435,74 | 0,998 | 340,38 | 31 de 31 | 1,96 |
 | V3: α = 1 | 434,36 | 0,996 | 392,70 | 31 de 31 | 3,33 |
@@ -1512,6 +1637,8 @@ La tabla siguiente resume el caso de 15 nodos con cada algoritmo y variante. "f(
 **V1.** El caso está en el régimen mixto (k = 5 < kₘₐₓ(24) = 7, sección 10.2), donde A y B solo garantizan 1/5 y 1/2 del óptimo. Aun así quedan a menos del 0,3 % del voraz por ganancia, que aquí es óptimo. A elige un grupo más barato (costo 18 contra 23) que influye casi lo mismo, porque prefiere ganancia por unidad de costo. B es más de 100 veces más lento, por los C(15, 3) = 455 arranques de cada ronda.
 
 **V2.** Con p = 0 se obtiene exactamente la solución base. Con p = 0,2 y la semilla 7 caen 7 nodos en la ronda 1 (entre ellos N09, N11 y N15, que la base elegía), 4 en la ronda 2 y 2 en la ronda 3. El voraz elige en cada ronda el óptimo entre los disponibles: 142,18, 144,01 y 145,58. Como los nodos caídos no gastan presupuesto, en la ronda 3 todavía tienen saldo los cinco nodos de la base y se los elige. La utilidad del reparto sube a 282,79 por dos razones. Los grupos que el voraz elige con fallas tienen coeficientes más altos: en la ronda 1 entran N10, N06 y N08, con aᵢ entre 10,6 y 12,4, contra 7,6 a 10,1 en la base (la selección maximiza f, no U). Además, en la ronda 3 ningún participante está limitado por su saldo, mientras que en la base N14 y N09 llegan con solo 4 unidades.
+
+**V2 con políticas.** Con una política, B = 30 pasa a ser el total de las tres rondas: 10 por ronda con el uniforme y 15, 10 y 5 con el concentrado. Las fallas y la selección son las mismas de la fila anterior, así que f no cambia; U baja porque hay un tercio del ruido. En este caso el arrastre es 0 en todas las rondas, porque cada ronda gasta todo lo que recibe, y el uniforme rinde más (159,61 contra 156,28), como predice la sección 11.7. Las tres verificaciones extra son las de la política: Σ baseₜ = B, gasto ≤ B y arrastre correcto.
 
 **V3.** Con α = 0 la selección, el reparto y la traza son idénticos a los de la base. Con α > 0 el voraz V3 alcanza en las 3 rondas el reparto óptimo, comparado con la enumeración exacta (a lo sumo C(34, 4) = 46 376 repartos por ronda), y U(x) sube por el efecto de los vecinos. Ver a los vecinos aporta entre 0,15 y 0,45 unidades de utilidad por ronda con α = 0,5 y entre 1,5 y 2,3 con α = 1, comparado con repartir como en la Parte 1 y evaluar con el efecto. Con α = 1 el reparto se concentra en N14, que recibe sus 18 unidades en la ronda 1 porque tiene el coeficiente más alto y la mayor suma de pesos hacia los demás participantes; al quedarse sin saldo deja de ser candidato, y por eso la selección cambia en las rondas 2 y 3 y f(S) baja levemente.
 
@@ -1581,6 +1708,21 @@ U deja de ser separable y tampoco es cóncava en cada coordenada: si un nodo est
 
 - **Aditivo:** el voraz llega al óptimo, como predice la reescritura. Si no se tienen en cuenta los vecinos, se pierden 2 unidades de utilidad. El voraz pasa ruido de N01 y N10 (grado 2 y 1) a N04 y N09, que tienen más vecinos a los que ayudar.
 - **Competencia:** el caso está hecho para que el voraz falle. N09 y N10 son vecinos y son los únicos con utilidades altas: u₁₀ = (0, 12, 16, 17) y u₉ = (0, 11, 18, 20). El voraz da la primera unidad a N10, porque 12 > 11. Darle la segunda a N09 los anularía a los dos, así que el voraz se la da otra vez a N10 y obtiene 16. El óptimo da las dos unidades a N09 y obtiene 18, una razón de 0,889. El reparto de la Parte 1 da una unidad a cada uno, que se anulan entre sí, y obtiene 0.
+- **Competencia con la heurística** (`--heuristica-v3`, sección 12.10): gana "todo a N09" y llega a 18, el óptimo. La evidencia queda en `resultados/casos/variante_3__competencia__heuristica/`, y su `reparto_v3.csv` incluye el valor del voraz solo (16) y qué opción ganó.
+
+### 14.8 Casos de control de la segunda entrega
+
+Los casos de control están en `casos/control/`. Cada uno se ejecuta con un comando, deja su evidencia en `resultados/casos/<control>/` y lo comprueba `tests/test_control.py`. Los de V1 y V3 son los de la guía; la guía no da números para la V2, así que ese control es propio y se puede verificar a mano.
+
+| Control | Comando (`python -m experimentos.casos casos/control/…`) | Resultado |
+|---|---|---|
+| V1 · costos | `control_v1_razon_vs_mejor_nodo.json --seleccion A` | El voraz por razón solo toma {N01} y vale 1; el mejor nodo solo, {N02}, vale 9; el algoritmo A entrega 9, el óptimo |
+| V2 · uniforme | `control_v2_politicas.json --variante V2 --probabilidad-falla 0.5 --semilla-fallas 41 --politica uniforme` | En la ronda 1 caen los 3 nodos y los 4 asignados pasan a la ronda 2: asignado 4, 8 y 4. f = 41, U = 47,030 |
+| V2 · concentrado | la misma línea con `--politica concentrado` | Bases 6, 4 y 2: la ronda 2 recibe 4 + 6 = 10. f = 41, U = 43,425 |
+| V3 · competencia | `control_v3_competencia.json` | Voraz (2, 0) con U = 7; óptimo (0, 2) con U = 9 |
+| V3 · heurística | la misma línea con `--heuristica-v3` | (0, 2) con U = 9, el óptimo: gana "todo a B" |
+
+El control de la V2 tiene 3 nodos (a = 10, 8 y 6; costos 3, 4 y 5), T = 3, k = 2, P = 10 y B = 12 en total. Con la semilla 41 los tres nodos caen en la ronda 1 y N02 cae en la ronda 3, así que las dos políticas eligen {N02, N01} en la ronda 2 (f = 19,8) y {N01, N03} en la ronda 3 (f = 21,2). Es el único control en que se ve el arrastre, y muestra la desigualdad de Jensen con números pequeños: uniforme 8·ln 4 + 10·ln 6 + 10·ln 4 + 6·ln 2 = 47,03, contra 43,43 del concentrado. También deja ver la falla del voraz por ganancia con costos de la V1: en la ronda 2 el óptimo es {N01, N03}, con 21,2.
 
 ## 15. Verificación de la implementación
 
@@ -1591,9 +1733,9 @@ Comprobamos la implementación en cuatro niveles. Todos los casos se generan con
 3. **Contra las restricciones del problema.** Cada ejecución verifica las nueve restricciones de cada ronda y el presupuesto total por nodo (sección 9), recalculando f y U desde la solución; con A y B, y en la V3, se agrega la garantía del teorema correspondiente. Hay pruebas que meten soluciones inválidas para confirmar que la verificación las detecta, y casos mal formados (pesos fuera de [0, 1], nodos inexistentes, coeficientes negativos) para confirmar que el lector los rechaza con un mensaje claro.
 4. **Casos límite.** Con p = 0 la V2 coincide con la base y con p = 1 todas las rondas quedan vacías. Con α = 0, o sin aristas, la V3 coincide con la base unidad por unidad. Cambiar los supuestos de `ada/config.py` (utilidad √x, utilidad conjunta como suma, sin cupo, sin costos o sin tope) da resultados consistentes en la base y en las tres variantes.
 
-**Casos propios.** Además del caso de la profesora usamos doce casos propios en su mismo formato: tamaños de 6 a 150 nodos, costos que dejan elegir menos de k nodos, nodos que agotan su presupuesto, un grafo sin aristas, presupuesto B = 0, rondas en las que ningún costo cabe en P, presupuestos totales distintos, una ronda de V2 en la que todos los nodos caen y un caso de V3 con nodos sin vecinos. Todos cumplen las restricciones con la base y con cada variante, igual que los tres casos de variantes de la profesora (sección 14.7). La evidencia de cada ejecución (resultado, tiempos, traza de la selección, traza del reparto y verificaciones) está en el repositorio: 78 carpetas, una por caso y variante.
+**Casos propios.** Además del caso de la profesora usamos doce casos propios en su mismo formato: tamaños de 6 a 150 nodos, costos que dejan elegir menos de k nodos, nodos que agotan su presupuesto, un grafo sin aristas, presupuesto B = 0, rondas en las que ningún costo cabe en P, presupuestos totales distintos, una ronda de V2 en la que todos los nodos caen y un caso de V3 con nodos sin vecinos. Todos cumplen las restricciones con la base y con cada variante, igual que los tres casos de variantes de la profesora (sección 14.7) y los casos de control (sección 14.8). La evidencia de cada ejecución (resultado, tiempos, traza de la selección, traza del reparto y verificaciones) está en el repositorio: 86 carpetas, una por caso y variante.
 
-**Pruebas automáticas.** Son 147 y corren en unos 10 segundos:
+**Pruebas automáticas.** Son 182 y corren en unos 5 segundos:
 
 | Archivo | Pruebas | Qué cubre |
 |---|---:|---|
@@ -1608,7 +1750,9 @@ Comprobamos la implementación en cuatro niveles. Todos los casos se generan con
 | test_config.py | 9 | Cambios de supuestos y de nombres de campos |
 | test_csv.py | 2 | Codificación de los archivos de evidencia |
 | test_variantes_profesora.py | 14 | Casos variante_1 y variante_2: óptimo de V1 con el voraz, A y B contra una enumeración, garantía, fallas fijadas y valores por ronda |
-| test_v3_profesora.py | 10 | Caso variante_3: aditivo igual a la programación dinámica, reescritura separable, competencia contra el óptimo |
+| test_v3_profesora.py | 17 | Caso variante_3: aditivo igual a la programación dinámica, reescritura separable, competencia contra el óptimo, heurística (control de la guía, 18 en el caso, estrella sin garantía) |
+| test_politicas.py | 22 | V2 con políticas: Σ base = B, arrastre, reproducibilidad con la semilla, gasto total con q = 0 |
+| test_control.py | 6 | Casos de control de la segunda entrega: V1, V2 con las dos políticas y V3 con y sin heurística |
 | test_registro.py | 1 | Logs de la ejecución: un caso válido y un JSON mal escrito; el error queda registrado y el caso válido se resuelve |
 
 ## 16. Limitaciones y decisiones abiertas
@@ -1616,8 +1760,8 @@ Comprobamos la implementación en cuatro niveles. Todos los casos se generan con
 - **Supuestos del modelo.** Los casos no traen las fórmulas de uᵢ ni de f, ni el modelo de fallas ni la forma del efecto de los vecinos. Los que tomamos (secciones 3.4, 11.1 y 12.1), y las fórmulas de h y γ del caso V3 de la profesora (sección 14.7), están justificados, pero no los confirmó la profesora. Están todos en `ada/config.py` y en los parámetros de cada variante, así que se pueden cambiar sin tocar los algoritmos.
 - **Rondas miopes.** La base y las tres variantes resuelven cada ronda por separado, sin reservar presupuesto para las siguientes. Las garantías son por ronda; no damos ninguna para el problema conjunto de las T rondas. La sección 14.6 muestra un efecto de esto en la V3, y la V1 tiene un ejemplo en el que ser óptimo en cada ronda no da el mejor total.
 - **V1 en el régimen mixto.** Cuando el cupo y el presupuesto restringen a la vez, A y B solo garantizan 1/k y 1/⌈k/3⌉, y demostramos que la de A no se puede mejorar. Hay algoritmos con garantía (1 − 1/e − ε) para varias restricciones lineales (Kulik, Shachnai y Tamir, 2009), pero usan programación lineal y quedan fuera del alcance. El algoritmo B solo se ejecuta con N ≤ 50 por su costo O(N⁵k).
-- **V2.** Las fallas son independientes, con la misma probabilidad para todos, duran una ronda y se conocen antes de seleccionar. Otro modelo (fallas permanentes o probabilidades por nodo) cambiaría el generador y los experimentos, no el algoritmo.
-- **V3.** Solo modelamos α ≥ 0. Con α < 0 la entrada efectiva puede ser negativa, ln(1 + yᵢ) puede no estar definido, la derivada cruzada del Lema V3.1 puede ser positiva y se pierden la monotonía, los rendimientos decrecientes y la garantía. El efecto actúa solo entre participantes y la selección no lo tiene en cuenta. No sabemos si el reparto de la V3 es NP-difícil. En el subcaso de competencia de la profesora, donde los vecinos restan, la utilidad no es cóncava y el voraz no tiene garantía: obtiene 16 frente a un óptimo de 18.
+- **V2.** Las fallas son independientes, con la misma probabilidad para todos, duran una ronda y se conocen antes de seleccionar. Otro modelo (fallas permanentes o probabilidades por nodo) cambiaría el generador y los experimentos, no el algoritmo. Las políticas de gasto reparten B entre rondas de forma fija; no se adaptan a las fallas observadas, y lo que sobra en la última ronda se pierde.
+- **V3.** Solo modelamos α ≥ 0. Con α < 0 la entrada efectiva puede ser negativa, ln(1 + yᵢ) puede no estar definido, la derivada cruzada del Lema V3.1 puede ser positiva y se pierden la monotonía, los rendimientos decrecientes y la garantía. El efecto actúa solo entre participantes y la selección no lo tiene en cuenta. No sabemos si el reparto de la V3 es NP-difícil. En el subcaso de competencia de la profesora, donde los vecinos restan, la utilidad no es cóncava y el voraz no tiene garantía: obtiene 16 frente a un óptimo de 18. La heurística de la sección 12.10 llega a 18, pero tampoco tiene garantía (contraejemplo de la estrella).
 - **Tiempos.** Los tiempos absolutos dependen de la máquina y varían de una corrida a otra; lo que se valida es la forma del crecimiento. Con instancias grandes, la jerarquía de memoria cambia el costo de cada operación (sección 13.2), un efecto que la notación O no modela; por eso además del tiempo contamos operaciones.
 
 ## 17. Conclusiones
@@ -1629,12 +1773,14 @@ Comprobamos la implementación en cuatro niveles. Todos los casos se generan con
 | V1: costos | N y k (los costos y P son valores) | Fuerza bruta, la misma | A: O(N²·k) · B: O(N⁵·k) | Solo presupuesto: ½(1 − 1/e) y 1 − 1/e. Mixto: 1/k y 1/⌈k/3⌉ |
 | V2: fallas | N, T y k | Fuerza bruta por ronda, O(T·N·k·Σⱼ≤ₖ C(N, j)) | Voraz por ronda, O(T·(N²k + B log k)) | 1/k por ronda con costos; 1 − 1/e si los costos no restringen |
 | V3: vecinos | k′ participantes, grado d y el valor de B | Enumeración, O(C(B + k′ − 1, k′ − 1)·k′·(1 + d)) | Voraz perezoso, O(k′d + B·k′·(d + log k′)) | 1 − (1 − 1/B)^B ≥ 1 − 1/e (Teorema V3.1) |
+| V2 con políticas de gasto | N, T, k y el valor de B | Fuerza bruta por ronda, la misma de la V2 | Voraz por ronda, O(T(Nkτ + N + B log N)) | La de la V2 en cada ronda; uniforme ≥ concentrado sin fallas (Jensen) |
+| V3 competencia (caso de la profesora) | N nodos, grado d y el valor de B | Enumeración, O(C(B + N, N)·(N + │E│)) | Heurística, O(B·N·(1 + d) + N·(N + │E│)) | Ninguna (contraejemplo de la estrella) |
 
 - **Formalización.** Cada problema tiene su tamaño de entrada, su entrada, su salida, su objetivo y sus restricciones (secciones 4, 5, 10, 11 y 12). En la Parte 1 y en la V3 el tiempo depende del valor de B, no solo de la cantidad de nodos, y por eso los algoritmos son pseudo-polinomiales.
 - **NP-dureza.** La selección es NP-completa con una utilidad submodular general (reducción desde Cobertura Máxima) y con la utilidad de influencia (desde Conjunto Dominante). La V1 contiene además la mochila 0/1, así que con costos es difícil aun sin grafo, y la V2 contiene la Parte 2 con p = 0 y T = 1.
 - **Algoritmos y garantías.** El voraz de reparto es óptimo porque la utilidad es separable y cóncava. Cuando la V3 rompe la separabilidad deja de serlo, como muestra un contraejemplo de tres nodos, pero conserva la garantía 1 − 1/e gracias a los rendimientos decrecientes. En la selección, la garantía 1 − 1/e del voraz se pierde con costos. En el régimen de solo presupuesto, el algoritmo B de la V1 la recupera y el A garantiza la mitad, con un costo mucho menor.
 - **Validación.** Cada barrido tiene al menos 5 tamaños. Los tiempos medidos siguen las funciones deducidas; donde se apartan, la diferencia se explica por las dos constantes que esconde el O(·) (fuerza bruta, V2 y V3) o por la jerarquía de memoria (Parte 1 al variar N), y en esos casos los conteos de operaciones coinciden con la deducción. Ningún algoritmo quedó por debajo de su cota en las instancias comparadas con el exacto.
-- **Casos de la profesora.** En el caso de 15 nodos las 3 rondas se resuelven en menos de 1 ms con la base, con la selección óptima en cada ronda, y la base y las tres variantes cumplen todas las restricciones. En sus casos de variantes, V1 y V2 llegan al óptimo (12 elementos cubiertos; 51 elementos y U = 389), el subcaso aditivo de V3 también (118) y el de competencia queda en 16 de 18, donde el modelo no da garantía.
+- **Casos de la profesora.** En el caso de 15 nodos las 3 rondas se resuelven en menos de 1 ms con la base, con la selección óptima en cada ronda, y la base y las tres variantes cumplen todas las restricciones. En sus casos de variantes, V1 y V2 llegan al óptimo (12 elementos cubiertos; 51 elementos y U = 389), el subcaso aditivo de V3 también (118) y el de competencia queda en 16 de 18 con el voraz y llega a 18 con la heurística, aunque el modelo no da garantía. Los cinco casos de control de la segunda entrega dan exactamente los números esperados.
 
 ## Referencias
 
@@ -1659,7 +1805,7 @@ Todo se ejecuta desde la raíz del repositorio, con Python 3.10 o superior y las
 
 | Comando | Qué reproduce | Sección |
 |---|---|---|
-| `python -m pytest` | Las 147 pruebas automáticas | 15 |
+| `python -m pytest` | Las 182 pruebas automáticas | 15 |
 | `python -m experimentos.parte1` | Tiempos, conteo y caché de la Parte 1 | 13.2 |
 | `python -m experimentos.influencia` | Voraz de influencia y cota (1 − 1/e) | 13.3, 13.5 |
 | `python -m experimentos.parte2` | Fuerza bruta contra el voraz y su T(n) | 13.4 |
@@ -1667,5 +1813,8 @@ Todo se ejecuta desde la raíz del repositorio, con Python 3.10 o superior y las
 | `python -m experimentos.rondas` | V2: tiempos y efecto de las fallas | 13.7 |
 | `python -m experimentos.vecinos` | V3: tiempos y calidad | 13.8 |
 | `python -m experimentos.exploracion_v3` | V3: contraejemplo y tablas exploratorias | 12.4 |
+| `python -m experimentos.politicas` | V2: políticas de gasto, calidad y tiempos | 13.9 |
+| `python -m experimentos.competencia` | V3: heurística de competencia, calidad y tiempos | 13.10 |
 | `python -m experimentos.casos casos/profesora/entrada_G2_red_15_nodos.json casos/propios` | Evidencia de la base (con `--seleccion A/B`, `--variante V2` o `--variante V3 --alpha α` para las variantes) | 14 |
 | `python -m experimentos.casos casos/profesora/variante_1.json casos/profesora/variante_2.json casos/profesora/variante_3.json` | Los casos de variantes de la profesora (`variante_1.json` también con `--seleccion A` o `B`) | 14.7 |
+| `python -m experimentos.casos casos/control/<control>.json` (con las opciones de la sección 14.8) | Los casos de control de la segunda entrega | 14.8 |

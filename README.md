@@ -65,7 +65,7 @@ pip install -r requirements-app.txt   # interfaz web
 python -m pytest
 ```
 
-Debe terminar con `147 passed` en pocos segundos.
+Debe terminar con `182 passed` en pocos segundos.
 
 **5. Abrir la interfaz**
 
@@ -110,7 +110,35 @@ Las demostraciones, las reducciones y las funciones de eficiencia están en [doc
 | `variante_1` (costos) | El voraz, A y B llegan al óptimo: 12 elementos cubiertos con costo 12 |
 | `variante_2` (fallas fijadas) | f = 51 y U = 389 en las 3 rondas |
 | `variante_3`, subcaso aditivo | U = 118, óptimo (116 si se reparte sin ver a los vecinos) |
-| `variante_3`, subcaso competencia | Voraz 16 frente a un óptimo de 18 (0 sin ver a los vecinos) |
+| `variante_3`, subcaso competencia | Voraz 16 frente a un óptimo de 18 (0 sin ver a los vecinos); con la heurística (`--heuristica-v3`) llega a 18 |
+
+**Comparación de modelos en el caso de la profesora** (`entrada_G2_red_15_nodos`, mismas 3 rondas). El tiempo es el de una ejecución en nuestro equipo y cambia entre corridas; "—" indica que la fuerza bruta no aplica a ese modelo.
+
+| Modelo | f(S) total | Óptimo de f | U(x) total | Tiempo | Verificaciones |
+|---|---|---|---|---|---|
+| Solución base | 436,74 | 436,74 | 262,74 | 0,43 ms | 28 de 28 |
+| V1, algoritmo A | 435,32 | 436,74 | 259,85 | 0,54 ms | 31 de 31 |
+| V1, algoritmo B | 435,75 | 436,74 | 249,38 | 54,65 ms | 31 de 31 |
+| V2, p = 0 (semilla 7) | 436,74 | 436,74 | 262,74 | 0,43 ms | 31 de 31 |
+| V2, p = 0,2 (semilla 7) | 431,77 | 431,77 | 282,79 | 0,32 ms | 31 de 31 |
+| V2, p = 0,2, B total con gasto uniforme | 431,77 | — | 159,61 | 0,25 ms | 34 de 34 |
+| V2, p = 0,2, B total con gasto concentrado | 431,77 | — | 156,28 | 0,25 ms | 34 de 34 |
+| V3, α = 0 | 436,74 | — | 262,74 | 0,61 ms | 31 de 31 |
+| V3, α = 0,5 | 435,74 | 436,59 | 340,38 | 1,33 ms | 31 de 31 |
+| V3, α = 1 | 434,36 | 436,14 | 392,70 | 1,66 ms | 31 de 31 |
+
+Con las políticas, B = 30 es el presupuesto de las 3 rondas y no el de cada una, por eso U baja; la uniforme rinde más que la concentrada porque u es cóncava. En V2 con p = 0,2 el óptimo de f es el del estado de fallas observado.
+
+**Ganancia de tener en cuenta a los vecinos (V3)**, en el mismo caso: el reparto de la V3 contra el de la Parte 1 (que no ve a los vecinos), evaluados los dos con U_α.
+
+| α | U del voraz de V3 | U sin ver a los vecinos | Ganancia | Óptimo (3 rondas) |
+|---|---|---|---|---|
+| 0 | 262,74 | 262,74 | 0 % | 262,74 |
+| 0,25 | 301,68 | 301,58 | 0,03 % | 301,68 |
+| 0,5 | 340,38 | 339,42 | 0,28 % | 340,38 |
+| 1 | 392,70 | 387,43 | 1,36 % | 392,70 |
+
+El voraz de V3 llega al óptimo en los cuatro casos. En este caso la ganancia es pequeña y crece con α.
 
 **Validación experimental:** el tiempo medido de cada algoritmo se compara con su función de eficiencia ajustada en al menos 5 tamaños de entrada, y el cociente medido/predicho se mantiene alrededor de 1. Con solo el cupo k, el voraz de selección nunca quedó por debajo de la cota `1 − 1/e` frente al óptimo. Las gráficas están en `resultados/` y en la página **Experimentos** de la interfaz.
 
@@ -226,6 +254,8 @@ Los mismos controles están en la interfaz: **Cargar caso**, grupo `control`. En
 | `python -m experimentos.rondas` | V2: tiempos al variar N y T, calidad al variar p | ~1 min |
 | `python -m experimentos.vecinos` | V3: tiempos al variar N y el grado, calidad al variar α | ~1 min 20 s |
 | `python -m experimentos.exploracion_v3` | V3: tablas exploratorias | ~1 min |
+| `python -m experimentos.politicas` | V2: calidad y tiempos de las políticas de gasto uniforme y concentrada | ~1 min |
+| `python -m experimentos.competencia` | V3: calidad y tiempos de la heurística de competencia | ~30 s |
 
 Las instancias salen de [ada/generadores.py](ada/generadores.py) con semilla fija, así que los conteos y las utilidades se reproducen exactamente; solo cambian los tiempos, que dependen del equipo. Los CSV se guardan en UTF-8 con BOM para que Excel los abra bien.
 
@@ -260,7 +290,7 @@ Los casos de variantes (`variante_1/2/3.json`) agregan `parametros.variante`, la
 python -m pytest
 ```
 
-Las 147 pruebas comprueban, entre otras cosas:
+Las 182 pruebas comprueban, entre otras cosas:
 
 - que el voraz del reparto coincida con la programación dinámica en 300 instancias;
 - la monotonía y la submodularidad de f, y la cota `1 − 1/e` del voraz;
@@ -268,6 +298,8 @@ Las 147 pruebas comprueban, entre otras cosas:
 - los contraejemplos y las garantías de A y B en V1;
 - las fallas reproducibles y los saldos de presupuesto en V2;
 - el exacto, la cota y el caso α = 0 en V3;
+- las políticas de gasto de V2 (lo asignado suma B y el arrastre) y la heurística de competencia de V3;
+- los casos de control de la segunda entrega;
 - la validación de casos con errores.
 
 ---
@@ -281,5 +313,6 @@ Las 147 pruebas comprueban, entre otras cosas:
 | [docs/informe_final.md](docs/informe_final.md) | Informe técnico final: solución base y variantes, reducciones, T(n), cotas, validación experimental y casos de la profesora |
 | [docs/manual_tecnico.md](docs/manual_tecnico.md) | Arquitectura, UML, formatos de entrada y salida, pruebas y limitaciones |
 | [docs/entrega-1/](docs/entrega-1/) | PDF de la primera entrega |
+| [docs/entrega-final/](docs/entrega-final/) | PDF de la entrega final: informe técnico y manual de usuario |
 
 El informe técnico final y el manual de usuario (con capturas de cada pantalla) se entregan aparte, en PDF y Word. Cada entrega se marca con una etiqueta de git para identificar la versión exacta del código.
