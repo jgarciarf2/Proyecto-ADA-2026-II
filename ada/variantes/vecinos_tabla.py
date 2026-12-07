@@ -15,6 +15,8 @@ SUPUESTOS (el caso no trae la fórmula; falta confirmarlos con la profesora):
                 U deja de ser separable y de ser cóncava en cada coordenada (dar una
                 unidad a un nodo anulado no aporta, la siguiente sí), así que el voraz
                 ya no tiene garantía; se compara con el óptimo por enumeración.
+                heuristica_competencia (opcional) mejora el voraz probando además
+                "todo el presupuesto a un solo nodo" (sección V3.16).
 Las tablas se leen con interpolación lineal (yᵢ puede no ser entero si γ no lo es) y se
 quedan constantes después del último valor.
 """
@@ -89,6 +91,53 @@ def voraz_competencia(tablas, vecinos, gamma, r, B, traza=None):
             traza.append({"unidad": unidad, "nodo": j_mejor, "ganancia_marginal": mejor,
                           "unidades_acumuladas": x[j_mejor], "utilidad_acumulada": total})
     return x, total
+
+
+def heuristica_competencia(tablas, vecinos, gamma, r, B, traza=None):
+    """
+    HEURÍSTICA DE COMPETENCIA (sección V3.16): el mejor entre el voraz por unidades y
+    "todo el presupuesto a un solo nodo" (min(B, rᵢ) unidades a i, nada a los demás), la
+    misma idea del algoritmo A de V1. El voraz se equivoca cuando la mejor primera unidad
+    no es la mejor jugada a dos o más unidades; concentrar evita que dos vecinos se anulen.
+
+    Costo, con N nodos, B unidades y |E| aristas (d = grado máximo):
+      voraz_competencia:                     O(B · N · (1 + d))
+      N repartos concentrados, cada uno con
+      utilidad_competencia desde cero:       O(N · (N + |E|))
+      traza del concentrado (si gana):       O(B · (N + |E|))
+      T(N, d, B) = O(B·N·(1 + d) + N·(N + |E|))
+    Nunca da menos que el voraz. Sin garantía de aproximación (ver V3.16).
+
+    traza: como en voraz_competencia, pero de la solución que gana. Devuelve (x, U, origen),
+    con origen = "voraz" o el índice del nodo que recibió todo el presupuesto.
+    """
+    traza_voraz = []
+    x, U = voraz_competencia(tablas, vecinos, gamma, r, B, traza=traza_voraz)
+    origen = "voraz"
+    base = utilidad_competencia([0] * len(tablas), tablas, vecinos, gamma)    # 0 si uᵢ(0) = 0; el voraz suma ganancias
+    for i in range(len(tablas)):
+        c = [0] * len(tablas)
+        c[i] = min(B, r[i])
+        v = utilidad_competencia(c, tablas, vecinos, gamma) - base
+        if v > U + 1e-12:
+            x, U, origen = c, v, i
+    if traza is not None:
+        traza.extend(traza_voraz if origen == "voraz" else _traza_concentrada(origen, x[origen], tablas, vecinos, gamma))
+    return x, U, origen
+
+
+def _traza_concentrada(i, t, tablas, vecinos, gamma):
+    """Una fila por unidad dada a i: U con u unidades menos U con u − 1. O(t · (N + |E|))."""
+    filas, previo, c = [], utilidad_competencia([0] * len(tablas), tablas, vecinos, gamma), [0] * len(tablas)
+    total = 0.0
+    for u in range(1, t + 1):
+        c[i] = u
+        actual = utilidad_competencia(c, tablas, vecinos, gamma)
+        total += actual - previo
+        filas.append({"unidad": u, "nodo": i, "ganancia_marginal": actual - previo,
+                      "unidades_acumuladas": u, "utilidad_acumulada": total})
+        previo = actual
+    return filas
 
 
 def repartos_competencia(r, B):

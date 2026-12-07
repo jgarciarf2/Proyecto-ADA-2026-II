@@ -19,7 +19,10 @@ def mostrar_rondas(res):
         if "reparto_sin_vecinos" in r:
             opt = r.get("optimo_reparto")
             texto_opt = f"{opt['valor']:.4f}" if opt else "no calculado"
-            print(f"        V3: U voraz = {r['utilidad_reparto']:.4f}  óptimo = {texto_opt}  "
+            metodo = (f"U heurística = {r['utilidad_reparto']:.4f} ({r['heuristica']['gana']}; voraz solo = "
+                      f"{r['voraz_reparto']['valor']:.4f})" if "voraz_reparto" in r
+                      else f"U voraz = {r['utilidad_reparto']:.4f}")
+            print(f"        V3: {metodo}  óptimo = {texto_opt}  "
                   f"sin ver vecinos = {r['reparto_sin_vecinos']['valor']:.4f}")
         for v in r["verificaciones"]:
             if not v["cumple"]:

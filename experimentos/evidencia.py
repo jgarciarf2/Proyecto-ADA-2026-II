@@ -55,7 +55,9 @@ def _guardar_reparto_v3(res, rondas, salida):
                       "reparto_voraz": " ".join(f"{p['nodo']}={p['unidades']}" for p in r["reparto"]),
                       "reparto_optimo": " ".join(f"{n}={x}" for n, x in opt["reparto"].items()) if opt else "",
                       "reparto_sin_ver_vecinos": " ".join(f"{n}={x}" for n, x in sin["reparto"].items()),
-                      "t_reparto_ms": r["tiempo_s"]["reparto"] * 1e3})
+                      "t_reparto_ms": r["tiempo_s"]["reparto"] * 1e3,
+                      **({"U_voraz_solo": r["voraz_reparto"]["valor"], "gana_heuristica": r["heuristica"]["gana"]}
+                         if "voraz_reparto" in r else {})})        # solo con --heuristica-v3
     guardar_csv(os.path.join(salida, "reparto_v3.csv"), filas)
 
 

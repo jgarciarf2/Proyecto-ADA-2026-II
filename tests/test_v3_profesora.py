@@ -82,6 +82,65 @@ def test_competencia_el_voraz_para_si_nada_aporta():
     assert U == v3.utilidad_competencia(x, tablas, vecinos, 2.0) == 6 and sum(x) == 2
 
 
+def test_heuristica_llega_a_9_en_el_control_de_la_guia():
+    """Control de la segunda entrega: dos vecinos, γ = 1, B = 2, uA = (0, 6, 7), uB = (0, 5, 9)."""
+    tablas, vecinos, r = [[0, 6, 7], [0, 5, 9]], [[1], [0]], [2, 2]
+    assert v3.voraz_competencia(tablas, vecinos, 1, r, 2) == ([2, 0], 7)
+    traza = []
+    x, U, origen = v3.heuristica_competencia(tablas, vecinos, 1, r, 2, traza=traza)
+    assert (x, U, origen) == ([0, 2], 9, 1)
+    assert v3.exacto_competencia(tablas, vecinos, 1, r, 2) == ([0, 2], 9)
+    assert [p["nodo"] for p in traza] == [1, 1] and traza[-1]["utilidad_acumulada"] == 9
+
+
+def test_heuristica_en_el_caso_de_la_profesora():
+    caso = leer_caso_variante(_sub("competencia"))
+    res = resolver_caso_variante(caso, heuristica_v3=True)
+    r = res["rondas"][0]
+    assert res["cumple_todo"] and res["reparto_v3"] == "heurística"
+    assert r["utilidad_reparto"] == r["optimo_reparto"]["valor"] == 18
+    assert r["voraz_reparto"]["valor"] == 16 and r["heuristica"]["gana"] == "todo a N09"
+    assert sum(p["ganancia_marginal"] for p in r["traza_reparto"]) == 18
+
+
+def test_heuristica_no_cambia_el_aditivo():
+    caso = leer_caso_variante(_sub("aditivo"))
+    con, sin = resolver_caso_variante(caso, heuristica_v3=True), resolver_caso_variante(caso)
+    assert "reparto_v3" not in con
+    assert con["rondas"][0]["reparto"] == sin["rondas"][0]["reparto"]
+
+
+@pytest.mark.parametrize("hojas", [2, 4, 8])
+def test_heuristica_sin_garantia_en_una_estrella(hojas):
+    """Centro con u = (0, 3) y hojas con u = (0, 2), B = hojas: heurística 3, óptimo 2·hojas (§V3.16)."""
+    tablas = [[0, 3]] + [[0, 2]] * hojas
+    vecinos = [list(range(1, hojas + 1))] + [[0]] * hojas
+    r, B = [1] * (hojas + 1), hojas
+    assert v3.heuristica_competencia(tablas, vecinos, 1, r, B)[1] == 3
+    assert v3.exacto_competencia(tablas, vecinos, 1, r, B)[1] == 2 * hojas     # razón 3 / (2·hojas) -> 0
+
+
+def test_heuristica_entre_el_voraz_y_el_optimo_en_instancias_al_azar():
+    azar = random.Random(23)
+    for _ in range(200):
+        N, B, gamma = azar.randint(1, 5), azar.randint(0, 5), azar.choice([0.5, 1, 2])
+        tablas = [_concava(azar) for _ in range(N)]
+        vecinos = [[] for _ in range(N)]
+        for i in range(N):
+            for j in range(i + 1, N):
+                if azar.random() < 0.5:
+                    vecinos[i].append(j); vecinos[j].append(i)
+        r = [azar.randint(0, 3) for _ in range(N)]
+        voraz = v3.voraz_competencia(tablas, vecinos, gamma, r, B)[1]
+        traza = []
+        x, U, _ = v3.heuristica_competencia(tablas, vecinos, gamma, r, B, traza=traza)
+        optimo = v3.exacto_competencia(tablas, vecinos, gamma, r, B)[1]
+        assert voraz - 1e-9 <= U <= optimo + 1e-9
+        assert U == pytest.approx(v3.utilidad_competencia(x, tablas, vecinos, gamma))
+        assert sum(x) <= B and all(xi <= ri for xi, ri in zip(x, r))
+        assert sum(p["ganancia_marginal"] for p in traza) == pytest.approx(U)
+
+
 def test_valor_interpola_y_satura():
     assert v3.valor([0, 4, 6], 0.5) == 2 and v3.valor([0, 4, 6], 7) == 6
 
