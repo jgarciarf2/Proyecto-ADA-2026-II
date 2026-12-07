@@ -7,6 +7,7 @@ Dos algoritmos con garantía cuando el cupo k no restringe (k >= k_max(P)):
 Si el cupo sí restringe: A >= f(O)/k y B >= f(O)/⌈k/3⌉ (Teorema V1.4).
 """
 import math
+import os
 from itertools import combinations
 
 from ada.parte2.influencia import INFLUENCIA, voraz_influencia
@@ -56,18 +57,93 @@ def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False, conjunta=INFL
     Devuelve (S, valor) o, con contar=True, (S, valor, evaluaciones de la ganancia).
     Si se pasa un diccionario en partes, se anota el resultado de cada mitad
     ({"voraz_razon": (S, valor), "mejor_nodo": (S, valor)}) sin cambiar lo que se devuelve.
+
+    SUSTENTACIÓN INDIVIDUAL: la variable de entorno REGLA (1, 2 o 3) cambia cómo se arma
+    el conjunto. Sin REGLA, el algoritmo es el entregado.
+      1: con el conjunto armado, sacar un nodo y meter otro que quepa; si f sube, se acepta.
+         Se repite hasta que ningún cambio suba f.   + O(M · m · n) evaluaciones (M = cambios)
+      2: en cada paso se guardan los dos nodos de mejor razón y se arman dos conjuntos: uno
+         sigue siempre la mejor razón (así nunca queda peor que sin la regla) y el otro es la
+         mejor de las demás extensiones. Se devuelve el de mayor f.  mismo orden: O(n · m · N)
+      3: los nodos se parten en dos mitades, el algoritmo A corre en cada una con el mismo
+         presupuesto P y se devuelve el conjunto de mayor f.          O(n · m · N)
     """
+    regla = int(os.environ.get("REGLA", "0"))
     V = _factibles(costos, P, candidatos)
-    S, valor, evaluaciones = voraz_influencia(a, W, k, candidatos=V, costos=costos, presupuesto=P,
-                                              contar=True, razon=True, estado=conjunta.estado(a, W))
-    if V:
-        solo = max(V, key=lambda i: (conjunta.f([i], a, W), -i))
-        valor_solo = conjunta.f([solo], a, W)
-        evaluaciones += len(V)
-        if partes is not None:
-            partes["voraz_razon"], partes["mejor_nodo"] = (list(S), valor), ([solo], valor_solo)
+    evaluaciones = 0
+
+    def f(S):
+        nonlocal evaluaciones
+        evaluaciones += 1
+        return conjunta.f(S, a, W)
+
+    def razon_voraz(nodos):
+        """El voraz por razón de siempre sobre 'nodos'."""
+        nonlocal evaluaciones
+        S, valor, ev = voraz_influencia(a, W, k, candidatos=nodos, costos=costos, presupuesto=P,
+                                        contar=True, razon=True, estado=conjunta.estado(a, W))
+        evaluaciones += ev
+        return list(S), valor
+
+    def razon_dos_conjuntos(nodos):
+        """Regla 2: dos conjuntos vivos."""
+        def extensiones(S):                       # las dos de mejor razón Δ/c que caben
+            gasto, base = sum(costos[i] for i in S), f(S)
+            opciones = []
+            for i in nodos:
+                if i not in S and len(S) < k and gasto + costos[i] <= P:
+                    d = f(S + [i]) - base
+                    opciones.append((-(d / costos[i] if costos[i] > 0 else math.inf), i, base + d))
+            return [(S + [i], v) for _, i, v in sorted(opciones)[:2]]
+
+        vivos, mejor = [([], 0.0)], ([], 0.0)
+        while vivos:
+            hijos = [extensiones(S) for S, _ in vivos]
+            principal = hijos[0][:1] or hijos[-1][:1]          # el camino del voraz por razón
+            if not principal:
+                break
+            resto = [h for grupo in hijos for h in grupo if set(h[0]) != set(principal[0][0])]
+            vivos = principal + sorted(resto, key=lambda h: (-h[1], sum(costos[i] for i in h[0])))[:1]
+            mejor = max([mejor] + vivos, key=lambda h: h[1])
+        return list(mejor[0]), mejor[1]
+
+    def algoritmo(nodos, voraz):
+        """Algoritmo A: el mejor entre el voraz y el mejor nodo solo."""
+        S, valor = voraz(nodos)
+        if not nodos:
+            return S, valor, ([], 0.0), (S, valor)
+        solo = max(nodos, key=lambda i: (conjunta.f([i], a, W), -i))
+        valor_solo = f([solo])
+        del_voraz = (list(S), valor)
         if valor_solo > valor:
             S, valor = [solo], valor_solo
+        return S, valor, ([solo], valor_solo), del_voraz
+
+    if regla == 3:
+        mitad = len(V) // 2
+        S, valor, solo, del_voraz = max((algoritmo(V[:mitad], razon_voraz), algoritmo(V[mitad:], razon_voraz)),
+                                        key=lambda r: r[1])
+    else:
+        S, valor, solo, del_voraz = algoritmo(V, razon_dos_conjuntos if regla == 2 else razon_voraz)
+
+    if regla == 1:
+        valor, subio = f(S), True
+        while subio:
+            subio = False
+            for sale in list(S):
+                resto = [i for i in S if i != sale]
+                gasto = sum(costos[i] for i in resto)
+                for entra in V:
+                    if entra not in S and gasto + costos[entra] <= P:
+                        v = f(resto + [entra])
+                        if v > valor + 1e-9:
+                            S, valor, subio = resto + [entra], v, True
+                            break
+                if subio:
+                    break
+
+    if partes is not None and V:
+        partes["voraz_razon"], partes["mejor_nodo"] = del_voraz, solo
     return (S, valor, evaluaciones) if contar else (S, valor)
 
 

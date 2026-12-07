@@ -1,0 +1,13 @@
+Juan Fernando Garcia Restrepo - V1 costos de participacion (rama juan-fernando-garcia-individual)
+
+===== REGLA 1
+  variante_1__A      N=   50 k= 50 B=     0  f(S)=    56.000  U(x)=    0.000  t=    0.715 ms  cumple
+      ronda 1: S = [N03, N13, N23, N33, N43, N04, N14, N24, N34]
+
+===== REGLA 2
+  variante_1__A      N=   50 k= 50 B=     0  f(S)=    56.000  U(x)=    0.000  t=    1.287 ms  cumple
+      ronda 1: S = [N03, N13, N23, N33, N43, N04, N14, N24, N34]
+
+===== REGLA 3
+  variante_1__A      N=   50 k= 50 B=     0  f(S)=    39.000  U(x)=    0.000  t=    0.223 ms  cumple
+      ronda 1: S = [N03, N13, N23, N19, N04, N24, N11, N10]
