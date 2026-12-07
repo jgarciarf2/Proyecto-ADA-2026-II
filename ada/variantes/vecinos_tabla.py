@@ -63,7 +63,10 @@ def _ganancia_competencia(j, x, suma, tablas, vecinos, gamma):
     return d
 
 
-def voraz_competencia(tablas, vecinos, gamma, r, B, traza=None):
+REGLA_GRAFO = 1     # sustentación individual (Grafo): regla de voraz_competencia; 0 = voraz original, 1, 2 o 3
+
+
+def voraz_competencia(tablas, vecinos, gamma, r, B, traza=None, regla=None):
     """
     Voraz por unidades: cada unidad va al nodo de mayor ganancia real Δⱼ, recalculada para
     todos los nodos (aquí las ganancias pueden SUBIR cuando un vecino recibe, así que la
@@ -71,18 +74,61 @@ def voraz_competencia(tablas, vecinos, gamma, r, B, traza=None):
     en competencia dar más puede bajar U, por eso Σ xᵢ <= B y no = B.
       por unidad: N ganancias de O(1 + d)  ->  T(N, d, B) = O(B · N · (1 + d))
     traza: un registro por unidad, como el voraz de la Parte 1. Devuelve (x, U).
+    Sustentación individual (Grafo), según REGLA_GRAFO:
+      1: al terminar, pasa una unidad de un nodo a un vecino si U sube.
+      2: en cada paso arma dos repartos con los dos nodos de mayor ganancia y sigue el de mayor U.
+      3: parte los nodos en dos, corre el voraz en cada parte y devuelve el de mayor U.
     """
+    regla = REGLA_GRAFO if regla is None else regla
     N = len(tablas)
-    x, suma, total = [0] * N, [0] * N, 0.0
-    for unidad in range(1, B + 1):
-        mejor, j_mejor = 0.0, None
+    if regla == 3:      # Regla 3 (Grafo): los nodos se parten en dos, el reparto corre en cada parte y gana el de mayor U
+        mitad = N // 2
+        partes = []
+        for dentro in (lambda j: j < mitad, lambda j: j >= mitad):
+            filas = []
+            x, U = voraz_competencia(tablas, vecinos, gamma, [ri if dentro(j) else 0 for j, ri in enumerate(r)], B,
+                                     traza=filas, regla=0)
+            partes.append((U, x, filas))
+        U, x, filas = max(partes, key=lambda p: p[0])
+        if traza is not None:
+            traza.extend(filas)
+        return x, U
+
+    def dos_mejores(x, suma):
+        """Los dos nodos de mayor ganancia (empate: menor índice). O(N · (1 + d))."""
+        mejor, j_mejor, segundo, j_segundo = 0.0, None, 0.0, None
         for j in range(N):
             if x[j] < r[j]:
                 d = _ganancia_competencia(j, x, suma, tablas, vecinos, gamma)
                 if d > mejor + 1e-12:
-                    mejor, j_mejor = d, j
+                    mejor, j_mejor, segundo, j_segundo = d, j, mejor, j_mejor
+                elif d > segundo + 1e-12:
+                    segundo, j_segundo = d, j
+        return mejor, j_mejor, segundo, j_segundo
+
+    def reparto_con(x, suma, j, d, quedan):
+        """Regla 2 (Grafo): U que suma el reparto que da la unidad a j y completa con el voraz. O(B · N · (1 + d))."""
+        x, suma = list(x), list(suma)
+        for paso in range(quedan + 1):
+            x[j] += 1
+            for i in vecinos[j]:
+                suma[i] += 1
+            if paso == quedan:
+                break
+            ganancia, j, _, _ = dos_mejores(x, suma)
+            if j is None:
+                break
+            d += ganancia
+        return d
+
+    x, suma, total = [0] * N, [0] * N, 0.0
+    for unidad in range(1, B + 1):
+        mejor, j_mejor, segundo, j_segundo = dos_mejores(x, suma)
         if j_mejor is None:
             break
+        if regla == 2 and j_segundo is not None:    # Regla 2 (Grafo): dos repartos, uno por cada nodo; sigue el de mayor U
+            if reparto_con(x, suma, j_segundo, segundo, B - unidad) > reparto_con(x, suma, j_mejor, mejor, B - unidad) + 1e-12:
+                mejor, j_mejor = segundo, j_segundo
         x[j_mejor] += 1
         for i in vecinos[j_mejor]:
             suma[i] += 1
@@ -90,6 +136,24 @@ def voraz_competencia(tablas, vecinos, gamma, r, B, traza=None):
         if traza is not None:
             traza.append({"unidad": unidad, "nodo": j_mejor, "ganancia_marginal": mejor,
                           "unidades_acumuladas": x[j_mejor], "utilidad_acumulada": total})
+
+    if regla == 1:      # Regla 1 (Grafo): se prueba pasar una unidad de un nodo a un vecino; si U sube, se acepta
+        U = utilidad_competencia(x, tablas, vecinos, gamma)
+        mejora = True
+        while mejora:
+            mejora = False
+            for i in range(N):
+                for j in vecinos[i]:
+                    if x[i] > 0 and x[j] < r[j]:
+                        x[i], x[j] = x[i] - 1, x[j] + 1
+                        nuevo = utilidad_competencia(x, tablas, vecinos, gamma)
+                        if nuevo > U + 1e-12:
+                            total, U, mejora, ganancia = total + nuevo - U, nuevo, True, nuevo - U
+                            if traza is not None:
+                                traza.append({"unidad": f"de {i} a {j}", "nodo": j, "ganancia_marginal": ganancia,
+                                              "unidades_acumuladas": x[j], "utilidad_acumulada": total})
+                        else:
+                            x[i], x[j] = x[i] + 1, x[j] - 1
     return x, total
 
 

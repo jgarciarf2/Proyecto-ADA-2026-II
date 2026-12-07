@@ -1,0 +1,14 @@
+Fecha:    2026-12-07 09:52:31
+Comando:  python -m experimentos.casos C:\Users\TATIANA\Downloads\datos-sustentacion-final-50-nodos\data-segunda-entrega\g2\variante_3.json --variante V3
+Opciones: alpha=0.5, heuristica_v3=False, probabilidad_falla=0.0, seleccion=ganancia, semilla_fallas=0, sin_optimo=False, variante=V3
+Versión:  65dd3fc+cambios
+Python:   3.14.8 (Windows)
+------------------------------------------------------------------------
+  variante_3__aditivo N=   50 k= 50 B=    63  f(S)=    50.000  U(x)= 5797.000  t=    2.854 ms  cumple
+      ronda 1: S = [N01, N02, N03, N04, N05, N06, N07, N08, N09, N10, N11, N12, N13, N14, N15, N16, N17, N18, N19, N20, N21, N22, N23, N24, N25, N26, N27, N28, N29, N30, N31, N32, N33, N34, N35, N36, N37, N38, N39, N40, N41, N42, N43, N44, N45, N46, N47, N48, N49, N50]  reparto: N01=1, N02=2, N03=0, N04=3, N05=2, N06=2, N07=2, N08=2, N09=0, N10=0, N11=2, N12=2, N13=1, N14=1, N15=1, N16=0, N17=1, N18=4, N19=1, N20=0, N21=1, N22=2, N23=0, N24=1, N25=2, N26=1, N27=0, N28=1, N29=1, N30=0, N31=2, N32=2, N33=2, N34=1, N35=0, N36=1, N37=2, N38=1, N39=3, N40=1, N41=2, N42=2, N43=2, N44=2, N45=0, N46=1, N47=2, N48=0, N49=1, N50=0
+        V3: U voraz = 5797.0000  óptimo = 5797.0000  sin ver vecinos = 5169.0000
+  variante_3__competencia N=   50 k= 50 B=    28  f(S)=    50.000  U(x)=  840.000  t=   28.011 ms  cumple
+      ronda 1: S = [N01, N02, N03, N04, N05, N06, N07, N08, N09, N10, N11, N12, N13, N14, N15, N16, N17, N18, N19, N20, N21, N22, N23, N24, N25, N26, N27, N28, N29, N30, N31, N32, N33, N34, N35, N36, N37, N38, N39, N40, N41, N42, N43, N44, N45, N46, N47, N48, N49, N50]  reparto: N01=0, N02=2, N03=0, N04=0, N05=0, N06=0, N07=1, N08=0, N09=3, N10=0, N11=0, N12=0, N13=1, N14=0, N15=3, N16=0, N17=1, N18=0, N19=3, N20=0, N21=2, N22=0, N23=2, N24=0, N25=0, N26=4, N27=0, N28=0, N29=0, N30=1, N31=0, N32=0, N33=0, N34=0, N35=2, N36=0, N37=1, N38=0, N39=0, N40=0, N41=0, N42=0, N43=0, N44=0, N45=0, N46=0, N47=0, N48=0, N49=2, N50=0
+        V3: U voraz = 840.0000  óptimo = no calculado  sin ver vecinos = 138.0000
+
+Evidencia de 2 casos en C:\Users\TATIANA\Documents\ALGORITMOS_PROYECTO\Proyecto-ADA-2026-II\resultados\casos (resumen.csv con 79 casos guardados)
