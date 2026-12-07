@@ -266,11 +266,13 @@ En el caso de 15 nodos de la profesora el cupo restringe (k_max(24) = 7 > k = 5)
 
 ### 6.9 Variante V2: rondas con fallas
 
-Archivo `ada/variantes/rondas.py`. `generar_fallas(N, T, probabilidad, semilla)` produce un flujo reproducible de estados de disponibilidad. `resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True, seleccion="ganancia", supuestos=None)` procesa cada estado antes de elegir: excluye los nodos caídos y los nodos sin saldo de ruido, llama a la selección pedida (el voraz por ganancia, o A o B de la V1) y al reparto con montículo que usa la solución base, verifica que ningún nodo caído haya sido elegido y descuenta el reparto del presupuesto acumulado.
+Archivo `ada/variantes/rondas.py`. `generar_fallas(N, T, probabilidad, semilla)` produce un flujo reproducible de estados de disponibilidad. `resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True, seleccion="ganancia", supuestos=None, politica=None)` procesa cada estado antes de elegir: excluye los nodos caídos y los nodos sin saldo de ruido, llama a la selección pedida (el voraz por ganancia, o A o B de la V1) y al reparto con montículo que usa la solución base, verifica que ningún nodo caído haya sido elegido y descuenta el reparto del presupuesto acumulado.
 
 Las fallas son Bernoulli independientes por nodo y ronda, con una probabilidad común p. Se conocen al comienzo de la ronda, duran una ronda y no consumen presupuesto; el nodo vuelve a ser candidato en una ronda posterior si conserva saldo. Los supuestos completos y el análisis de garantía están en `docs/03_variantes.md`, sección V2.
 
 El resultado incluye `probabilidad_falla`, `semilla_fallas`, nodos disponibles/caídos, traza de selección y reparto, verificaciones y tiempo por ronda. El algoritmo conserva una cota 1/k frente al óptimo factible del estado ya observado cuando el presupuesto de participación puede restringir; no afirma una cota para el plan óptimo global de todas las rondas.
+
+**Políticas de gasto (segunda entrega).** Con `politica=None`, B es el presupuesto de cada ronda, como antes. Con `politica="uniforme"` o `"concentrado"`, B pasa a ser el presupuesto total de las T rondas. `presupuesto_base(B, T, politica)` reparte B entre las rondas: uniforme da ⌊B/T⌋ a cada una (el resto va a la última) y concentrado da a la ronda t una parte proporcional a T − t + 1 (el resto va a la ronda 1). En las dos, la suma es exactamente B. Lo que una ronda no gasta pasa a la siguiente (asignado_t = base_t + arrastre_{t−1}), y cada ronda se resuelve con `replace(caso, B=asignado_t)`, sin copiar el algoritmo. Con política se agregan tres verificaciones globales: que la suma de las bases sea B, que ninguna ronda gaste más de lo asignado y que el total gastado no pase de B. El resultado trae `politica` y la lista `presupuesto_rondas` (base, arrastre, asignado y gastado por ronda). Las políticas no cambian el orden del algoritmo: el arrastre cuesta O(1) por ronda y queda `O(T(N·k·τ + N) + B log k)`, con τ el costo de una ganancia marginal. Por la concavidad de las utilidades (desigualdad de Jensen), la política uniforme da en general más U que la concentrada (docs/03_variantes.md §V2.8 y docs/informe_final.md §11.7).
 
 Si el caso trae las fallas fijadas, se pasan con el parámetro `fallas` (el conjunto de nodos caídos de cada ronda) y no se usan p ni la semilla. Así se resuelve el caso `variante_2` de la profesora (sección 6.12).
 
@@ -332,6 +334,7 @@ La profesora envió tres casos de prueba, `casos/profesora/variante_1.json`, `va
 - **V1** (`costos_participacion`): `resolver_caso_red` con la utilidad conjunta `COBERTURA`, sin cupo (k = N) y P = W. Es una sola selección y no hay reparto (B = 0). La selección puede ser el voraz por ganancia o los algoritmos A y B, con la fila de garantía y el óptimo por fuerza bruta. En el caso, los tres obtienen el óptimo: 12 elementos con costo 12 = W.
 - **V2** (`rondas_con_fallas`): `resolver_caso_red_v2` con las fallas fijadas del caso, f de cobertura, sin costos y el reparto con `UtilidadTabla` de cada nodo y tope en su saldo. Las tablas se validan crecientes y cóncavas, así que el voraz de la Parte 1 sigue siendo óptimo. En el caso, cada ronda elige el mejor grupo posible y reparte de forma óptima: f = 30, 14 y 7, U = 30, 232 y 127. A y B no se aceptan, porque el caso no tiene costos.
 - **V3** (`grafo_aditivo` y `grafo_competencia`): el archivo trae los dos subcasos juntos; `ada/casos_v3.py` los separa (`subcasos`) y cada uno se resuelve aparte con `ada/solucion_v3.py`. Participan todos los nodos (f(S) = |S|) y solo se decide el reparto. Como el caso no trae la fórmula de h y γ, se usan dos supuestos (docs/03_variantes.md §V3.15). En el aditivo, U = Σⱼ [uⱼ(xⱼ) + γ·grado(j)·h(xⱼ)] es separable y cóncava, así que el voraz de la Parte 1 es óptimo: se compara con `exacto_dp` y da 118. En competencia, yᵢ = máx(0, xᵢ − γ·Σ xⱼ), y el voraz por unidades (16) se compara con el óptimo por enumeración (18). En los dos se guarda también el reparto de la Parte 1 que no ve a los vecinos (116 y 0).
+- **Heurística de competencia (segunda entrega).** `heuristica_competencia(tablas, vecinos, gamma, r, B, traza=None)`, en `ada/variantes/vecinos_tabla.py`, devuelve el mejor entre el voraz por unidades y "todo el presupuesto a un solo nodo" (min(B, rᵢ) unidades a i), la misma idea del algoritmo A de V1. Se activa con `heuristica_v3=True` (en consola, `--heuristica-v3`) y solo cambia el subcaso de competencia: en el caso de la profesora pasa de 16 a 18, el óptimo. La evidencia guarda también el valor del voraz solo y qué solución ganó. Costo: `O(B·N·(1 + d) + N·(N + |E|))`. Nunca da menos que el voraz, pero no tiene garantía de aproximación: en una estrella la razón puede bajar a 3/(2k) (docs/03_variantes.md §V3.16).
 
 Costo: `O(T · (N·k·d + B log k))` con d = máx |cubreᵢ|, más la fuerza bruta si se pide el óptimo.
 
@@ -395,7 +398,8 @@ Las funciones que evalúan la utilidad reciben g, la forma de la utilidad (por d
 
 | Función | Qué hace |
 |---|---|
-| ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base", probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5) | Reconoce el formato, lee y valida el caso, lo resuelve con la base, V2 o V3 y devuelve el resultado serializable |
+| ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base", probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5, heuristica_v3=False, politica=None) | Reconoce el formato, lee y valida el caso, lo resuelve con la base, V2 (con o sin política de gasto) o V3 (con o sin la heurística de competencia) y devuelve el resultado serializable. Rechaza `politica` fuera de V2 con un caso de red |
+| nombre_evidencia(res, seleccion, variante, probabilidad_falla, semilla_fallas, alpha) | Nombre de la carpeta de evidencia: el del caso más un sufijo por cada opción que cambia el resultado. Lo usan la consola y la interfaz, así que las dos guardan en la misma carpeta |
 | guardar_evidencia(datos, res, salida) | Escribe resultado.json y los CSV en la carpeta salida |
 | fila_resumen(res) | Una fila con las columnas de resumen.csv (las mismas para los dos formatos) |
 | actualizar_resumen(base) | Rehace resumen.csv con todos los casos guardados |
@@ -502,11 +506,16 @@ Por cada caso se crea la carpeta resultados/casos/<nombre del caso>/:
 | verificacion.csv | Una fila por restricción revisada |
 | disponibilidad.csv | Solo V2: caídos, disponibles y elegidos por nodo y ronda |
 | reparto_v3.csv | Solo V3: por ronda, voraz contra óptimo y contra el reparto que no ve a los vecinos |
+| presupuesto_rondas.csv | Solo V2 con política: base, arrastre, asignado y gastado de cada ronda |
 | log.txt | Encabezado (fecha, comando, opciones y commit) y lo que se imprimió para ese caso |
 
 Además, resultados/casos/resumen.csv tiene una fila por cada caso guardado en la carpeta, no solo por los de la última ejecución, y cada ejecución deja su log general en resultados/casos/logs/log_<fecha>_<hora>.txt, con toda la salida. Si un archivo está mal escrito o un caso no es válido, el error queda en el log y la ejecución sigue con los demás.
 
 Para V2, la carpeta termina en `__V2_p<probabilidad>_s<semilla>`; por ejemplo, `__V2_p0p2_s7`. Así pueden conservarse evidencias de distintas fallas y semillas del mismo caso. La evidencia versionada incluye el caso de la profesora con p = 0 y p = 0.2, los 10 casos propios con p = 0.2, un caso propio con p = 0.8 y otro que produce una ronda intermedia con todos caídos.
+
+Con política de gasto, la carpeta de V2 termina en `__V2_<política>_q<probabilidad>_s<semilla>`; por ejemplo, `__V2_uniforme_q0p2_s7`. La q recuerda que ahí B es el presupuesto total y no el de cada ronda.
+
+Con la heurística de competencia, los subcasos de V3 de la profesora terminan en `__heuristica`; por ejemplo, `variante_3__competencia__heuristica/`.
 
 Para V3, la carpeta termina en `__V3_a<α>`; por ejemplo, `__V3_a0p5`. La evidencia versionada incluye el caso de la profesora con α = 0, 0.5 y 1, los casos propios con α = 0.5, propio_07_sin_aristas con α = 1 y propio_v3_nodos_aislados con α = 0 (docs/03_variantes.md, sección V3.14).
 
@@ -582,6 +591,11 @@ Las columnas costo_acumulado y restante_antes solo aparecen en los casos con el 
 | python -m experimentos.casos casos/propios --variante V3 --alpha 0.5 | Los casos propios con V3 | 5 s |
 | python -m experimentos.casos casos/profesora/variante_1.json --seleccion B | Caso V1 de la profesora con el algoritmo B, en `variante_1__B/` (variante_2 se corre sin --seleccion) | 1 s |
 | python -m experimentos.casos casos/profesora/variante_3.json | Los dos subcasos de V3, en `variante_3__aditivo/` y `variante_3__competencia/` | 1 s |
+| python -m experimentos.casos casos/profesora/variante_3.json --heuristica-v3 | Igual, con la heurística en el subcaso de competencia, en `…__heuristica/` | 1 s |
+| python -m experimentos.casos casos/profesora/entrada_G2_red_15_nodos.json --variante V2 --probabilidad-falla 0.2 --semilla-fallas 7 --politica uniforme | V2 con B como presupuesto total y la política uniforme (o `concentrado`), en `nombre__V2_uniforme_q0p2_s7/` | 1 s |
+| python -m experimentos.casos casos/control | Los casos de control de la segunda entrega (sección 12.4) | 1 s |
+| python -m experimentos.politicas | V2: calidad y tiempos de las políticas de gasto, en resultados/variantes/v2/ | 1 min |
+| python -m experimentos.competencia | V3: calidad y tiempos de la heurística de competencia, en resultados/variantes/v3/ | 30 s |
 | python -m experimentos.figuras_informe (o figuras_variantes) | Figuras del documento de formulación (o de las variantes) | 10 s |
 | python -m experimentos.figuras_manual | Diagramas UML de este manual | 5 s |
 | streamlit run app/principal.py | Abre la interfaz visual en el navegador | — |
@@ -601,12 +615,12 @@ Evidencia de 1 casos en ...\resultados\casos (resumen.csv con 15 casos guardados
 
 Se abre con streamlit run app/principal.py y queda disponible en http://localhost:8501. Tiene cuatro secciones en la barra lateral:
 
-- **Cargar caso:** se sube un JSON o se elige uno guardado (primero los de la profesora y luego los de ejemplo), y se elige el algoritmo de selección: el voraz por ganancia de la solución base o los algoritmos A y B de la variante V1. El caso se resuelve en el momento y se puede guardar como evidencia con el mismo resultado que da la línea de comandos.
+- **Cargar caso:** se sube un JSON o se elige uno guardado (primero los de la profesora y luego los de ejemplo), y se elige el algoritmo de selección: el voraz por ganancia de la solución base o los algoritmos A y B de la variante V1. En la lista también están los casos de control (casos/control/). Con un caso de red, el selector Variante permite resolverlo como base, V2 (probabilidad de falla, semilla y política de gasto: ninguna, uniforme o concentrada) o V3 (α). Con el caso variante_3 de la profesora aparece la casilla de la heurística de competencia. El caso se resuelve en el momento y se puede guardar como evidencia con el mismo resultado que da la línea de comandos.
 - **Evidencias:** dos pestañas. En Casos, la tabla con todos los casos de resultados/casos; al seleccionar una fila se ve su detalle y, al final, su log.txt. En Logs de ejecución, los logs de resultados/casos/logs, el más reciente primero, para leerlos y descargarlos. Guardar un caso desde Cargar caso también escribe su log.txt.
 - **Modo demo:** casos sintéticos con el modelo de la profesora y controles para N, T, k, P, B, densidad y semilla. Indica si el cupo restringe, compara los algoritmos base/V1 contra el óptimo, permite simular V2 con probabilidad de falla y semilla reproducible, y con la casilla "V3: efecto de vecinos" resuelve el caso con el reparto de la V3 para el α elegido. En la vista de V3 el resumen por ronda agrega el óptimo del reparto y el valor del reparto sin ver vecinos, y la pestaña Reparto muestra las unidades propias y el aporte de los vecinos en lugar del nivel de agua, porque U_α no es separable. El óptimo de V3 se calcula si hay a lo sumo 50 000 repartos por ronda.
 - **Experimentos:** las gráficas de tiempo medido contra la teoría y de calidad, en seis pestañas: Parte 1, Parte 2 con cobertura, Parte 2 con influencia y variantes V1, V2 y V3.
 
-Para un caso de la profesora la vista muestra los supuestos, las métricas totales, el resumen por ronda y el presupuesto usado por cada nodo contra su tope. Para la ronda elegida muestra además la selección paso a paso, el mapa de influencia de los participantes, el reparto como nivel de agua, las trazas en tablas y la verificación de cada restricción. La Figura 5 muestra esa vista con el caso de 15 nodos y la Figura 6 la tabla de evidencias.
+Con una política de gasto, la vista de V2 agrega el presupuesto de cada ronda (base, arrastre, asignado y gastado), y con la heurística, la tabla del subcaso de competencia agrega la columna "Voraz solo". Para un caso de la profesora la vista muestra los supuestos, las métricas totales, el resumen por ronda y el presupuesto usado por cada nodo contra su tope. Para la ronda elegida muestra además la selección paso a paso, el mapa de influencia de los participantes, el reparto como nivel de agua, las trazas en tablas y la verificación de cada restricción. La Figura 5 muestra esa vista con el caso de 15 nodos y la Figura 6 la tabla de evidencias.
 
 ![Figura 5](figuras/manual_app_caso.png)
 
@@ -634,7 +648,9 @@ Las pruebas se ejecutan con python -m pytest. Están agrupadas por archivo:
 | tests/test_config.py | 9 | Otra utilidad de reparto y conjunta, quitar restricciones, otros nombres de campos y V2 combinada con A y B |
 | tests/test_csv.py | 2 | Que los CSV se escriban en UTF-8 con BOM, con tildes y símbolos, y con encabezado aunque no haya filas |
 | tests/test_variantes_profesora.py | 14 | Casos variante_1 y variante_2: el estado de cobertura, el óptimo de V1 con el voraz, A y B contra una enumeración propia, la fila de garantía, las fallas fijadas y los valores de V2 por ronda, A y B rechazados en V2, 4 entradas inválidas, la separación de V3 en subcasos y que el V2 con probabilidad no cambia |
-| tests/test_v3_profesora.py | 10 | variante_3: el aditivo da 118 = programación dinámica y 116 sin ver vecinos, la reescritura separable igual a la doble suma, voraz = DP en 100 instancias aditivas al azar, competencia 16 contra el óptimo 18 y 0 sin ver vecinos, el exacto contra una enumeración propia, el voraz se detiene si nada aporta, la interpolación de tablas y 3 entradas inválidas |
+| tests/test_v3_profesora.py | 17 | variante_3: el aditivo da 118 = programación dinámica y 116 sin ver vecinos, la reescritura separable igual a la doble suma, voraz = DP en 100 instancias aditivas al azar, competencia 16 contra el óptimo 18 y 0 sin ver vecinos, el exacto contra una enumeración propia, el voraz se detiene si nada aporta, la interpolación de tablas, 3 entradas inválidas y la heurística de competencia (nunca peor que el voraz, 18 en el caso, contraejemplo de la estrella y la opción en consola) |
+| tests/test_politicas.py | 22 | V2 con política: lo asignado suma exactamente B (varios B y T), la forma de cada política, política desconocida, el arrastre de lo no gastado, que con q = 0 y saldo de sobra se gaste todo, que la semilla reproduzca el resultado, que sin política nada cambie y que la política solo valga con V2 y un caso de red |
+| tests/test_control.py | 6 | Los casos de control (sección 12.4): V1 (el mejor nodo rescata al voraz por razón, sin cambiar la selección base), V2 (la ronda 1 sin nadie arrastra todo y uniforme rinde más que concentrado) y V3 (voraz 7, óptimo 9 y la heurística llega a 9) |
 | tests/test_registro.py | 1 | Log general y log.txt por caso con un caso válido y un JSON mal escrito: el error queda registrado, el caso válido se resuelve y la consola sigue mostrando lo mismo |
 | tests/test_vecinos.py | 23 | V3: igual a la Parte 1 con α = 0 o sin aristas, restricciones, exacto contra un juez que prueba todo, cota del Teorema V3.1, reevaluación perezosa contra el voraz que recalcula todo, contraejemplo de la sección V3.4, Lema V3.2, cota continua, generador, el caso de la profesora, los supuestos de ada/config.py (√x y sin tope) y la evidencia por caso (garantía por ronda, nodos aislados, sin aristas, CSV de V3) |
 
@@ -683,6 +699,18 @@ Los casos límite cumplieron su objetivo: encontraron tres errores que el caso d
 2. **Evidencia vacía.** Con una ronda sin participantes, escribir el CSV de la traza fallaba porque no había filas de donde sacar el encabezado. Ahora los CSV tienen columnas fijas y se escriben con encabezado aunque estén vacíos.
 3. **División por cero en la interfaz.** Con óptimo 0, la tabla de evidencias dividía por cero al calcular f(S)/óptimo. Ahora muestra 1 si los dos valores son 0, y "—" si no hay óptimo.
 
+### 12.4 Casos de control de la segunda entrega
+
+La guía de la segunda entrega pide casos de control con resultado conocido. Están en casos/control/, se corren con python -m experimentos.casos casos/control/<archivo> y los comprueba tests/test_control.py:
+
+| Caso | Opciones | Resultado esperado |
+|---|---|---|
+| control_v1_razon_vs_mejor_nodo | --seleccion A | El voraz por razón solo toma N01 (vale 1); el mejor nodo solo, N02, vale 9; A entrega 9, el óptimo |
+| control_v2_politicas | --variante V2 --probabilidad-falla 0.5 --semilla-fallas 41 --politica uniforme | En la ronda 1 caen los tres nodos y todo pasa a la ronda 2 (asignado 4, 8 y 4); U = 47,03 |
+| control_v2_politicas | igual, con --politica concentrado | Bases 6, 4 y 2 (la ronda 2 recibe 10); U = 43,43, menos que el uniforme |
+| control_v3_competencia | sin opciones | Voraz (2, 0) con U = 7; el óptimo es (0, 2) con U = 9 |
+| control_v3_competencia | --heuristica-v3 | (0, 2) con U = 9: gana "todo a un solo nodo" |
+
 ## 13. Reproducibilidad
 
 - **Los resultados de los casos son deterministas.** El mismo caso da siempre la misma selección, el mismo reparto y las mismas trazas, porque los empates se rompen por el índice del nodo.
@@ -713,9 +741,9 @@ Se escribe un estado con dos métodos, ganancia(i) y agregar(j), y una función 
 - **Supuestos de modelado.** Las fórmulas de la utilidad del reparto y de la utilidad conjunta son supuestos documentados, porque los casos no las definen.
 - **Garantía con costos.** El voraz por ganancia garantiza el 63 % del óptimo solo con la restricción de cupo; con el límite de costos no hay garantía (la peor razón observada fue 0,404). Los algoritmos A y B de la V1 recuperan las cotas ½(1 − 1/e) y 1 − 1/e, pero solo cuando el cupo no restringe. Con el cupo restrictivo, como en los casos de la profesora, solo garantizan 1/k y 1/⌈k/3⌉.
 - **Costo del algoritmo B.** Es O(N⁵·k): la solución por rondas solo lo acepta con N ≤ 50, y el modo demo, con N ≤ 32.
-- **Rondas miopes.** Cada ronda se resuelve por separado, sin reservar presupuesto para las siguientes.
+- **Rondas miopes.** Cada ronda se resuelve por separado, sin reservar presupuesto para las siguientes. Las políticas de gasto de V2 reparten B entre las rondas con una regla fija (uniforme o concentrada) y pasan lo no gastado a la siguiente, pero no deciden ese reparto mirando las fallas futuras.
 - **Fallas simplificadas.** V2 supone fallas independientes, con la misma probabilidad, que duran una ronda y se conocen antes de seleccionar.
-- **Caso V3 de la profesora.** Las fórmulas de h y γ de `variante_3.json` son supuestos nuestros, porque el caso no las trae. En competencia, el voraz no tiene garantía, y el óptimo por enumeración solo se calcula con a lo sumo 200 000 repartos.
+- **Caso V3 de la profesora.** Las fórmulas de h y γ de `variante_3.json` son supuestos nuestros, porque el caso no las trae. En competencia, ni el voraz ni la heurística (el mejor entre el voraz y todo a un nodo) tienen garantía, y el óptimo por enumeración solo se calcula con a lo sumo 200 000 repartos.
 - **Efecto de vecinos (V3).** Solo se modela α ≥ 0 (los vecinos ayudan); con α < 0 la utilidad puede quedar sin definir y se pierde la garantía. El efecto actúa solo entre los participantes de la ronda y la selección no lo tiene en cuenta. El óptimo de referencia solo se calcula con a lo sumo 200 000 repartos por ronda (50 000 en el modo demo).
 - **Óptimo de referencia limitado.** La fuerza bruta solo se calcula con a lo sumo 200 000 grupos por revisar.
 - **Costo de la selección.** Cada evaluación de la ganancia recorre los N nodos, así que la selección cuesta O(N²·k). Con miles de nodos y un grafo completo sería lenta; con grafos dispersos se podría recorrer solo a los vecinos.
