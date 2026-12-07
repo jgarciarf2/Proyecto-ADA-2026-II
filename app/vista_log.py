@@ -10,7 +10,7 @@ import os
 import streamlit as st
 
 from app.estilos import nota
-from experimentos.casos import mostrar_resumen
+from experimentos.consola import mostrar_resumen
 from experimentos.registro import capturar, encabezado, guardar_log_caso
 
 

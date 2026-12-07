@@ -513,6 +513,48 @@ El caso `casos/profesora/variante_2.json` trae los nodos caídos de cada ronda f
 
 En total se cubren los 51 elementos del caso y U = 389. En la ronda 3 solo hay dos candidatos: N05–N08 gastaron todo su presupuesto en la ronda 2. En las rondas 1 y 3 sobra presupuesto de ruido porque los topes de los elegidos no permiten gastarlo. La evidencia está en `resultados/casos/variante_2/`.
 
+### V2.8 Políticas de gasto del presupuesto total
+
+La guía pide comparar dos formas de gastar un presupuesto **total** B en T rondas con fallas de probabilidad q. Con `politica=None` (lo de las secciones anteriores) B es el presupuesto de *cada* ronda. Con una política, B es el total y cada ronda t recibe
+
+$$
+\text{asignado}_t = \text{base}_t + \text{arrastre}_{t-1}, \qquad \text{arrastre}_t = \text{asignado}_t - \text{gastado}_t,
+$$
+
+con arrastre₀ = 0. El reparto de la ronda usa `asignado_t` en lugar de B; los topes por nodo y la selección no cambian.
+
+| Política | base_t | Resto de la división entera |
+|---|---|---|
+| Uniforme | ⌊B/T⌋ | a la última ronda |
+| Concentrado al inicio | ⌊B·(T − t + 1) / (T(T+1)/2)⌋ (pesos T, T−1, …, 1) | a la ronda 1 |
+
+En las dos Σ base_t = B (se verifica en cada ejecución), así que lo gastado nunca pasa de B. Una ronda puede gastar menos de lo asignado porque faltan candidatos (fallas, saldos agotados) o porque los topes de los elegidos no dejan gastar más; eso pasa a la ronda siguiente. Lo que sobra en la última ronda ya no se puede usar.
+
+**Complejidad.** Sea τ el costo de evaluar *una* ganancia marginal de la utilidad conjunta; con influencia sobre el grafo τ = O(N), porque se recorren los N nodos. Por ronda: generar fallas y filtrar candidatos O(N); selección, a lo sumo k pasos × N candidatos × τ = O(N·k·τ); reparto con montículo, O(k + bₜ log k) con bₜ las unidades que realmente se entregan; verificar y actualizar saldos O(N + k). Cada unidad se entrega una sola vez en toda la ejecución, así que Σ bₜ ≤ B y
+
+$$
+T(n) = O\big(T(Nk\tau + N) + B\log k\big) \subseteq O\big(T(Nk\tau + N + B\log N)\big).
+$$
+
+La segunda forma es la cota gruesa (cada ronda "paga" todo B). Con τ = O(N) queda O(T(N²k + B log k)), el mismo orden que sin política: el arrastre cuesta O(1) por ronda. La deducción está también en el docstring de `ada/variantes/rondas.py`.
+
+**Ejecución.** `python -m experimentos.casos <caso> --variante V2 --politica uniforme|concentrado --probabilidad-falla q --semilla-fallas s`. La evidencia va a `resultados/casos/<nombre>__V2_<politica>_q<q>_s<semilla>/` y trae `presupuesto_rondas.csv` (base, arrastre recibido, asignado, gastado y arrastrado por ronda), además de los archivos de V2. La consola imprime esas mismas cifras por ronda.
+
+**Experimento** (`python -m experimentos.politicas`, resultados en `resultados/variantes/v2/politicas_*`). Caso sintético de N = 15, T = 5, k = 6, B = 60 en total y presupuesto total por nodo 12, con 40 semillas iguales para las dos políticas:
+
+| q | U uniforme | U concentrado | Sin gastar (unif. / conc.) |
+|---|---|---|---|
+| 0,0 | 339,5 | 322,1 | 0 / 0 |
+| 0,2 | 330,5 | 313,9 | 0 / 0 |
+| 0,4 | 325,8 | 309,6 | 0 / 0 |
+| 0,6 | 300,1 | 286,3 | 0 / 0 |
+| 0,8 | 221,2 | 214,7 | 2,0 / 0,6 |
+| 0,9 | 144,0 | 143,5 | 7,6 / 4,6 |
+
+La utilidad conjunta f es casi idéntica (la selección no depende de la política); la diferencia está en U. Con q bajo el gasto uniforme rinde alrededor de 5 % más: la utilidad de cada ronda es cóncava en lo que se reparte en *esa* ronda, y repartir parejo entre rondas aprovecha mejor esa concavidad que gastar mucho al inicio. Con q alto el concentrado deja menos presupuesto sin gastar, porque gasta más cuando todavía hay nodos disponibles, y la ventaja del uniforme casi desaparece. Es un resultado de estas instancias y esta utilidad (aᵢ·ln(1+x)); no se afirma para otras utilidades.
+
+**Tiempo.** Con N entre 20 y 80 (T = 4) y T entre 1 y 16 (N = 60), 5 repeticiones por punto, el cociente tiempo/T(n) queda estable al variar T (2,8·10⁻⁸ s por unidad, entre 2,8 y 3,0·10⁻⁸). Al variar N baja de 4,6·10⁻⁸ a 2,5·10⁻⁸ y se aplana desde N = 60: con N pequeño pesan más los costos fijos de cada ronda (que T(n) no modela), así que el crecimiento medido es algo menor que cuadrático al principio y converge al orden teórico.
+
 ---
 
 ## V3. Efecto de los nodos vecinos
@@ -1011,6 +1053,80 @@ Las pruebas están en `tests/test_v3_profesora.py`:
 - el voraz es igual a la programación dinámica en 100 instancias aditivas al azar;
 - el óptimo de competencia coincide con una enumeración propia;
 - el voraz de competencia se detiene cuando ninguna unidad aporta.
+
+### V3.16 Heurística para el subcaso de competencia
+
+**El control de la segunda entrega.** Dos nodos vecinos A y B, γ = 1, B = 2, u_A = (0, 6, 7) y u_B = (0, 5, 9). El voraz da la primera unidad a A, porque 6 > 5. La segunda unidad puede ir:
+- a A, con ganancia 7 − 6 = 1;
+- a B, que anula a los dos: y_A = 1 − 1 = 0 e y_B = 1 − 1 = 0, una ganancia de −6.
+
+El voraz se la da a A y termina en **(2, 0) con U = 7**. El óptimo es **(0, 2) con U = 9**. Mover una sola unidad tampoco sirve: desde (2, 0) se pasa a (1, 1), que vale 0.
+
+**Por qué falla el voraz.** En competencia, U no es cóncava en cada coordenada ni submodular:
+- **Una ganancia puede subir:** la segunda unidad de B vale 9 − 5 = 4 si nadie más recibe, pero la primera solo valía 5 frente a los 6 de A.
+- **El voraz mira una sola unidad:** no ve que dos unidades juntas en B valen más que en A.
+- **No hay intercambio posible:** cualquier paso intermedio entre (2, 0) y (0, 2) pasa por un reparto peor, (1, 1), porque los vecinos se anulan.
+
+Por eso no se puede usar el argumento de intercambio de la Parte 1, ni el de la cota 1 − 1/e de §V3.7, que necesita ganancias decrecientes.
+
+**Heurística** (`heuristica_competencia` en `ada/variantes/vecinos_tabla.py`). Devuelve la mejor de N + 1 soluciones:
+1. el reparto del voraz por unidades;
+2. para cada nodo i, el reparto "todo a i": min(B, rᵢ) unidades a i y nada a los demás.
+
+Es la misma idea del algoritmo A de V1 (§V1.5): el voraz falla cuando conviene concentrar, y concentrar es justo lo que prueba la segunda opción. Por construcción, **nunca da menos que el voraz**. En el control da máx(7, 9) = **9**, igual al óptimo. En `variante_3` competencia da **18**, también el óptimo, con las 2 unidades a N09, mientras que el voraz da 16.
+
+**Función de eficiencia.** Con N nodos, B unidades, |E| aristas y d el grado máximo:
+
+| Paso | Costo |
+|---|---|
+| Voraz por unidades: en cada unidad, N ganancias de O(1 + d) | O(B·N·(1 + d)) |
+| N repartos concentrados, cada uno evaluado desde cero | O(N·(N + \|E\|)) |
+| Traza del concentrado, si gana: B evaluaciones | O(B·(N + \|E\|)) |
+| **Total** | **T(N, d, B) = O(B·N·(1 + d) + N·(N + \|E\|))** |
+
+El término nuevo, N·(N + |E|), es del mismo orden que una sola unidad del voraz multiplicada por N. Con B ≥ N, la heurística cuesta lo mismo que el voraz, salvo constantes.
+
+**Sin garantía de aproximación.** La heurística puede quedar arbitrariamente lejos del óptimo. Contraejemplo, una estrella:
+- un centro con u = (0, 3) y k hojas con u = (0, 2), con B = k y una unidad como máximo por nodo;
+- el **voraz** le da la unidad al centro (3 > 2) y se detiene, porque cualquier hoja ganaría 2 pero anularía al centro (−3);
+- el **concentrado** da como máximo 3;
+- el **óptimo** le da una unidad a cada hoja, que no son vecinas entre sí, y obtiene 2k (el centro queda anulado, pero no recibió nada).
+
+La razón es 3/(2k), que tiende a 0 cuando k crece. La prueba `test_heuristica_sin_garantia_en_una_estrella` lo comprueba con k = 2, 4 y 8.
+
+**Calidad en la práctica** (`python -m experimentos.competencia`, archivo `resultados/variantes/v3/competencia_calidad.csv`): 500 instancias pequeñas por γ, con N de 2 a 6, B de 1 a 6, tablas cóncavas y un grafo al azar, comparadas con el óptimo por enumeración.
+
+| γ | Voraz: media | Voraz: peor | Voraz: óptimas | Heurística: media | Heurística: peor | Heurística: óptimas |
+|---|---:|---:|---:|---:|---:|---:|
+| 0,5 | 0,949 | 0,385 | 365/500 | 0,961 | 0,509 | 382/500 |
+| 1 | 0,958 | 0,385 | 388/500 | 0,970 | 0,509 | 413/500 |
+| 2 | 0,958 | 0,385 | 388/500 | 0,970 | 0,509 | 413/500 |
+
+Lectura de la tabla:
+- **Siempre mejora o empata:** la heurística sube la media en cerca de un punto, llega al óptimo en 17 a 25 instancias más y sube el peor caso de 0,385 a 0,509.
+- **Sigue sin garantía:** en el peor caso de la muestra (6 nodos muy conectados, γ = 0,5, B = 6), queda en la mitad del óptimo.
+- **γ = 1 y γ = 2 dan lo mismo:** con unidades enteras, desde γ = 1 una sola unidad de un vecino ya anula la primera unidad propia, así que en estas instancias los dos valores producen los mismos óptimos y las mismas decisiones.
+
+**Tiempo.** El mismo script mide la heurística en dos barridos: N de 100 a 400 con B = 100, y B de 40 a 200 con N = 200. Cuenta lo que hizo realmente:
+- G₁ = (u + 1)·(N + 2|E|), con u las unidades que alcanzó a dar el voraz;
+- G₂ = N·(N + 2|E|).
+
+Con eso ajusta t ≈ c₁·G₁ + c₂·G₂ por mínimos cuadrados relativos. Los resultados quedan en `competencia_variaN` y `competencia_variaB` (CSV y PNG).
+
+**Uso.** La heurística es opcional; por defecto se mantiene el voraz y la evidencia actual no cambia.
+
+```bash
+python -m experimentos.casos casos/profesora/variante_3.json --heuristica-v3
+```
+
+Solo cambia el subcaso de competencia. La evidencia queda en `resultados/casos/variante_3__competencia__heuristica/`, y su `reparto_v3.csv` incluye además el valor del voraz solo (`U_voraz_solo`) y qué opción ganó (`gana_heuristica`).
+
+Las pruebas están en `tests/test_v3_profesora.py`:
+- el control de la guía da 7 con el voraz, 9 con la heurística y 9 con el óptimo;
+- el caso de la profesora da 18 con la heurística, y el voraz solo sigue reportando 16;
+- el subcaso aditivo no cambia;
+- en 200 instancias al azar, la heurística queda entre el voraz y el óptimo, y su traza suma U;
+- la estrella sin garantía.
 
 ### Referencias de la variante V3
 
