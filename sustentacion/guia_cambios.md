@@ -69,6 +69,8 @@ En V3, `traza_reparto.csv` muestra en `efecto_vecinos` cuánto subió la entrada
 | Cambiar el desempate del reparto | La tupla `(-ganancia, i)` en `voraz_heap`, [ada/parte1/voraz.py](../ada/parte1/voraz.py), en los dos lugares donde aparece | `tests/test_parte1.py` |
 | Ejecutar V1, V2, V3 o V1 con V2 o V3 | Solo las opciones del comando (sección 1) | `tests/test_variantes.py`, `tests/test_rondas.py`, `tests/test_vecinos.py` |
 | El caso trae otros nombres de campos | `CAMPOS` en [ada/casos_red.py](../ada/casos_red.py): cambiar el texto de la derecha | `tests/test_config.py -k campos` |
+| V2 con B total para las T rondas | Opción `--politica uniforme` o `--politica concentrado` (con `--variante V2`) | `tests/test_politicas.py`, `tests/test_control.py` |
+| V3 competencia con la heurística | Opción `--heuristica-v3` | `tests/test_v3_profesora.py`, `tests/test_control.py` |
 | No calcular el óptimo (tarda) | Opción `--sin-optimo` | no aplica |
 
 **Deshacer un cambio:** `git restore ada/`. Hacerlo antes del siguiente caso.
@@ -95,6 +97,9 @@ Varias pruebas fijan los supuestos por defecto. Si el cambio pedido modifica una
 | `test_ronda.py`, `test_casos.py`, `test_csv.py` | Formato provisional y archivos de salida |
 
 ## 4. Qué decir de la garantía después de un cambio
+
+- Políticas de V2: en el caso de la profesora el arrastre siempre es 0, porque cada ronda gasta todo lo que recibe; la política solo cambia cuánto le toca a cada ronda. La uniforme rinde más porque u es cóncava: repartir parejo entre rondas da más que concentrar al inicio (desigualdad de Jensen). Donde sí se ve el arrastre es en `casos/control/control_v2_politicas.json` (en la ronda 1 caen todos).
+- Heurística de V3: nunca da menos que el voraz, pero no tiene garantía de aproximación (contraejemplo de la estrella en docs/03_variantes.md §V3.16).
 
 - Reparto: el voraz solo es óptimo si la nueva u es creciente y cóncava.
 - Selección: las cotas exigen f monótona y submodular. (1 − 1/e) solo vale con cupo y sin costos que restrinjan.

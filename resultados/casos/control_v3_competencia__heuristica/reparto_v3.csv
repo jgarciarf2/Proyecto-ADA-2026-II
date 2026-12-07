@@ -1,0 +1,2 @@
+﻿ronda,alpha,unidades_posibles,U_voraz,U_optimo,voraz_sobre_optimo,cota_teorema,U_sin_ver_vecinos,ganancia_por_ver_vecinos,reparto_voraz,reparto_optimo,reparto_sin_ver_vecinos,t_reparto_ms,U_voraz_solo,gana_heuristica
+1,,,9.0,9.0,1.0,,0.0,9.0,A=0 B=2,A=0 B=2,A=1 B=1,0.045000109821558,7.0,todo a B

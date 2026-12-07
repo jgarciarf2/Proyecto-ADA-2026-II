@@ -100,14 +100,15 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, s
     candidatos = [i for i in range(caso.N) if restante[i] > 0
                   and (disponibles is None or i in disponibles)]
 
-    traza_sel = []
+    traza_sel, partes_a = [], {}
     t0 = time.perf_counter()
     if seleccion == "ganancia":
         S, valor_f = voraz_influencia(caso.a, caso.W, k, candidatos=candidatos, costos=caso.costos,
                                       presupuesto=P, traza=traza_sel, estado=s.conjunta.estado(caso.a, caso.W))
     else:
         algoritmo = algoritmo_a if seleccion == "A" else algoritmo_b
-        S, valor_f = algoritmo(caso.a, caso.W, k, caso.costos, P, candidatos=candidatos, conjunta=s.conjunta)
+        extra = {"partes": partes_a} if seleccion == "A" else {}     # las dos mitades de A, para la evidencia
+        S, valor_f = algoritmo(caso.a, caso.W, k, caso.costos, P, candidatos=candidatos, conjunta=s.conjunta, **extra)
     t_sel = time.perf_counter() - t0
     if seleccion != "ganancia":
         traza_sel = _traza_en_orden(caso, S, f)
@@ -155,6 +156,8 @@ def _ronda(caso, t, usado, con_optimo, seleccion="ganancia", disponibles=None, s
         "utilidad_conjunta": valor_f,
         "optimo": optimo,
         **({"garantia_v1": v1} if v1 else {}),      # solo con A o B: la evidencia base no cambia
+        **({"partes_algoritmo_a": {nombre: {"seleccion": [ids[i] for i in sel], "valor": val}
+                                   for nombre, (sel, val) in partes_a.items()}} if partes_a else {}),
         "reparto": [{"nodo": ids[i], "unidades": xi, **p, "ultima_ganancia": ultima.get(i),
                      "restante_antes": restante[i]} for i, xi, p in zip(S, x, rep["por_nodo"])],
         "utilidad_reparto": valor_U,

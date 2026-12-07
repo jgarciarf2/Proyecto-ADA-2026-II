@@ -45,7 +45,7 @@ def _factibles(costos, P, candidatos):
     return [i for i in candidatos if costos[i] <= P]
 
 
-def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False, conjunta=INFLUENCIA):
+def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False, conjunta=INFLUENCIA, partes=None):
     """
     ALGORITMO-A (sección V1.5): el mejor entre el voraz por razón y el mejor nodo solo.
 
@@ -54,6 +54,8 @@ def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False, conjunta=INFL
       mejor nodo solo: n utilidades f({i}) = Σ_v a_v w_iv de costo O(N) -> O(n · N)
       T_A(N, k) = O(N² · k)   (n <= N), el mismo orden que el voraz de la solución base.
     Devuelve (S, valor) o, con contar=True, (S, valor, evaluaciones de la ganancia).
+    Si se pasa un diccionario en partes, se anota el resultado de cada mitad
+    ({"voraz_razon": (S, valor), "mejor_nodo": (S, valor)}) sin cambiar lo que se devuelve.
     """
     V = _factibles(costos, P, candidatos)
     S, valor, evaluaciones = voraz_influencia(a, W, k, candidatos=V, costos=costos, presupuesto=P,
@@ -62,6 +64,8 @@ def algoritmo_a(a, W, k, costos, P, candidatos=None, contar=False, conjunta=INFL
         solo = max(V, key=lambda i: (conjunta.f([i], a, W), -i))
         valor_solo = conjunta.f([solo], a, W)
         evaluaciones += len(V)
+        if partes is not None:
+            partes["voraz_razon"], partes["mejor_nodo"] = (list(S), valor), ([solo], valor_solo)
         if valor_solo > valor:
             S, valor = [solo], valor_solo
     return (S, valor, evaluaciones) if contar else (S, valor)

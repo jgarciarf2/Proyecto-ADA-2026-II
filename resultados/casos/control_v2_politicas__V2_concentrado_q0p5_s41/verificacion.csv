@@ -1,0 +1,35 @@
+﻿restriccion,cumple,detalle
+ronda 1: |S| <= k,True,"|S| = 0, k = 2"
+ronda 1: sin nodos repetidos,True,0 repetidos
+ronda 1: nodos validos (0..N-1),True,N = 3
+ronda 1: costo de participacion <= P,True,"costo = 0, P = 10"
+ronda 1: sum x_i <= B,True,"sum x_i = 0, B = 6"
+ronda 1: x_i entero >= 0,True,todos validos
+ronda 1: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 1: f(S) coincide al recalcular,True,"reportado = 0.000000, recalculado = 0.000000"
+ronda 1: U(x) coincide al recalcular,True,"reportado = 0.000000, recalculado = 0.000000"
+ronda 1: nodos caidos no seleccionados,True,ningún nodo caído fue seleccionado
+ronda 2: |S| <= k,True,"|S| = 2, k = 2"
+ronda 2: sin nodos repetidos,True,0 repetidos
+ronda 2: nodos validos (0..N-1),True,N = 3
+ronda 2: costo de participacion <= P,True,"costo = 7, P = 10"
+ronda 2: sum x_i <= B,True,"sum x_i = 10, B = 10"
+ronda 2: x_i entero >= 0,True,todos validos
+ronda 2: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 2: f(S) coincide al recalcular,True,"reportado = 19.800000, recalculado = 19.800000"
+ronda 2: U(x) coincide al recalcular,True,"reportado = 32.334605, recalculado = 32.334605"
+ronda 2: nodos caidos no seleccionados,True,ningún nodo caído fue seleccionado
+ronda 3: |S| <= k,True,"|S| = 2, k = 2"
+ronda 3: sin nodos repetidos,True,0 repetidos
+ronda 3: nodos validos (0..N-1),True,N = 3
+ronda 3: costo de participacion <= P,True,"costo = 8, P = 10"
+ronda 3: sum x_i <= B,True,"sum x_i = 2, B = 2"
+ronda 3: x_i entero >= 0,True,todos validos
+ronda 3: x_i <= presupuesto restante,True,ningún nodo pasa su presupuesto restante
+ronda 3: f(S) coincide al recalcular,True,"reportado = 21.200000, recalculado = 21.200000"
+ronda 3: U(x) coincide al recalcular,True,"reportado = 11.090355, recalculado = 11.090355"
+ronda 3: nodos caidos no seleccionados,True,ningún nodo caído fue seleccionado
+presupuesto total por nodo,True,ningún nodo supera su presupuesto total
+Σ base de las rondas = B,True,"Σ base = 12, B = 12"
+gasto total <= B,True,"gastado = 12, B = 12"
+arrastre correcto (asignado = base + arrastre anterior),True,cada ronda recibe lo no gastado de la anterior

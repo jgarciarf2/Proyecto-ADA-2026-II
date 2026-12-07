@@ -1,0 +1,235 @@
+{
+ "entrada": {
+  "caso": "control_v3_competencia",
+  "descripcion": "Caso de control de la guía de la segunda entrega (G2, variante 3, competencia): dos nodos vecinos, gamma = 1, B = 2, uA = (0, 6, 7), uB = (0, 5, 9). Esperado: voraz (2, 0) con utilidad 7; óptimo (0, 2) con utilidad 9; la heurística propuesta debe llegar a 9.",
+  "parametros": {
+   "variante": "grafo_competencia",
+   "numero_nodos": 2,
+   "presupuesto_ruido_B": 2,
+   "gamma": 1
+  },
+  "grafo": [
+   {
+    "u": "A",
+    "v": "B"
+   }
+  ],
+  "nodos": [
+   {
+    "id": "A",
+    "presupuesto_total_nodo": 2,
+    "utilidad": [
+     0,
+     6,
+     7
+    ]
+   },
+   {
+    "id": "B",
+    "presupuesto_total_nodo": 2,
+    "utilidad": [
+     0,
+     5,
+     9
+    ]
+   }
+  ],
+  "nombre": "control_v3_competencia"
+ },
+ "resultado": {
+  "formato": "red",
+  "caso": "control_v3_competencia__heuristica",
+  "seleccion": "participan todos los nodos con saldo",
+  "N": 2,
+  "T": 1,
+  "k": 2,
+  "B": 2,
+  "P": 0,
+  "rondas": [
+   {
+    "ronda": 1,
+    "candidatos": [
+     "A",
+     "B"
+    ],
+    "seleccion": [
+     "A",
+     "B"
+    ],
+    "costo_participacion": 0,
+    "utilidad_conjunta": 2.0,
+    "optimo": {
+     "valor": 2.0,
+     "seleccion": [
+      "A",
+      "B"
+     ],
+     "metodo": "fuerza bruta"
+    },
+    "reparto": [
+     {
+      "nodo": "A",
+      "unidades": 0,
+      "utilidad": 0.0,
+      "entrada_efectiva": 0.0,
+      "ultima_ganancia": null,
+      "restante_antes": 2
+     },
+     {
+      "nodo": "B",
+      "unidades": 2,
+      "utilidad": 9.0,
+      "entrada_efectiva": 2.0,
+      "ultima_ganancia": 4.0,
+      "restante_antes": 2
+     }
+    ],
+    "utilidad_reparto": 9.0,
+    "optimo_reparto": {
+     "valor": 9.0,
+     "reparto": {
+      "A": 0,
+      "B": 2
+     },
+     "metodo": "enumeración"
+    },
+    "reparto_sin_vecinos": {
+     "valor": 0.0,
+     "reparto": {
+      "A": 1,
+      "B": 1
+     }
+    },
+    "voraz_reparto": {
+     "valor": 7.0,
+     "reparto": {
+      "A": 2,
+      "B": 0
+     }
+    },
+    "heuristica": {
+     "gana": "todo a B"
+    },
+    "verificaciones": [
+     {
+      "restriccion": "ronda 1: |S| <= k",
+      "cumple": true,
+      "detalle": "|S| = 2, k = 2"
+     },
+     {
+      "restriccion": "ronda 1: sin nodos repetidos",
+      "cumple": true,
+      "detalle": "0 repetidos"
+     },
+     {
+      "restriccion": "ronda 1: nodos validos (0..N-1)",
+      "cumple": true,
+      "detalle": "N = 2"
+     },
+     {
+      "restriccion": "ronda 1: sum x_i <= B",
+      "cumple": true,
+      "detalle": "sum x_i = 2, B = 2"
+     },
+     {
+      "restriccion": "ronda 1: x_i entero >= 0",
+      "cumple": true,
+      "detalle": "todos validos"
+     },
+     {
+      "restriccion": "ronda 1: x_i <= presupuesto restante",
+      "cumple": true,
+      "detalle": "ningún nodo pasa su presupuesto restante"
+     },
+     {
+      "restriccion": "ronda 1: f(S) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 2.000000, recalculado = 2.000000"
+     },
+     {
+      "restriccion": "ronda 1: U(x) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 9.000000, recalculado = 9.000000"
+     }
+    ],
+    "cumple_todo": true,
+    "tiempo_s": {
+     "seleccion": 2.8099864721298218e-05,
+     "reparto": 4.5000109821558e-05,
+     "total": 7.309997454285622e-05
+    },
+    "traza_seleccion": [
+     {
+      "paso": 1,
+      "nodo": "A",
+      "ganancia_marginal": 1.0,
+      "utilidad_acumulada": 1.0,
+      "candidatos_evaluados": 2,
+      "costo_acumulado": 0
+     },
+     {
+      "paso": 2,
+      "nodo": "B",
+      "ganancia_marginal": 1.0,
+      "utilidad_acumulada": 2.0,
+      "candidatos_evaluados": 1,
+      "costo_acumulado": 0
+     }
+    ],
+    "traza_reparto": [
+     {
+      "unidad": 1,
+      "nodo": "B",
+      "ganancia_marginal": 5.0,
+      "unidades_acumuladas": 1,
+      "utilidad_acumulada": 5.0
+     },
+     {
+      "unidad": 2,
+      "nodo": "B",
+      "ganancia_marginal": 4.0,
+      "unidades_acumuladas": 2,
+      "utilidad_acumulada": 9.0
+     }
+    ]
+   }
+  ],
+  "utilidad_conjunta_total": 2.0,
+  "utilidad_reparto_total": 9.0,
+  "presupuesto_usado": [
+   {
+    "nodo": "A",
+    "usado": 0,
+    "tope": 2
+   },
+   {
+    "nodo": "B",
+    "usado": 2,
+    "tope": 2
+   }
+  ],
+  "verificacion_global": [
+   {
+    "restriccion": "presupuesto total por nodo",
+    "cumple": true,
+    "detalle": "máximo usado = 2, tope = 2"
+   }
+  ],
+  "cumple_todo": true,
+  "tiempo_s": {
+   "total": 7.309997454285622e-05
+  },
+  "supuestos": [
+   "SUPUESTO sin confirmar con la profesora (el caso no trae la fórmula)",
+   "U(x) = Σᵢ uᵢ(yᵢ) con yᵢ = máx(0, xᵢ − γ·Σⱼ∈N(i) xⱼ), γ = 1: el ruido de los vecinos le quita entrada al nodo",
+   "U no es separable ni cóncava: el voraz por unidades no tiene garantía y se compara con el óptimo por enumeración",
+   "reparto con la heurística: el mejor entre el voraz y todo el presupuesto a un solo nodo (§V3.16), sin garantía",
+   "participan todos los nodos: f(S) = |S| y solo se decide el reparto de B",
+   "uᵢ dada en tabla por el caso; xᵢ ≤ presupuesto_total_nodo"
+  ],
+  "variante": "V3",
+  "modo_v3": "competencia",
+  "gamma": 1.0,
+  "reparto_v3": "heurística"
+ }
+}

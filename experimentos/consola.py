@@ -28,6 +28,10 @@ def mostrar_rondas(res):
                       else f"U voraz = {r['utilidad_reparto']:.4f}")
             print(f"        V3: {metodo}  óptimo = {texto_opt}  "
                   f"sin ver vecinos = {r['reparto_sin_vecinos']['valor']:.4f}")
+        if "partes_algoritmo_a" in r:
+            p = r["partes_algoritmo_a"]
+            print(f"        A: voraz por razón = {p['voraz_razon']['valor']:.4f} {p['voraz_razon']['seleccion']}  "
+                  f"mejor nodo = {p['mejor_nodo']['valor']:.4f} {p['mejor_nodo']['seleccion']}")
         for v in r["verificaciones"]:
             if not v["cumple"]:
                 print(f"        NO CUMPLE {v['restriccion']}: {v['detalle']}")

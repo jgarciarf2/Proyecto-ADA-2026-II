@@ -1,0 +1,193 @@
+{
+ "entrada": {
+  "caso": "control_v1_razon_vs_mejor_nodo",
+  "descripcion": "Caso de control de la variante 1 (costos distintos): el voraz por utilidad/costo solo toma N01 (razón 1) y ya no le cabe N02, así que se queda en 1; el mejor nodo individual, N02, da 9. El algoritmo A entrega el mejor de los dos (9), con garantía (1 - 1/e)/2 de Khuller, Moss y Naor (1999). El óptimo es 9.",
+  "parametros": {
+   "variante": "costos_participacion",
+   "numero_nodos": 2,
+   "presupuesto_participacion_W": 10,
+   "f": "cardinalidad de la unión de cubre"
+  },
+  "nodos": [
+   {
+    "id": "N01",
+    "costo_participacion": 1,
+    "cubre": [
+     "e1"
+    ]
+   },
+   {
+    "id": "N02",
+    "costo_participacion": 10,
+    "cubre": [
+     "e2",
+     "e3",
+     "e4",
+     "e5",
+     "e6",
+     "e7",
+     "e8",
+     "e9",
+     "e10"
+    ]
+   }
+  ],
+  "nombre": "control_v1_razon_vs_mejor_nodo"
+ },
+ "resultado": {
+  "formato": "red",
+  "caso": "control_v1_razon_vs_mejor_nodo__A",
+  "seleccion": "algoritmo A (voraz por razón + mejor nodo)",
+  "N": 2,
+  "T": 1,
+  "k": 2,
+  "B": 0,
+  "P": 10,
+  "rondas": [
+   {
+    "ronda": 1,
+    "candidatos": [
+     "N01",
+     "N02"
+    ],
+    "seleccion": [
+     "N02"
+    ],
+    "costo_participacion": 10,
+    "utilidad_conjunta": 9.0,
+    "optimo": {
+     "valor": 9.0,
+     "seleccion": [
+      "N02"
+     ],
+     "metodo": "fuerza bruta"
+    },
+    "garantia_v1": {
+     "k": 2,
+     "k_max": 1,
+     "regimen": "solo presupuesto",
+     "cota": 0.31606027941427883,
+     "cota_texto": "(1 − 1/e)/2"
+    },
+    "partes_algoritmo_a": {
+     "voraz_razon": {
+      "seleccion": [
+       "N01"
+      ],
+      "valor": 1.0
+     },
+     "mejor_nodo": {
+      "seleccion": [
+       "N02"
+      ],
+      "valor": 9.0
+     }
+    },
+    "reparto": [
+     {
+      "nodo": "N02",
+      "unidades": 0,
+      "utilidad": 0.0,
+      "ultima_ganancia": null,
+      "restante_antes": 1
+     }
+    ],
+    "utilidad_reparto": 0.0,
+    "verificaciones": [
+     {
+      "restriccion": "ronda 1: |S| <= k",
+      "cumple": true,
+      "detalle": "|S| = 1, k = 2"
+     },
+     {
+      "restriccion": "ronda 1: sin nodos repetidos",
+      "cumple": true,
+      "detalle": "0 repetidos"
+     },
+     {
+      "restriccion": "ronda 1: nodos validos (0..N-1)",
+      "cumple": true,
+      "detalle": "N = 2"
+     },
+     {
+      "restriccion": "ronda 1: costo de participacion <= P",
+      "cumple": true,
+      "detalle": "costo = 10, P = 10"
+     },
+     {
+      "restriccion": "ronda 1: sum x_i <= B",
+      "cumple": true,
+      "detalle": "sum x_i = 0, B = 0"
+     },
+     {
+      "restriccion": "ronda 1: x_i entero >= 0",
+      "cumple": true,
+      "detalle": "todos validos"
+     },
+     {
+      "restriccion": "ronda 1: x_i <= presupuesto restante",
+      "cumple": true,
+      "detalle": "ningún nodo pasa su presupuesto restante"
+     },
+     {
+      "restriccion": "ronda 1: f(S) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 9.000000, recalculado = 9.000000"
+     },
+     {
+      "restriccion": "ronda 1: U(x) coincide al recalcular",
+      "cumple": true,
+      "detalle": "reportado = 0.000000, recalculado = 0.000000"
+     },
+     {
+      "restriccion": "ronda 1: garantía V1 (f(S) ≥ cota · OPT)",
+      "cumple": true,
+      "detalle": "régimen solo presupuesto (k = 2 ≥ kₘₐₓ(P) = 1); cota (1 − 1/e)/2 = 0.3161; f(S)/OPT = 1.0000"
+     }
+    ],
+    "cumple_todo": true,
+    "tiempo_s": {
+     "seleccion": 6.0200225561857224e-05,
+     "reparto": 9.399838745594025e-06,
+     "total": 6.960006430745125e-05
+    },
+    "traza_seleccion": [
+     {
+      "paso": 1,
+      "nodo": "N02",
+      "ganancia_marginal": 9.0,
+      "utilidad_acumulada": 9.0,
+      "candidatos_evaluados": null,
+      "costo_acumulado": 10
+     }
+    ],
+    "traza_reparto": []
+   }
+  ],
+  "utilidad_conjunta_total": 9.0,
+  "utilidad_reparto_total": 0.0,
+  "presupuesto_usado": [
+   {
+    "nodo": "N01",
+    "usado": 0,
+    "tope": 0
+   },
+   {
+    "nodo": "N02",
+    "usado": 0,
+    "tope": 0
+   }
+  ],
+  "verificacion_global": [],
+  "cumple_todo": true,
+  "tiempo_s": {
+   "total": 6.960006430745125e-05
+  },
+  "supuestos": [
+   "f(S) = número de elementos distintos en la unión de 'cubre' de los nodos de S",
+   "Σ cᵢ ≤ W = 10, sin cupo de participantes",
+   "una sola selección: el caso no trae reparto de ruido"
+  ],
+  "variante": "V1"
+ }
+}

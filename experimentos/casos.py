@@ -91,6 +91,29 @@ def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
     return resultado_a_dict(caso, r, optimo)
 
 
+def nombre_evidencia(res, seleccion="ganancia", variante="base", probabilidad_falla=0.0, semilla_fallas=0,
+                     alpha=0.5):
+    """
+    Nombre de la carpeta de evidencia: el del caso más un sufijo por cada opción que cambia el
+    resultado (A o B, V2 con su q, semilla y política, V3 con α, heurística de V3), para no pisar
+    la evidencia de la solución base. Lo usan la consola y la interfaz. O(1).
+    """
+    nombre = res["caso"]
+    if seleccion != "ganancia" and res.get("formato") == "red":
+        nombre = f"{nombre}__{seleccion}"
+    if variante == "V2" and "probabilidad_falla" in res:          # no en V2 con fallas fijadas
+        p_etiqueta = f"{probabilidad_falla:g}".replace(".", "p")
+        if res.get("politica"):
+            nombre = f"{nombre}__V2_{res['politica']}_q{p_etiqueta}_s{semilla_fallas}"
+        else:
+            nombre = f"{nombre}__V2_p{p_etiqueta}_s{semilla_fallas}"
+    if variante == "V3" and "alpha" in res:                        # no en el caso V3 de la profesora (usa γ)
+        nombre = f"{nombre}__V3_a{f'{alpha:g}'.replace('.', 'p')}"
+    if res.get("reparto_v3") == "heurística":                      # no pisa la evidencia del voraz
+        nombre = f"{nombre}__heuristica"
+    return nombre
+
+
 def _archivos(rutas):
     archivos = []
     for r in rutas:
@@ -120,19 +143,7 @@ def _resolver_y_mostrar(datos, a, base, filas, archivo):
         print(f"  {archivo}: error inesperado ({type(e).__name__}): {e}")
         traceback.print_exc(file=sys.stdout)
         return None
-    if a.seleccion != "ganancia" and res.get("formato") == "red":
-        res["caso"] = f"{res['caso']}__{a.seleccion}"
-    if a.variante == "V2" and "probabilidad_falla" in res:      # no en V2 con fallas fijadas
-        p_etiqueta = f"{a.probabilidad_falla:g}".replace(".", "p")
-        if res.get("politica"):
-            res["caso"] = f"{res['caso']}__V2_{res['politica']}_q{p_etiqueta}_s{a.semilla_fallas}"
-        else:
-            res["caso"] = f"{res['caso']}__V2_p{p_etiqueta}_s{a.semilla_fallas}"
-    if a.variante == "V3" and "alpha" in res:                    # no en el caso V3 de la profesora (usa γ)
-        a_etiqueta = f"{a.alpha:g}".replace(".", "p")
-        res["caso"] = f"{res['caso']}__V3_a{a_etiqueta}"
-    if res.get("reparto_v3") == "heurística":                    # no pisa la evidencia del voraz
-        res["caso"] = f"{res['caso']}__heuristica"
+    res["caso"] = nombre_evidencia(res, a.seleccion, a.variante, a.probabilidad_falla, a.semilla_fallas, a.alpha)
     carpeta = os.path.join(base, res["caso"])
     guardar_evidencia(datos, res, carpeta)
     filas.append(fila_resumen(res))

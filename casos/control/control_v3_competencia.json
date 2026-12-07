@@ -1,0 +1,17 @@
+{
+  "caso": "control_v3_competencia",
+  "descripcion": "Caso de control de la guía de la segunda entrega (G2, variante 3, competencia): dos nodos vecinos, gamma = 1, B = 2, uA = (0, 6, 7), uB = (0, 5, 9). Esperado: voraz (2, 0) con utilidad 7; óptimo (0, 2) con utilidad 9; la heurística propuesta debe llegar a 9.",
+  "parametros": {
+    "variante": "grafo_competencia",
+    "numero_nodos": 2,
+    "presupuesto_ruido_B": 2,
+    "gamma": 1
+  },
+  "grafo": [
+    {"u": "A", "v": "B"}
+  ],
+  "nodos": [
+    {"id": "A", "presupuesto_total_nodo": 2, "utilidad": [0, 6, 7]},
+    {"id": "B", "presupuesto_total_nodo": 2, "utilidad": [0, 5, 9]}
+  ]
+}

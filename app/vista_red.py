@@ -32,7 +32,9 @@ def mostrar_red(entrada, res, clave):
     st.markdown(f"#### {res['caso']}")
     sin_costos = es_cobertura and res.get("variante") in ("V2", "V3")
     solo_seleccion = es_cobertura and res.get("variante") == "V1"      # V1 de la profesora: sin reparto
-    nota(f"N = {res['N']} nodos · {res['T']} rondas · k = {res['k']} por ronda · B = {res['B']} por ronda · "
+    politica = res.get("politica")                   # V2 con política: B es el total de las T rondas
+    texto_B = f"B = {res['B']} en total ({politica})" if politica else f"B = {res['B']} por ronda"
+    nota(f"N = {res['N']} nodos · {res['T']} rondas · k = {res['k']} por ronda · {texto_B} · "
          + ("sin costos de participación" if sin_costos else f"presupuesto de participación P = {res['P']} por ronda")
          + f" · selección: {res.get('seleccion', 'voraz por ganancia')}")
     es_v3 = res.get("variante") == "V3" and not es_cobertura      # V3 del modelo con α
@@ -40,7 +42,8 @@ def mostrar_red(entrada, res, clave):
     if es_cobertura:
         aviso(f"<b>{res['variante']} · caso de variante de la profesora</b>. " + "; ".join(res["supuestos"]) + ".")
     elif res.get("variante") == "V2":
-        aviso(f"<b>V2 · probabilidad de falla p = {res['probabilidad_falla']:.2f}</b>. "
+        aviso(f"<b>V2 · probabilidad de falla p = {res['probabilidad_falla']:.2f}"
+              + (f" · política {politica}" if politica else "") + "</b>. "
               + "; ".join(res["supuestos"]) + ".")
     elif es_v3:
         aviso(f"<b>V3 · efecto de vecinos α = {res['alpha']:.2f}</b>. " + "; ".join(res["supuestos"]) + ".")
@@ -55,7 +58,7 @@ def mostrar_red(entrada, res, clave):
           "Σ cᵢ ≤ W<br>el caso no reparte ruido (B = 0)", AZUL) if solo_seleccion else
          ("capas", f"Utilidad del reparto ({res['T']} rondas)", _f(res["utilidad_reparto_total"]),
           (_subtitulo_v3(rondas) if es_v3 else _subtitulo_v3_tabla(rondas[0]) if v3_tabla
-           else f"B = {res['B']} por ronda<br>reparto óptimo (voraz exacto)"), AZUL)),
+           else f"{texto_B}<br>reparto óptimo (voraz exacto)"), AZUL)),
         ("reloj", "Tiempo de la solución", f"{_f(res['tiempo_s']['total'] * 1e3)} ms",
          (f"{res['T']} rondas<br>fallas + selección + reparto" if res.get("variante") == "V2"
           else f"{res['T']} rondas<br>selección + reparto"), "#0f172a"),
@@ -73,7 +76,10 @@ def mostrar_red(entrada, res, clave):
         "U(x)": round(r["utilidad_reparto"], 3),
         **({"Óptimo U(x)": round(r["optimo_reparto"]["valor"], 3) if r["optimo_reparto"] else "—",
             "U sin ver vecinos": round(r["reparto_sin_vecinos"]["valor"], 3)} if es_v3 or v3_tabla else {}),
-        "Presupuesto repartido": f"{sum(f['unidades'] for f in r['reparto'])} / {res['B']}",
+        **({"Asignado (base + arrastre)": f"{r['presupuesto']['asignado']} ({r['presupuesto']['base']} + "
+                                          f"{r['presupuesto']['arrastre_recibido']})"} if politica else {}),
+        "Presupuesto repartido": f"{sum(f['unidades'] for f in r['reparto'])} / "
+                                 f"{r['presupuesto']['asignado'] if politica else res['B']}",
         **({"Nodos caídos": ", ".join(map(str, r.get("caidos", []))) or "ninguno"}
            if res.get("variante") == "V2" else {}),
         "Tiempo (ms)": round(r["tiempo_s"]["total"] * 1e3, 3)} for r in rondas]),

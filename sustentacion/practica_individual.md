@@ -63,6 +63,8 @@ Todos sobre el caso de la profesora, salvo que se diga otra cosa.
 | `--seleccion B` | 435,75 | 249,38 | Enumeración de 3 nodos más el voraz; garantía (1 − 1/e); tarda unas 100 veces más |
 | `--variante V2 --probabilidad-falla 0.5 --semilla-fallas 3` | 433,33 | 264,47 | Caen 8, 5 y 7 nodos en las rondas 1, 2 y 3; la selección es óptima sobre los disponibles. Con la misma semilla sale siempre igual |
 | `--variante V3 --alpha 0.25` | 436,74 | **301,68** | Misma selección; el reparto aprovecha el efecto de los vecinos. Con α = 0 vuelve a 262,74 |
+| `--variante V2 --probabilidad-falla 0.2 --semilla-fallas 7 --politica uniforme` | 431,77 | 159,61 | B = 30 es ahora el total: 10 por ronda. El arrastre es 0 porque cada ronda gasta todo |
+| la misma con `--politica concentrado` | 431,77 | 156,28 | Bases 15, 10, 5. Misma selección; U baja porque u es cóncava (repartir parejo rinde más) |
 
 ### 3.4 Cambiar el caso `variante_3` de la profesora (copiarlo a `casos/vivo/` y cambiar `gamma` en los dos subcasos)
 
@@ -72,7 +74,11 @@ Todos sobre el caso de la profesora, salvo que se diga otra cosa.
 | 0,5 | 83,5 / 83,5 / 83,5 | 16 / 18 / 11,5 |
 | 2 | 192 / 192 / 181 | 16 / 18 / 0 |
 
-Qué explicar: en el aditivo el voraz siempre llega al óptimo (U sigue separable y cóncava). En competencia no hay garantía, y el voraz se queda en 16 aunque cambie γ.
+Qué explicar: en el aditivo el voraz siempre llega al óptimo (U sigue separable y cóncava). En competencia no hay garantía, y el voraz se queda en 16 aunque cambie γ. Con `--heuristica-v3` la competencia llega a 18 (todo a N09): la heurística prueba también "todo el presupuesto a un nodo", pero sigue sin garantía.
+
+### 3.4.1 Casos de control
+
+Los tres controles de `casos/control/` tienen el comando y el resultado esperado en la sección "Casos de control" del README, y los comprueba `tests/test_control.py`. El de V2 es el que mejor muestra el arrastre: en la ronda 1 caen los tres nodos y todo lo asignado pasa a la ronda 2 (uniforme 4, 8, 4 con U = 47,030; concentrado 6, 10, 2 con U = 43,425).
 
 ### 3.5 Cambiar el código
 
