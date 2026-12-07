@@ -53,7 +53,8 @@ from experimentos.registro import capturar, encabezado, guardar_log_caso, log_ge
 
 
 def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
-                  probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5, heuristica_v3=False, politica=None):
+                  probabilidad_falla=0.0, semilla_fallas=0, alpha=0.5, heuristica_v3=False, politica=None,
+                  regla=None):
     """
     Resuelve un caso (diccionario) y devuelve el resultado serializable.
     Reconoce los dos formatos: el de la profesora (con "parametros" y "grafo") y el provisional.
@@ -68,6 +69,8 @@ def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
     """
     if politica and (variante != "V2" or es_formato_variante(datos) or not es_formato_red(datos)):
         raise ValueError("politica solo se puede usar con --variante V2 y un caso en el formato de red")
+    if regla and (variante != "V2" or es_formato_variante(datos) or not es_formato_red(datos)):
+        raise ValueError("regla solo se puede usar con --variante V2 y un caso en el formato de red")
     if es_formato_variante(datos):
         caso = leer_caso_variante(datos, datos.get("nombre", "caso"))
         if variante not in ("base", caso.variante):
@@ -77,7 +80,7 @@ def ejecutar_caso(datos, con_optimo=True, seleccion="ganancia", variante="base",
         caso = leer_caso_red(datos, datos.get("nombre", "caso"))
         if variante == "V2":
             return resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas, con_optimo, seleccion,
-                                        politica=politica)
+                                        politica=politica, regla=regla)
         if variante == "V3":
             return resolver_caso_red_v3(caso, alpha, con_optimo, seleccion)
         if variante != "base":
@@ -111,6 +114,8 @@ def nombre_evidencia(res, seleccion="ganancia", variante="base", probabilidad_fa
         nombre = f"{nombre}__V3_a{f'{alpha:g}'.replace('.', 'p')}"
     if res.get("reparto_v3") == "heurística":                      # no pisa la evidencia del voraz
         nombre = f"{nombre}__heuristica"
+    if res.get("regla"):
+        nombre = f"{nombre}__regla{res['regla']}"
     return nombre
 
 
@@ -135,7 +140,7 @@ def _resolver_y_mostrar(datos, a, base, filas, archivo):
         res = ejecutar_caso(datos, con_optimo=not a.sin_optimo, seleccion=a.seleccion, variante=a.variante,
                             probabilidad_falla=a.probabilidad_falla, semilla_fallas=a.semilla_fallas, alpha=a.alpha,
                             heuristica_v3=getattr(a, "heuristica_v3", False),    # opciones nuevas: faltan en Namespace viejos
-                            politica=getattr(a, "politica", None))
+                            politica=getattr(a, "politica", None), regla=getattr(a, "regla", None))
     except ValueError as e:     # caso inválido o, por ejemplo, el algoritmo B con N > 50
         print(f"  {archivo}: no se pudo resolver: {e}")
         return None
@@ -183,6 +188,8 @@ if __name__ == "__main__":
                    help="semilla reproducible para generar las fallas de V2")
     p.add_argument("--politica", choices=["uniforme", "concentrado"], default=None,
                    help="V2: gasto del presupuesto total B entre las rondas, con arrastre de lo no gastado")
+    p.add_argument("--regla", type=int, choices=[1, 2, 3], default=None,
+                   help="V2: regla para elegir los participantes de la ronda (1, 2 o 3)")
     p.add_argument("--alpha", type=float, default=0.5,
                    help="fuerza del efecto de los vecinos en V3 (alpha >= 0; con 0 es la solución base)")
     p.add_argument("--heuristica-v3", action="store_true",

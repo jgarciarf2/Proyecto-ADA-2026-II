@@ -75,7 +75,7 @@ def presupuesto_base(B, T, politica):
 
 def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=True,
                          seleccion="ganancia", supuestos=None, fallas=None, repartidor=None,
-                         politica=None):
+                         politica=None, regla=None, grupo=None):
     """Resuelve un caso con fallas temporales conocidas al inicio de cada ronda.
 
     Cada ronda reutiliza la selección pedida (voraz por ganancia, o A y B de la V1)
@@ -90,6 +90,31 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
     caso.B es el presupuesto total de las T rondas y cada ronda guarda su "presupuesto" asignado,
     gastado y arrastrado.
     """
+    if regla not in (None, 1, 2, 3):
+        raise ValueError("regla debe ser 1, 2 o 3")
+    if regla in (2, 3):
+        comunes = dict(con_optimo=con_optimo, seleccion=seleccion, supuestos=supuestos, fallas=fallas,
+                       repartidor=repartidor)
+        partes = {}
+        if regla == 2:
+            opciones = {p: resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas, politica=p, **comunes)
+                        for p in POLITICAS}
+        else:
+            mitad = caso.N // 2
+            partes = {"primera mitad": set(range(mitad)), "segunda mitad": set(range(mitad, caso.N))}
+            opciones = {n: resolver_caso_red_v2(replace(caso, B=caso.B // 2), probabilidad_falla, semilla_fallas,
+                                                politica=politica, grupo=g, **comunes)
+                        for n, g in partes.items()}
+        mejor = max(opciones, key=lambda n: (opciones[n]["utilidad_conjunta_total"],
+                                             opciones[n]["utilidad_reparto_total"]))
+        res = opciones[mejor]
+        res["regla"] = regla
+        res["opcion_elegida"] = mejor
+        res["opciones_regla"] = {
+            n: {"utilidad_conjunta": o["utilidad_conjunta_total"], "utilidad_reparto": o["utilidad_reparto_total"],
+                **({"nodos": [caso.ids[i] for i in sorted(partes[n])]} if partes else {})}
+            for n, o in opciones.items()}
+        return res
     fijadas = fallas is not None
     if not fijadas:
         if not 0 <= probabilidad_falla <= 1:
@@ -111,15 +136,56 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
         t0 = time.perf_counter()
         fallas = next(fallas_por_ronda)
         t_fallas = time.perf_counter() - t0
-        disponibles = fallas["disponibles"]
+        disponibles = fallas["disponibles"] if grupo is None else fallas["disponibles"] & grupo
         caidos = fallas["caidos"]
         if politica:
             asignado = base[t - 1] + arrastre
             caso_ronda = replace(caso, B=asignado)       # el reparto de la ronda usa lo asignado, no B
         else:
             caso_ronda = caso
+        usado_antes = list(usado)
         res = _ronda(caso_ronda, t, usado, con_optimo, seleccion, disponibles=disponibles, supuestos=s,
                      repartidor=repartidor)
+        if regla == 1:
+            P = s.limites(caso_ronda)[1]
+            f = s.conjunta.f
+            S = [caso.ids.index(n) for n in res["seleccion"]]
+            valor = f(S, caso.a, caso.W)
+            libres = [j for j in sorted(disponibles)
+                      if not s.exigir_tope or caso.presupuesto_nodo[j] - usado_antes[j] > 0]
+            intercambios = []
+            mejora = True
+            while mejora:
+                mejora = False
+                for i in list(S):
+                    for j in libres:
+                        if j in S:
+                            continue
+                        nuevo = [j if x == i else x for x in S]
+                        if s.exigir_costos and sum(caso.costos[x] for x in nuevo) > P:
+                            continue
+                        v = f(nuevo, caso.a, caso.W)
+                        if v > valor + 1e-12:
+                            intercambios.append({"sale": caso.ids[i], "entra": caso.ids[j],
+                                                 "antes": valor, "despues": v})
+                            S, valor, mejora = nuevo, v, True
+                            break
+                    if mejora:
+                        break
+            if intercambios:
+                usado[:] = usado_antes
+                nuevo_res = _ronda(caso_ronda, t, usado, con_optimo, seleccion, disponibles=set(S), supuestos=s,
+                                   repartidor=repartidor)
+                if set(nuevo_res["seleccion"]) == {caso.ids[x] for x in S}:
+                    nuevo_res["candidatos"], nuevo_res["optimo"] = res["candidatos"], res["optimo"]
+                    nuevo_res["seleccion_voraz"] = res["seleccion"]
+                    res = nuevo_res
+                else:
+                    usado[:] = usado_antes
+                    res = _ronda(caso_ronda, t, usado, con_optimo, seleccion, disponibles=disponibles,
+                                 supuestos=s, repartidor=repartidor)
+                    intercambios = []
+            res["intercambios"] = intercambios
         if politica:
             gastado = sum(x["unidades"] for x in res["reparto"])
             res["presupuesto"] = {"base": base[t - 1], "arrastre_recibido": arrastre,
@@ -158,6 +224,7 @@ def resolver_caso_red_v2(caso, probabilidad_falla, semilla_fallas=0, con_optimo=
         **({"seleccion": SELECCIONES[seleccion]} if seleccion != "ganancia" else {}),
         "N": caso.N, "T": caso.T, "k": caso.k, "B": caso.B, "P": caso.P,
         **({"politica": politica} if politica else {}),     # solo con política: la evidencia V2 no cambia
+        **({"regla": regla} if regla else {}),
         **({"probabilidad_falla": probabilidad_falla, "semilla_fallas": semilla_fallas} if not fijadas
            else {"fallas": "fijadas en el caso"}),
         "rondas": rondas,

@@ -16,6 +16,8 @@ def mostrar_rondas(res):
         reparto = ", ".join(f"{x['nodo']}={x['unidades']}" for x in r["reparto"]) or "nada"
         caidos = f"  caídos: {', '.join(map(str, r['caidos'])) or 'ninguno'}" if "caidos" in r else ""
         print(f"      ronda {r['ronda']}: S = [{elegidos}]  reparto: {reparto}{caidos}")
+        for c in r.get("intercambios", []):
+            print(f"        regla 1: sale {c['sale']}, entra {c['entra']}: f(S) {c['antes']:.3f} -> {c['despues']:.3f}")
         if "presupuesto" in r:
             b = r["presupuesto"]
             print(f"        presupuesto: asignado {b['asignado']} (base {b['base']} + arrastre {b['arrastre_recibido']}), "
@@ -43,4 +45,9 @@ def mostrar_resumen(res):
     print(f"  {f['caso']:<18} N={f['N']:>5} k={f['k']:>3} B={f['B']:>6}  f(S)={f['f(S)']:>10.3f}  "
           f"U(x)={f['U(x)']:>9.3f}  t={f['t_total_ms']:>9.3f} ms  "
           f"{'cumple' if f['cumple_restricciones'] else 'NO CUMPLE'}")
+    for n, o in res.get("opciones_regla", {}).items():
+        nodos = f" {o['nodos']}" if "nodos" in o else ""
+        elegida = "  <- se devuelve" if n == res["opcion_elegida"] else ""
+        print(f"    regla {res['regla']}: {n}{nodos}  f(S) = {o['utilidad_conjunta']:.3f}  "
+              f"U(x) = {o['utilidad_reparto']:.3f}{elegida}")
     mostrar_rondas(res)
