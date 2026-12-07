@@ -513,6 +513,48 @@ El caso `casos/profesora/variante_2.json` trae los nodos caídos de cada ronda f
 
 En total se cubren los 51 elementos del caso y U = 389. En la ronda 3 solo hay dos candidatos: N05–N08 gastaron todo su presupuesto en la ronda 2. En las rondas 1 y 3 sobra presupuesto de ruido porque los topes de los elegidos no permiten gastarlo. La evidencia está en `resultados/casos/variante_2/`.
 
+### V2.8 Políticas de gasto del presupuesto total
+
+La guía pide comparar dos formas de gastar un presupuesto **total** B en T rondas con fallas de probabilidad q. Con `politica=None` (lo de las secciones anteriores) B es el presupuesto de *cada* ronda. Con una política, B es el total y cada ronda t recibe
+
+$$
+\text{asignado}_t = \text{base}_t + \text{arrastre}_{t-1}, \qquad \text{arrastre}_t = \text{asignado}_t - \text{gastado}_t,
+$$
+
+con arrastre₀ = 0. El reparto de la ronda usa `asignado_t` en lugar de B; los topes por nodo y la selección no cambian.
+
+| Política | base_t | Resto de la división entera |
+|---|---|---|
+| Uniforme | ⌊B/T⌋ | a la última ronda |
+| Concentrado al inicio | ⌊B·(T − t + 1) / (T(T+1)/2)⌋ (pesos T, T−1, …, 1) | a la ronda 1 |
+
+En las dos Σ base_t = B (se verifica en cada ejecución), así que lo gastado nunca pasa de B. Una ronda puede gastar menos de lo asignado porque faltan candidatos (fallas, saldos agotados) o porque los topes de los elegidos no dejan gastar más; eso pasa a la ronda siguiente. Lo que sobra en la última ronda ya no se puede usar.
+
+**Complejidad.** Sea τ el costo de evaluar *una* ganancia marginal de la utilidad conjunta; con influencia sobre el grafo τ = O(N), porque se recorren los N nodos. Por ronda: generar fallas y filtrar candidatos O(N); selección, a lo sumo k pasos × N candidatos × τ = O(N·k·τ); reparto con montículo, O(k + bₜ log k) con bₜ las unidades que realmente se entregan; verificar y actualizar saldos O(N + k). Cada unidad se entrega una sola vez en toda la ejecución, así que Σ bₜ ≤ B y
+
+$$
+T(n) = O\big(T(Nk\tau + N) + B\log k\big) \subseteq O\big(T(Nk\tau + N + B\log N)\big).
+$$
+
+La segunda forma es la cota gruesa (cada ronda "paga" todo B). Con τ = O(N) queda O(T(N²k + B log k)), el mismo orden que sin política: el arrastre cuesta O(1) por ronda. La deducción está también en el docstring de `ada/variantes/rondas.py`.
+
+**Ejecución.** `python -m experimentos.casos <caso> --variante V2 --politica uniforme|concentrado --probabilidad-falla q --semilla-fallas s`. La evidencia va a `resultados/casos/<nombre>__V2_<politica>_q<q>_s<semilla>/` y trae `presupuesto_rondas.csv` (base, arrastre recibido, asignado, gastado y arrastrado por ronda), además de los archivos de V2. La consola imprime esas mismas cifras por ronda.
+
+**Experimento** (`python -m experimentos.politicas`, resultados en `resultados/variantes/v2/politicas_*`). Caso sintético de N = 15, T = 5, k = 6, B = 60 en total y presupuesto total por nodo 12, con 40 semillas iguales para las dos políticas:
+
+| q | U uniforme | U concentrado | Sin gastar (unif. / conc.) |
+|---|---|---|---|
+| 0,0 | 339,5 | 322,1 | 0 / 0 |
+| 0,2 | 330,5 | 313,9 | 0 / 0 |
+| 0,4 | 325,8 | 309,6 | 0 / 0 |
+| 0,6 | 300,1 | 286,3 | 0 / 0 |
+| 0,8 | 221,2 | 214,7 | 2,0 / 0,6 |
+| 0,9 | 144,0 | 143,5 | 7,6 / 4,6 |
+
+La utilidad conjunta f es casi idéntica (la selección no depende de la política); la diferencia está en U. Con q bajo el gasto uniforme rinde alrededor de 5 % más: la utilidad de cada ronda es cóncava en lo que se reparte en *esa* ronda, y repartir parejo entre rondas aprovecha mejor esa concavidad que gastar mucho al inicio. Con q alto el concentrado deja menos presupuesto sin gastar, porque gasta más cuando todavía hay nodos disponibles, y la ventaja del uniforme casi desaparece. Es un resultado de estas instancias y esta utilidad (aᵢ·ln(1+x)); no se afirma para otras utilidades.
+
+**Tiempo.** Con N entre 20 y 80 (T = 4) y T entre 1 y 16 (N = 60), 5 repeticiones por punto, el cociente tiempo/T(n) queda estable al variar T (2,8·10⁻⁸ s por unidad, entre 2,8 y 3,0·10⁻⁸). Al variar N baja de 4,6·10⁻⁸ a 2,5·10⁻⁸ y se aplana desde N = 60: con N pequeño pesan más los costos fijos de cada ronda (que T(n) no modela), así que el crecimiento medido es algo menor que cuadrático al principio y converge al orden teórico.
+
 ---
 
 ## V3. Efecto de los nodos vecinos

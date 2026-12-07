@@ -16,6 +16,10 @@ def mostrar_rondas(res):
         reparto = ", ".join(f"{x['nodo']}={x['unidades']}" for x in r["reparto"]) or "nada"
         caidos = f"  caídos: {', '.join(map(str, r['caidos'])) or 'ninguno'}" if "caidos" in r else ""
         print(f"      ronda {r['ronda']}: S = [{elegidos}]  reparto: {reparto}{caidos}")
+        if "presupuesto" in r:
+            b = r["presupuesto"]
+            print(f"        presupuesto: asignado {b['asignado']} (base {b['base']} + arrastre {b['arrastre_recibido']}), "
+                  f"gastado {b['gastado']}, arrastrado {b['arrastrado']}")
         if "reparto_sin_vecinos" in r:
             opt = r.get("optimo_reparto")
             texto_opt = f"{opt['valor']:.4f}" if opt else "no calculado"
